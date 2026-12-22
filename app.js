@@ -59,7 +59,7 @@
     $('#presets').innerHTML=presets.map(([k,title,hint])=>`<button data-preset="${k}" ${pressed(S.preset===k)} title="${hint}">${title}</button>`).join('')+
       `<button data-action="custom" ${pressed(S.preset==='custom')} title="Choose your own generators">${icon('edit',15)}Custom</button>`;
     $('#shape-name').innerHTML=G.shape+`<span>${G.rect?'Klein four-group':G.size+' symmetries'}</span>`;
-    $('#reading span').textContent=G.rtl?'Right-to-left':'Left-to-right';
+    $('#reading').title='How to read products · '+(G.rtl?'Right-to-left':'Left-to-right');
     const visibility=$('#visibility');
     visibility.innerHTML=!hasGraph()?icon('graph')+'Show graph':icon('grid')+(hasTable()?'Hide table':'Show table');
     visibility.setAttribute('aria-controls',hasGraph()?'extra':'view');
@@ -351,13 +351,14 @@
         rtl?'Flip first, then rotate.':'Rotate first, then flip.';
       const arrow=g=>`<span class="step-arrow" style="color:${color(G,g)}">${glyph(g)}<span>⟶</span></span>`;
       return `<button class="reading-choice" data-reading="${rtl?'rtl':'ltr'}" ${pressed(G.rtl===rtl)}>
-        <span class="rule-name">${rtl?'Right-to-left':'Left-to-right'}${G.rtl===rtl?icon('check',17):''}</span>
+        <span class="rule-name">${rtl?'Right-to-left (standard function composition)':'Left-to-right (Visual Algebra default)'}${G.rtl===rtl?icon('check',17):''}</span>
+        <span class="rule-note">${rtl?'This is how functions are usually composed. In '+math(G.rect?'h(v(x))':'r(f(x))')+', apply '+glyph(b)+' first.':'This is the convention used in the Visual Algebra book and videos.'}</span>
         <span>${caption}</span>
         <span class="example">${Draw.mini(G,0)}${arrow(first)}${Draw.mini(G,first)}${arrow(second)}${Draw.mini(G,G.mul(first,second))}</span>
         <span class="rule-table">In the table, do the ${rtl?'column':'row'} move first.</span>
       </button>`;
     };
-    modal('How to read products',`
+    modal('Reading order',`
       <p>Start at home. Which move comes first in <strong class="sample-word">${word}</strong>?</p>
       <div class="reading-options">${row(false)}${row(true)}</div>
       <p>${G.rect?'Both orders give the same half-turn. Try the triangle to see why the order can matter.':

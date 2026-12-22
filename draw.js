@@ -53,7 +53,7 @@ const Draw = (()=>{
     const pts=home.map(p=>step(init(p))), count=pts.length, fills=tints(G.n);
     const width = small ? max(.65,min(1.7,r*.051)) : 2.25;
     const size = r*(G.rect?.33:G.n===3?.345:G.n===4?.33:G.n<7?.32:.33);
-    const distance=G.n<=4?.50:G.n<7?.61:.67;
+    const distance=G.n===3?.44:G.n<=4?.50:G.n<7?.61:.67;
     let areas='', digits='';
     pts.forEach(([x,y],i)=>{
       const points=[[0,0],mid(pts[i],pts[(i+1)%count]),pts[i],mid(pts[i],pts[(i+count-1)%count])];

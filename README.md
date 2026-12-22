@@ -1,6 +1,6 @@
 # Symmetries of an n-gon
 
-[Launch the app](https://visual-algebra.github.io/symmetries-ngon/) · [Visual Algebra gallery](https://visual-algebra.github.io/)
+[Launch the app](https://visual-algebra.github.io/ngon-symmetries/) · [Visual Algebra gallery](https://visual-algebra.github.io/)
 
 Open `index.html` in a browser. The app works locally without a server. For a file that can be shared on its own, use [Symmetries of an n-gon.html](dist/Symmetries%20of%20an%20n-gon.html). It includes the JavaScript, styles, and KaTeX fonts.
 
@@ -11,7 +11,7 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 - **One motion** is the default. It performs the net rotation or reflection. **Step by step** plays the letters of the word. In Custom, each selected generator is a single move.
 - **Compare paths** saves the first path and returns to home. A and B mark the endpoints. Swap paths to replay the first path. Try comparing `rf` and `fr` on the triangle, then add another `r` to the second path.
 - **Inverse** asks which single move takes you home. Try a switchboard button or select **Show me**. **Reset** clears both paths and returns home, keeping your display choices.
-- **Display** changes the node style and word convention. Open **Left-to-right** or **Right-to-left** at the top to see illustrated examples for the current polygon and choose a direction. With left-to-right reading, pressing r and then f gives rf. With right-to-left reading it gives fr. Changing direction preserves the current configuration.
+- **Display** changes the node style and word convention. Open **Reading order** at the top to see illustrated examples for the current polygon and choose a direction. With left-to-right reading, pressing r and then f gives rf. With right-to-left reading it gives fr. Changing direction preserves the current configuration.
 - The graph and table open together. Choose **Hide table** to enlarge the graph and **Show table** to bring it back. You can also close either panel with its × and reopen it from the top bar. On a narrow screen the table appears below the graph.
 - Select a graph node to walk to it along a shortest path from the current configuration. Click an entry in the key to turn its edges off or on. The reachability count is always measured from home.
 - In **Custom**, try generating Hex with a two-step rotation, a half-turn, and a flip. Turn off one color at a time.

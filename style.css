@@ -254,7 +254,9 @@ body.zoomed{overflow:hidden}
 #reading:hover{background:#edf7f4;color:var(--green)}
 .dismiss{padding:6px;color:var(--soft)}
 .workspace:not(.triple) .dismiss,.expanded .dismiss{display:none}
-.reading-guide{width:min(455px,94vw)}
+.reading-guide{width:min(492px,94vw)}
+.rule-note{font-size:13px;color:var(--soft);line-height:1.45;margin-bottom:4px}
+.rule-note .math{white-space:nowrap}
 .reading-guide .math{color:inherit}
 .sample-word{font-size:18px;white-space:nowrap}
 .reading-options{display:grid;gap:10px;margin:16px 0}
