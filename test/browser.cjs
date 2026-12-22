@@ -14,7 +14,12 @@ const makeGroup=require('../algebra.js');
     const action=name=>click('[data-action="'+name+'"]');
     const move=g=>click('#board [data-move="'+g+'"]');
     const group=n=>click('[data-n="'+n+'"]');
-    const view=name=>click('[data-view="'+name+'"]');
+    async function view(name) {
+      const graph=await p.isVisible('#view'), table=await p.isVisible('#extra');
+      if((name==='both'&&graph&&table)||(name==='graph'&&!table)||(name==='table'&&!graph))return;
+      if(!table||!graph)await click('#visibility');
+      if(name!=='both')await click('[data-hide="'+(name==='graph'?'table':'graph')+'"]');
+    }
     const count=s=>p.locator(s).count();
     const txt=s=>p.locator(s).textContent();
     const state=async a=>{
@@ -31,8 +36,16 @@ const makeGroup=require('../algebra.js');
     await open('index.html');
     assert.equal(await txt('#shapes button:first-child'),'Rect');
     assert.equal(await count('[data-motion="one"][aria-pressed=true]'),1);
-    await action('triple');
+    assert.equal(await txt('#visibility'),'Hide table');
     assert.equal(await count('#extra:visible td'),36);
+    await click('#visibility');
+    assert.equal(await txt('#visibility'),'Show table');
+    assert.equal(await count('#extra:visible'),0);
+    await click('#visibility');
+    assert.equal(await count('#extra:visible td'),36);
+    await click('[data-hide="graph"]');
+    assert.equal(await txt('#visibility'),'Show graph');
+    await click('#visibility');
     await move(1);await state(1);
     assert.equal(await count('tr.current[data-a="1"]'),1);
     await action('inverse');await move(1);await state(1);
@@ -41,7 +54,10 @@ const makeGroup=require('../algebra.js');
     await move(2);await state(0);assert.match(await txt('#inverse'),/That’s/);
     await action('reset');
     await move(1);await move(3);await state(4);
-    await p.selectOption('#reading','rtl');
+    await click('#reading');
+    assert.equal(await count('.example svg'),6);
+    assert.match(await txt('[data-reading="rtl"]'),/Flip first, then rotate/);
+    await click('[data-reading="rtl"]');
     await state(4);
     assert.equal(await txt('.node[aria-current=true] .math'),'fr');
     assert.equal(await count('th.current-col[data-b="4"]'),1);
@@ -51,7 +67,7 @@ const makeGroup=require('../algebra.js');
     await click('[data-motion="steps"]');await move(5);await state(0);
     await action('expandTable');assert.equal(await count('#extra.expanded'),1);
     await p.keyboard.press('Escape');
-    await p.selectOption('#reading','ltr');await action('triple');await action('reset');
+    await click('#reading');await click('[data-reading="ltr"]');await click('#visibility');await action('reset');
     await move(1);await move(3);await state(4);
     await action('compare');await move(3);await move(1);await state(5);
     assert.match(await txt('.verdict'),/Different/);
@@ -141,12 +157,12 @@ const makeGroup=require('../algebra.js');
     for(const width of [320,390,650,768,920,1024,1100,1366,1600]){
       await p.setViewportSize({width,height:780});
       for(const mode of ['graph','table','both']){
-        if(mode==='both')await action('triple');else await view(mode);
+        await view(mode);
         const excess=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
         assert.ok(excess<=1,width+' '+mode+' horizontal overflow '+excess);
         if(mode==='both'){
           assert.ok(await p.locator('#extra').isVisible());
-          await action('triple');
+          await click('#visibility');
         }
       }
     }

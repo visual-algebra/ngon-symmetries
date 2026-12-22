@@ -103,7 +103,7 @@ const Draw = (()=>{
     const ySpan=rect?.66:n===3&&!single?1:n%2?cos(pi/2/n):1;
     const xSpan=rect||single||n===3||n%2===0?1:(1+cos(pi/n))/2;
     const maxLetter=G.word(G.elements.find(a=>G.spelling(a,S.notation).length===n)??0,S.notation).length;
-    const wordWidth=S.nodes==='pictures'?0:S.notation==='st'?min(67,8.3*maxLetter):31;
+    const wordWidth=S.nodes==='pictures'?0:S.notation==='st'?min(78,10*maxLetter):34;
     const labelY=S.nodes==='pictures'||dots||isTri?0:32;
     const factor=rect?(dots?.17:.31):dots?min(.166,1.08/n):single?min(.252,1.02/n):
       [0,0,0,.226,.20,.182,.162,.155,.142][n];
@@ -258,7 +258,8 @@ const Draw = (()=>{
     if(!L.dots&&S.nodes!=='pictures')for(const node of L.nodes) {
       const {a,x,y,r,theta,inside}=node;
       const w=G.word(a,S.notation), length=letters(w).length;
-      const size=G.n>=7?18:inside?19:21;
+      const compact=S.view==='both';
+      const size=G.n>=7?(compact?22:20):inside?(compact?24:21):(compact?26:23);
       const hw=max(size*.27,length*size*(S.notation==='st'?.217:.245)),hh=size*.48;
       let best=-Infinity, spot;
       let preferred=inside ? theta+pi : theta;
@@ -267,7 +268,7 @@ const Draw = (()=>{
       for(let i=0;i<24;i++) {
         const angle=preferred+pi*i/12, ux=cos(angle),uy=sin(angle);
         const extent=G.n===3 && abs(uy)<.35 ? .87*r : trim(G,node,ux,uy,false);
-        const offset=extent+abs(ux)*hw+abs(uy)*hh+(inside?7:9)+(a===S.current?3:0);
+        const offset=extent+abs(ux)*hw+abs(uy)*hh+(inside?3.5:8)+(a===S.current?4:0);
         const px=x+offset*ux,py=y+offset*uy;
         let score=(inside && G.n>=5?180:10)*cos(angle-preferred);
         if(px<hw+4||py<hh+5||px+hw>L.W-4||py+hh>L.H-4)score-=900;
@@ -312,7 +313,7 @@ const Draw = (()=>{
       const content=L.dots?
         `${band?`<circle r="${r+7}" fill="${band}"/>`:''}
         <circle r="${r}" fill="${current?'#fff6cd':'#f8fafc'}" stroke="${current?gold:ink}" stroke-width="${current?6:1.8}"/>
-        ${text(word,0,0,S.notation==='st'?min(22,r*3.95/G.n):min(r*.9,22))}`
+        ${text(word,0,0,S.notation==='st'?min(26,r*4.2/G.n):min(r*1.02,26))}`
         :polygon(G,a,r,{mark:current,small:true,band});
       const marker=S.saved && (a===S.saved.current || current)
         ? a===S.saved.current ? current?'A=B':'A' : 'B' : '';

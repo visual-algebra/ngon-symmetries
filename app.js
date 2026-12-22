@@ -18,7 +18,6 @@
     close:'<path d="m6 6 12 12M6 18 18 6"/>',
     edit:'<path d="m4 15 12-12 5 5-12 12-6 1ZM14 5l5 5"/>',
     check:'<path d="m4 12 5 5L20 6"/>',
-    columns:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
     reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
     inverse:'<path d="M3 8h18m-5-5 5 5-5 5M21 16H3m5 5-5-5 5-5"/>'
   };
@@ -41,7 +40,7 @@
     stop();
     const prev=S;
     G=makeGroup(n,prev?.rtl);
-    S={view:prev?.view||'graph',nodes:prev?.nodes||'both',tablePics:prev?.tablePics||false,axes:prev?.axes??true,
+    S={view:prev?.view||'both',nodes:prev?.nodes||'both',tablePics:prev?.tablePics||false,axes:prev?.axes??true,
        rtl:G.rtl,steps:prev?.steps??false,current:0,moves:[],walk:[],saved:null,side:G.rtl?'left':'right',group:-1,cluster:null};
     const st=G.rect || prev?.preset==='st' && !prev.rect;
     S.rect=G.rect;
@@ -60,10 +59,12 @@
     $('#presets').innerHTML=presets.map(([k,title,hint])=>`<button data-preset="${k}" ${pressed(S.preset===k)} title="${hint}">${title}</button>`).join('')+
       `<button data-action="custom" ${pressed(S.preset==='custom')} title="Choose your own generators">${icon('edit',15)}Custom</button>`;
     $('#shape-name').innerHTML=G.shape+`<span>${G.rect?'Klein four-group':G.size+' symmetries'}</span>`;
-    $('#reading').value=G.rtl?'rtl':'ltr';
-    $('[data-action="triple"]').setAttribute('aria-pressed',S.view==='both');
+    $('#reading span').textContent=G.rtl?'Right-to-left':'Left-to-right';
+    const visibility=$('#visibility');
+    visibility.innerHTML=!hasGraph()?icon('graph')+'Show graph':icon('grid')+(hasTable()?'Hide table':'Show table');
+    visibility.setAttribute('aria-controls',hasGraph()?'extra':'view');
+    visibility.setAttribute('aria-expanded',S.view==='both');
     for(const el of document.querySelectorAll('[data-motion]')) el.setAttribute('aria-pressed',(el.dataset.motion==='steps')===S.steps);
-    for(const el of document.querySelectorAll('[data-view]'))el.setAttribute('aria-pressed',el.dataset.view===S.view);
   }
   function renderBoard() {
     const board=$('#board'), n=G.n;
@@ -213,13 +214,12 @@
     const triple=S.view==='both';
     $('.workspace').classList.toggle('triple',triple);
     document.body.classList.toggle('wide',triple);
-    $('#extra').hidden=!triple;
-    $('#tabs').hidden=triple;
-    canvas.hidden=$('#legend').hidden=!hasGraph();
-    $('#table-frame').hidden=!hasTable();
-    const panel=triple?$('#extra'):$('#view');
-    panel.querySelector('.view-head').after($('#arrange'));
-    panel.append($('#table-frame'));
+    $('#view').hidden=!hasGraph();
+    $('#extra').hidden=!hasTable();
+    const settingsHost=hasGraph()?$('#view'):$('#extra');
+    settingsHost.querySelector('.view-actions').prepend($('.settings'));
+    const barHost=hasTable()?$('#extra'):$('#view');
+    barHost.querySelector('.view-head').after($('#arrange'));
     if(hasGraph())showGraph(anim);else canvas.replaceChildren();
     if(hasTable())showTable();else tableCanvas.replaceChildren();
   }
@@ -341,6 +341,30 @@
       <p>Read products ${G.rtl?'right to left':'left to right'}. Changing labels keeps the same motions.</p>
       <button class="primary" data-action="close">Done</button>`,'options');
   }
+  function readingOptions(){
+    const [a,b]=G.rect?G.st:G.rf;
+    const glyph=x=>`<span style="color:${color(G,x)}">${math(G.word(x))}</span>`;
+    const word=glyph(a)+glyph(b);
+    const row=rtl=>{
+      const [first,second]=rtl?[b,a]:[a,b];
+      const caption=G.rect?(rtl?'Flip top to bottom, then left to right.':'Flip left to right, then top to bottom.'):
+        rtl?'Flip first, then rotate.':'Rotate first, then flip.';
+      const arrow=g=>`<span class="step-arrow" style="color:${color(G,g)}">${glyph(g)}<span>⟶</span></span>`;
+      return `<button class="reading-choice" data-reading="${rtl?'rtl':'ltr'}" ${pressed(G.rtl===rtl)}>
+        <span class="rule-name">${rtl?'Right-to-left':'Left-to-right'}${G.rtl===rtl?icon('check',17):''}</span>
+        <span>${caption}</span>
+        <span class="example">${Draw.mini(G,0)}${arrow(first)}${Draw.mini(G,first)}${arrow(second)}${Draw.mini(G,G.mul(first,second))}</span>
+        <span class="rule-table">In the table, do the ${rtl?'column':'row'} move first.</span>
+      </button>`;
+    };
+    modal('How to read products',`
+      <p>Start at home. Which move comes first in <strong class="sample-word">${word}</strong>?</p>
+      <div class="reading-options">${row(false)}${row(true)}</div>
+      <p>${G.rect?'Both orders give the same half-turn. Try the triangle to see why the order can matter.':
+      'Watch vertex 1. Changing the order of the moves changes where it ends up.'}</p>
+      <p>If you ${G.rect?'flip left to right and then top to bottom':'rotate and then flip'}, write ${word} when reading from the left and ${glyph(b)}${glyph(a)} when reading from the right.</p>
+      <p class="keep-state">Choosing a direction keeps your current picture and rewrites your moves.</p>`,'reading-guide');
+  }
   function reading(rtl){
     stop();
     G=makeGroup(G.n,rtl);
@@ -395,7 +419,7 @@
       <h3>Read from ${G.rtl?'right to left':'left to right'}</h3><p>${G.rect?'In '+math(G.rtl?'vh':'hv')+', flip left to right and then top to bottom. The half-turn is '+math('r')+' and the identity is '+math('e')+'.':
       'In '+math(G.rtl?'fr':'rf')+', rotate one step counterclockwise and then flip left to right. The identity '+math('1')+' leaves the polygon unchanged. For the two reflections, '+math('s')+' = '+math('f')+' and '+math('t')+' = '+math('fr')+'.'}</p>
       <h3>Compare paths</h3><p>Choose Compare paths to mark your first endpoint A and start again at home. Follow a second path to B. Use the arrows beside A to switch paths and Replay to watch the active path.</p>
-      <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Choose Three views to see the graph and table together. Arrange by subgroup to group results by color in both.</p>
+      <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Use Hide table to give the graph more space. Show table brings it back. Arrange by subgroup to group results by color in both.</p>
       <p>With the subgroup on the ${G.rtl?'left':'right'}, start anywhere and follow a move from the subgroup. On the other side, do the subgroup move first and then a fixed move.</p>`);
   }
 
@@ -409,16 +433,21 @@
     document.body.classList.toggle('zoomed',open);
     btn.focus({preventScroll:true});
   }
+  function changeView(view){
+    const hiddenGraph=!hasGraph();
+    stop();
+    S.view=view;
+    render();
+    const panel=view==='graph'||hiddenGraph?$('#view'):$('#extra');
+    if(panel.getBoundingClientRect().top>=innerHeight-80 || panel.getBoundingClientRect().bottom<0)
+      panel.scrollIntoView({block:'start'});
+  }
   const actions={
     expand:()=>expand($('#view')),
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
-    triple:()=>{
-      stop();
-      if(S.view==='both')S.view=S.previousView||'graph';
-      else {S.previousView=S.view;S.view='both'}
-      render();
-    },
+    readingOptions,
+    togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
     close:()=>dialog.close(),
     apply:()=>{dialog.close();if(!hasGraph())S.view='graph';choosePreset('custom',draft)},
     undo:()=>reset(S.moves.slice(0,-1)),
@@ -450,7 +479,13 @@
     if(d.action)actions[d.action]();
     else if(d.n && +d.n!==G.n) selectShape(+d.n);
     else if(d.preset)choosePreset(d.preset);
-    else if(d.view){stop();S.view=d.view;render()}
+    else if(d.hide){
+      changeView(d.hide==='table'?'graph':'table');
+      $('#visibility').focus({preventScroll:true});
+    }else if(d.reading){
+      dialog.close();
+      if(G.rtl!==(d.reading==='rtl'))reading(d.reading==='rtl');
+    }
     else if(d.motion){
       S.steps=d.motion==='steps';
       for(const b of $('#motion').children)b.setAttribute('aria-pressed',b===el);
@@ -477,7 +512,6 @@
   });
   document.addEventListener('change',e=>{
     const el=e.target;
-    if(el.id==='reading')return reading(el.value==='rtl');
     if(el.id==='subgroup') S.group=+el.value;
     else if(el.id==='side') S.side=el.value;
     else if(el.id==='table-pics') S.tablePics=el.checked;

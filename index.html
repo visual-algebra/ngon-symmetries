@@ -26,10 +26,8 @@
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
       <div class="tools">
-        <select id="reading" aria-label="Read products" title="Read products">
-          <option value="ltr">Left-to-right</option><option value="rtl">Right-to-left</option>
-        </select>
-        <button data-action="triple" aria-pressed="false"><span data-icon="columns"></span>Three views</button>
+        <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Left-to-right</span><span data-icon="chevron"></span></button>
+        <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
         <button data-action="help" aria-label="How to use this app" title="How to use this app"><span data-icon="help"></span></button>
       </div>
@@ -71,30 +69,30 @@
           </div>
         </div>
       </section>
-      <section class="panel" id="view" aria-label="Cayley graph and table">
+      <section class="panel" id="view" aria-label="Cayley graph">
         <div class="view-head">
-          <h3 class="triple-title"><span data-icon="graph"></span>Cayley graph</h3>
-          <div id="tabs" role="group" aria-label="View">
-            <button data-view="graph"><span data-icon="graph"></span>Cayley graph</button>
-            <button data-view="table"><span data-icon="grid"></span>Cayley table</button>
-          </div>
+          <h3 class="panel-title"><span data-icon="graph"></span>Cayley graph</h3>
           <div class="view-actions">
             <button data-action="display" class="settings" aria-haspopup="dialog" aria-label="Display settings"><span data-icon="sliders"></span><span>Display</span><span data-icon="chevron"></span></button>
             <button class="expand" aria-label="Enlarge view" title="Enlarge view" data-action="expand"><span data-icon="expand"></span></button>
+            <button class="dismiss" title="Hide graph" aria-label="Hide graph" data-hide="graph"><span data-icon="close"></span></button>
+          </div>
+        </div>
+        <div id="canvas"></div>
+        <div id="legend"></div>
+      </section>
+      <section class="panel" id="extra" aria-label="Cayley table">
+        <div class="view-head">
+          <h3 class="panel-title"><span data-icon="grid"></span>Cayley table</h3>
+          <div class="view-actions">
+            <button class="expand" aria-label="Enlarge table" title="Enlarge table" data-action="expandTable"><span data-icon="expand"></span></button>
+            <button class="dismiss" title="Hide table" aria-label="Hide table" data-hide="table"><span data-icon="close"></span></button>
           </div>
         </div>
         <div id="arrange" hidden></div>
-        <div id="canvas"></div>
-        <div id="legend"></div>
-        <div id="table-frame" hidden>
+        <div id="table-frame">
           <div id="table-canvas" class="table-mode"></div>
           <div class="table-hint"></div>
-        </div>
-      </section>
-      <section class="panel" id="extra" aria-label="Cayley table" hidden>
-        <div class="view-head">
-          <h3 class="triple-title"><span data-icon="grid"></span>Cayley table</h3>
-          <button class="expand" aria-label="Enlarge table" title="Enlarge table" data-action="expandTable"><span data-icon="expand"></span></button>
         </div>
       </section>
     </div>

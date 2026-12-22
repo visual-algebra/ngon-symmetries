@@ -41,7 +41,7 @@ SOFTWARE.
 body,h1,h2,h3,p{margin:0}
 button,select,input,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button,select{padding:8px 10px;border:1px solid transparent;border-radius:8px;background:none;line-height:1.3;white-space:nowrap}
-button,a,.row,.mast,.brand,.tools,.toolbar,#shapes,.generator-picker,.segmented,.panel-head,.view-head,#tabs,.actions,#legend,.keys,.moves,.path-row,.formula,#arrange,#arrange label,.check,footer,footer nav,.dialog-head,#state{
+button,a,.row,.mast,.brand,.tools,.toolbar,#shapes,.generator-picker,.segmented,.panel-head,.view-head,.actions,#legend,.keys,.moves,.path-row,.formula,#arrange,#arrange label,.check,footer,footer nav,.dialog-head,#state{
   display:flex;align-items:center;gap:8px
 }
 button,a{justify-content:center;font-size:13.5px;font-weight:550;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
@@ -124,10 +124,7 @@ h3{font-size:15px;letter-spacing:-.15px;font-weight:635}
 
 .actions button:hover:not(:disabled){background:var(--mint)}
 .view-head{border-bottom:1px solid var(--line)}
-#tabs{height:100%;gap:23px}
-#tabs button{font-size:15px;padding:0 2px;gap:8px;border:0;border-radius:0;height:100%;border-bottom:3px solid transparent;color:var(--soft);padding-top:3px}
-#tabs button:hover{color:var(--green);background:none}
-#tabs button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green);font-weight:650}
+
 .settings{border-color:var(--line);padding:7px 11px}
 #canvas{flex:1 1 0;min-height:320px;min-width:0;position:relative}
 .node .math{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
@@ -210,7 +207,7 @@ dialog .check{font-size:14px;margin:18px 0}
 }
 @media(max-width:1040px){
  .caption{display:none}#shapes button{padding-inline:7px}
- #tabs{gap:14px}#tabs button{font-size:14px}.settings{padding:7px}.settings span,.settings .icon:last-child{display:none}
+ .settings{padding:7px}.settings span,.settings .icon:last-child{display:none}
  #legend{padding-inline:14px}.key{gap:4px}.key-text,.count{font-size:12px}
  .move{font-size:21px}
  #board{gap:6px}
@@ -220,7 +217,7 @@ dialog .check{font-size:14px;margin:18px 0}
  .caption{display:block}.mast{height:64px;gap:15px}.brand{font-size:18px;gap:6px}h1{font-size:23px;padding-left:15px}
  .workspace{grid-template-columns:354px minmax(0,1fr);gap:11px}
  .actions button{padding-inline:3px}.actions .icon{width:14px}.key-text{display:none}
- #stage{height:222px}.panel-head,.view-head{height:53px}#tabs button{gap:4px}.settings{border:none;padding:3px}
+ #stage{height:222px}.panel-head,.view-head{height:53px}.settings{border:none;padding:3px}
  #shape-name span{margin-left:7px;font-size:12px}.panel-head h2{font-size:18px}
  #motion{font-size:12px}.history{padding-bottom:9px}.switch-section{padding-block:10px 13px}
 }
@@ -249,7 +246,7 @@ dialog .check{font-size:14px;margin:18px 0}
  h1{font-size:clamp(17px,5vw,22px)}
  .actions button{gap:4px;padding:7px 3px;font-size:12px}
  .key-text,.settings span{display:none}
- #motion{padding-right:0}#tabs{gap:16px}
+ #motion{padding-right:0}
  .moves{gap:8px}.formula{font-size:18px}
  #board{gap:5px}#board:has(.move:nth-child(13)){grid-template-columns:repeat(4,1fr)}
  #board:has(.move:nth-child(13)):not(:has(.move:nth-child(15))) .move:nth-child(8){grid-column-start:1}
@@ -258,7 +255,7 @@ dialog .check{font-size:14px;margin:18px 0}
 }
 @media(max-width:365px){
  .actions .icon,#motion .icon:first-child,.caption,#shape-name span{display:none}
- #tabs button{font-size:13px}#tabs{gap:9px}#shape-name{font-size:17px}
+ #shape-name{font-size:17px}
  #arrange label{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -271,25 +268,39 @@ body.zoomed{overflow:hidden}
 #view.expanded #canvas{min-height:250px}
 .panel.expanded table{--cell:clamp(var(--min),calc(min(99cqw,110cqh) / var(--size)),110px);font-size:min(34px,calc(var(--cell)*.48),calc(var(--limit) * var(--cell) / var(--min)))}
 @media(max-width:965px){
-  #tabs{gap:10px}#tabs button{font-size:13px;gap:4px}.view-actions{gap:3px}.expand{padding:4px}
+  .view-actions{gap:3px}.expand{padding:4px}
 }
 @media(max-width:840px){
-  .view-head{padding-inline:10px}#tabs{gap:12px}#tabs button{font-size:13px;gap:5px}
+  .view-head{padding-inline:10px}
   .settings{padding:3px}
 }
-@media(max-width:405px){
-  #tabs .icon{display:none}
-}
-@media(max-width:340px){
-  #tabs{gap:5px}#tabs button{font-size:12px}
-}
+
 @media(max-width:765px){
   #stage{height:clamp(204px,54vw,270px)}
 }
 /* Reading direction and linked views */
-#reading,[data-action=triple],.reset{font-weight:550;font-size:13px;color:var(--soft);border-color:var(--border);background:white;padding:9px 12px}
-[data-action=triple][aria-pressed=true],.reset:hover,[data-action=triple]:hover,[data-action=inverse][aria-pressed=true]{background:var(--mint);border-color:#aed7ce;color:var(--forest)}
-#reading{padding-inline:9px;max-width:145px}
+#reading,#visibility,.reset{font-weight:550;font-size:13px;color:var(--soft);border-color:var(--border);background:white;padding:9px 12px}
+#visibility[aria-expanded=false],.reset:hover,#visibility:hover,[data-action=inverse][aria-pressed=true]{background:var(--mint);border-color:#aed7ce;color:var(--forest)}
+#reading{padding-inline:10px;max-width:156px}
+#reading:hover{background:#edf7f4;color:var(--green)}
+.dismiss{padding:6px;color:var(--soft)}
+.workspace:not(.triple) .dismiss,.expanded .dismiss{display:none}
+.reading-guide{width:min(455px,94vw)}
+.reading-guide .math{color:inherit}
+.sample-word{font-size:18px;white-space:nowrap}
+.reading-options{display:grid;gap:10px;margin:16px 0}
+.reading-choice{flex-direction:column;align-items:stretch;text-align:left;white-space:normal;gap:4px;border:1px solid var(--border);padding:12px 16px;font-size:14px;font-weight:400}
+.reading-choice[aria-pressed=true]{background:#edf8f5;border-color:#58a79c}
+.rule-name{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--forest);font-weight:650}
+.rule-table,.reading-guide .keep-state{color:var(--soft);font-size:13px}
+.example{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,15px);margin:2px 0 5px}
+.example svg{width:min(22%,66px)}
+.step-arrow{display:grid;justify-items:center;font-size:21px;line-height:.9}
+.step-arrow .math{font-size:19px;line-height:.86}
+@media(max-width:420px){
+ .reading-guide{padding:15px}
+ .reading-choice{padding:10px}
+}
 .state-tools{display:flex;gap:9px;align-items:center}
 .reset{font-size:12px;height:30px;padding:4px 8px;gap:5px;color:var(--green)}
 .reset svg{width:15px}
@@ -306,8 +317,7 @@ body.zoomed{overflow:hidden}
 #inverse button{padding:5px;color:var(--green)}
 #inverse [data-action=reveal]{background:white}
 .move.answer{box-shadow:inset 0 0 0 3px var(--green)}
-.triple-title{display:none}
-.triple .triple-title{display:flex;align-items:center;color:var(--green);gap:8px}
+.panel-title{display:flex;align-items:center;color:var(--green);gap:8px}
 #table-frame{display:flex;flex:1;min-height:0;flex-direction:column}
 #table-canvas{flex:1;position:relative;min-height:320px}
 .table-hint{min-height:61px;display:flex;align-items:center;justify-content:center;width:100%;border-top:1px solid var(--line);padding:9px 12px;gap:6px}
@@ -361,20 +371,20 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
 @media(max-width:1030px){
  .mast .tools{gap:5px}.mast .brand{font-size:0;gap:0}
  .triple{grid-template-columns:max(305px,41%) minmax(0,1fr)}
- #extra{grid-column:1/-1}
- #extra:not(.expanded) #table-canvas{min-height:clamp(370px,66vw,650px)}
+ .triple #extra{grid-column:1/-1}
+ .triple #extra:not(.expanded) #table-canvas{min-height:clamp(370px,66vw,650px)}
  .triple #stage{max-height:none}
 }
 @media(max-width:800px){
  .mast{gap:8px;flex-wrap:wrap;height:auto;padding-block:9px}
- #reading,[data-action=triple]{font-size:12px;padding:7px 8px}
+ #reading,#visibility{font-size:12px;padding:7px 8px}
  .mast .tint{font-size:0;gap:0;padding:7px}
 }
 @media(max-width:765px){
  .wide .wrap{max-width:620px}
  .mast .tools{display:contents}
  .mast h1{flex:1;white-space:nowrap;font-size:clamp(16px,5.1vw,22px);padding-left:0}
- #reading,[data-action=triple]{order:3;flex:1 0 41%;max-width:none;text-align:center}
+ #reading,#visibility{order:3;flex:1 0 41%;max-width:none;text-align:center}
  .mast .tint{margin-left:auto}
  #table-canvas{min-height:clamp(320px,90vw,478px)}
  .triple #extra:not(.expanded) #table-canvas{min-height:clamp(330px,95vw,520px)}
@@ -413,10 +423,8 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
       <div class="tools">
-        <select id="reading" aria-label="Read products" title="Read products">
-          <option value="ltr">Left-to-right</option><option value="rtl">Right-to-left</option>
-        </select>
-        <button data-action="triple" aria-pressed="false"><span data-icon="columns"></span>Three views</button>
+        <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Left-to-right</span><span data-icon="chevron"></span></button>
+        <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
         <button data-action="help" aria-label="How to use this app" title="How to use this app"><span data-icon="help"></span></button>
       </div>
@@ -458,30 +466,30 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
           </div>
         </div>
       </section>
-      <section class="panel" id="view" aria-label="Cayley graph and table">
+      <section class="panel" id="view" aria-label="Cayley graph">
         <div class="view-head">
-          <h3 class="triple-title"><span data-icon="graph"></span>Cayley graph</h3>
-          <div id="tabs" role="group" aria-label="View">
-            <button data-view="graph"><span data-icon="graph"></span>Cayley graph</button>
-            <button data-view="table"><span data-icon="grid"></span>Cayley table</button>
-          </div>
+          <h3 class="panel-title"><span data-icon="graph"></span>Cayley graph</h3>
           <div class="view-actions">
             <button data-action="display" class="settings" aria-haspopup="dialog" aria-label="Display settings"><span data-icon="sliders"></span><span>Display</span><span data-icon="chevron"></span></button>
             <button class="expand" aria-label="Enlarge view" title="Enlarge view" data-action="expand"><span data-icon="expand"></span></button>
+            <button class="dismiss" title="Hide graph" aria-label="Hide graph" data-hide="graph"><span data-icon="close"></span></button>
+          </div>
+        </div>
+        <div id="canvas"></div>
+        <div id="legend"></div>
+      </section>
+      <section class="panel" id="extra" aria-label="Cayley table">
+        <div class="view-head">
+          <h3 class="panel-title"><span data-icon="grid"></span>Cayley table</h3>
+          <div class="view-actions">
+            <button class="expand" aria-label="Enlarge table" title="Enlarge table" data-action="expandTable"><span data-icon="expand"></span></button>
+            <button class="dismiss" title="Hide table" aria-label="Hide table" data-hide="table"><span data-icon="close"></span></button>
           </div>
         </div>
         <div id="arrange" hidden></div>
-        <div id="canvas"></div>
-        <div id="legend"></div>
-        <div id="table-frame" hidden>
+        <div id="table-frame">
           <div id="table-canvas" class="table-mode"></div>
           <div class="table-hint"></div>
-        </div>
-      </section>
-      <section class="panel" id="extra" aria-label="Cayley table" hidden>
-        <div class="view-head">
-          <h3 class="triple-title"><span data-icon="grid"></span>Cayley table</h3>
-          <button class="expand" aria-label="Enlarge table" title="Enlarge table" data-action="expandTable"><span data-icon="expand"></span></button>
         </div>
       </section>
     </div>
@@ -684,7 +692,7 @@ const Draw = (()=>{
     const ySpan=rect?.66:n===3&&!single?1:n%2?cos(pi/2/n):1;
     const xSpan=rect||single||n===3||n%2===0?1:(1+cos(pi/n))/2;
     const maxLetter=G.word(G.elements.find(a=>G.spelling(a,S.notation).length===n)??0,S.notation).length;
-    const wordWidth=S.nodes==='pictures'?0:S.notation==='st'?min(67,8.3*maxLetter):31;
+    const wordWidth=S.nodes==='pictures'?0:S.notation==='st'?min(78,10*maxLetter):34;
     const labelY=S.nodes==='pictures'||dots||isTri?0:32;
     const factor=rect?(dots?.17:.31):dots?min(.166,1.08/n):single?min(.252,1.02/n):
       [0,0,0,.226,.20,.182,.162,.155,.142][n];
@@ -839,7 +847,8 @@ const Draw = (()=>{
     if(!L.dots&&S.nodes!=='pictures')for(const node of L.nodes) {
       const {a,x,y,r,theta,inside}=node;
       const w=G.word(a,S.notation), length=letters(w).length;
-      const size=G.n>=7?18:inside?19:21;
+      const compact=S.view==='both';
+      const size=G.n>=7?(compact?22:20):inside?(compact?24:21):(compact?26:23);
       const hw=max(size*.27,length*size*(S.notation==='st'?.217:.245)),hh=size*.48;
       let best=-Infinity, spot;
       let preferred=inside ? theta+pi : theta;
@@ -848,7 +857,7 @@ const Draw = (()=>{
       for(let i=0;i<24;i++) {
         const angle=preferred+pi*i/12, ux=cos(angle),uy=sin(angle);
         const extent=G.n===3 && abs(uy)<.35 ? .87*r : trim(G,node,ux,uy,false);
-        const offset=extent+abs(ux)*hw+abs(uy)*hh+(inside?7:9)+(a===S.current?3:0);
+        const offset=extent+abs(ux)*hw+abs(uy)*hh+(inside?3.5:8)+(a===S.current?4:0);
         const px=x+offset*ux,py=y+offset*uy;
         let score=(inside && G.n>=5?180:10)*cos(angle-preferred);
         if(px<hw+4||py<hh+5||px+hw>L.W-4||py+hh>L.H-4)score-=900;
@@ -893,7 +902,7 @@ const Draw = (()=>{
       const content=L.dots?
         `${band?`<circle r="${r+7}" fill="${band}"/>`:''}
         <circle r="${r}" fill="${current?'#fff6cd':'#f8fafc'}" stroke="${current?gold:ink}" stroke-width="${current?6:1.8}"/>
-        ${text(word,0,0,S.notation==='st'?min(22,r*3.95/G.n):min(r*.9,22))}`
+        ${text(word,0,0,S.notation==='st'?min(26,r*4.2/G.n):min(r*1.02,26))}`
         :polygon(G,a,r,{mark:current,small:true,band});
       const marker=S.saved && (a===S.saved.current || current)
         ? a===S.saved.current ? current?'A=B':'A' : 'B' : '';
@@ -933,7 +942,6 @@ const Draw = (()=>{
     close:'<path d="m6 6 12 12M6 18 18 6"/>',
     edit:'<path d="m4 15 12-12 5 5-12 12-6 1ZM14 5l5 5"/>',
     check:'<path d="m4 12 5 5L20 6"/>',
-    columns:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
     reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
     inverse:'<path d="M3 8h18m-5-5 5 5-5 5M21 16H3m5 5-5-5 5-5"/>'
   };
@@ -956,7 +964,7 @@ const Draw = (()=>{
     stop();
     const prev=S;
     G=makeGroup(n,prev?.rtl);
-    S={view:prev?.view||'graph',nodes:prev?.nodes||'both',tablePics:prev?.tablePics||false,axes:prev?.axes??true,
+    S={view:prev?.view||'both',nodes:prev?.nodes||'both',tablePics:prev?.tablePics||false,axes:prev?.axes??true,
        rtl:G.rtl,steps:prev?.steps??false,current:0,moves:[],walk:[],saved:null,side:G.rtl?'left':'right',group:-1,cluster:null};
     const st=G.rect || prev?.preset==='st' && !prev.rect;
     S.rect=G.rect;
@@ -975,10 +983,12 @@ const Draw = (()=>{
     $('#presets').innerHTML=presets.map(([k,title,hint])=>`<button data-preset="${k}" ${pressed(S.preset===k)} title="${hint}">${title}</button>`).join('')+
       `<button data-action="custom" ${pressed(S.preset==='custom')} title="Choose your own generators">${icon('edit',15)}Custom</button>`;
     $('#shape-name').innerHTML=G.shape+`<span>${G.rect?'Klein four-group':G.size+' symmetries'}</span>`;
-    $('#reading').value=G.rtl?'rtl':'ltr';
-    $('[data-action="triple"]').setAttribute('aria-pressed',S.view==='both');
+    $('#reading span').textContent=G.rtl?'Right-to-left':'Left-to-right';
+    const visibility=$('#visibility');
+    visibility.innerHTML=!hasGraph()?icon('graph')+'Show graph':icon('grid')+(hasTable()?'Hide table':'Show table');
+    visibility.setAttribute('aria-controls',hasGraph()?'extra':'view');
+    visibility.setAttribute('aria-expanded',S.view==='both');
     for(const el of document.querySelectorAll('[data-motion]')) el.setAttribute('aria-pressed',(el.dataset.motion==='steps')===S.steps);
-    for(const el of document.querySelectorAll('[data-view]'))el.setAttribute('aria-pressed',el.dataset.view===S.view);
   }
   function renderBoard() {
     const board=$('#board'), n=G.n;
@@ -1128,13 +1138,12 @@ const Draw = (()=>{
     const triple=S.view==='both';
     $('.workspace').classList.toggle('triple',triple);
     document.body.classList.toggle('wide',triple);
-    $('#extra').hidden=!triple;
-    $('#tabs').hidden=triple;
-    canvas.hidden=$('#legend').hidden=!hasGraph();
-    $('#table-frame').hidden=!hasTable();
-    const panel=triple?$('#extra'):$('#view');
-    panel.querySelector('.view-head').after($('#arrange'));
-    panel.append($('#table-frame'));
+    $('#view').hidden=!hasGraph();
+    $('#extra').hidden=!hasTable();
+    const settingsHost=hasGraph()?$('#view'):$('#extra');
+    settingsHost.querySelector('.view-actions').prepend($('.settings'));
+    const barHost=hasTable()?$('#extra'):$('#view');
+    barHost.querySelector('.view-head').after($('#arrange'));
     if(hasGraph())showGraph(anim);else canvas.replaceChildren();
     if(hasTable())showTable();else tableCanvas.replaceChildren();
   }
@@ -1256,6 +1265,30 @@ const Draw = (()=>{
       <p>Read products ${G.rtl?'right to left':'left to right'}. Changing labels keeps the same motions.</p>
       <button class="primary" data-action="close">Done</button>`,'options');
   }
+  function readingOptions(){
+    const [a,b]=G.rect?G.st:G.rf;
+    const glyph=x=>`<span style="color:${color(G,x)}">${math(G.word(x))}</span>`;
+    const word=glyph(a)+glyph(b);
+    const row=rtl=>{
+      const [first,second]=rtl?[b,a]:[a,b];
+      const caption=G.rect?(rtl?'Flip top to bottom, then left to right.':'Flip left to right, then top to bottom.'):
+        rtl?'Flip first, then rotate.':'Rotate first, then flip.';
+      const arrow=g=>`<span class="step-arrow" style="color:${color(G,g)}">${glyph(g)}<span>⟶</span></span>`;
+      return `<button class="reading-choice" data-reading="${rtl?'rtl':'ltr'}" ${pressed(G.rtl===rtl)}>
+        <span class="rule-name">${rtl?'Right-to-left':'Left-to-right'}${G.rtl===rtl?icon('check',17):''}</span>
+        <span>${caption}</span>
+        <span class="example">${Draw.mini(G,0)}${arrow(first)}${Draw.mini(G,first)}${arrow(second)}${Draw.mini(G,G.mul(first,second))}</span>
+        <span class="rule-table">In the table, do the ${rtl?'column':'row'} move first.</span>
+      </button>`;
+    };
+    modal('How to read products',`
+      <p>Start at home. Which move comes first in <strong class="sample-word">${word}</strong>?</p>
+      <div class="reading-options">${row(false)}${row(true)}</div>
+      <p>${G.rect?'Both orders give the same half-turn. Try the triangle to see why the order can matter.':
+      'Watch vertex 1. Changing the order of the moves changes where it ends up.'}</p>
+      <p>If you ${G.rect?'flip left to right and then top to bottom':'rotate and then flip'}, write ${word} when reading from the left and ${glyph(b)}${glyph(a)} when reading from the right.</p>
+      <p class="keep-state">Choosing a direction keeps your current picture and rewrites your moves.</p>`,'reading-guide');
+  }
   function reading(rtl){
     stop();
     G=makeGroup(G.n,rtl);
@@ -1310,7 +1343,7 @@ const Draw = (()=>{
       <h3>Read from ${G.rtl?'right to left':'left to right'}</h3><p>${G.rect?'In '+math(G.rtl?'vh':'hv')+', flip left to right and then top to bottom. The half-turn is '+math('r')+' and the identity is '+math('e')+'.':
       'In '+math(G.rtl?'fr':'rf')+', rotate one step counterclockwise and then flip left to right. The identity '+math('1')+' leaves the polygon unchanged. For the two reflections, '+math('s')+' = '+math('f')+' and '+math('t')+' = '+math('fr')+'.'}</p>
       <h3>Compare paths</h3><p>Choose Compare paths to mark your first endpoint A and start again at home. Follow a second path to B. Use the arrows beside A to switch paths and Replay to watch the active path.</p>
-      <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Choose Three views to see the graph and table together. Arrange by subgroup to group results by color in both.</p>
+      <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Use Hide table to give the graph more space. Show table brings it back. Arrange by subgroup to group results by color in both.</p>
       <p>With the subgroup on the ${G.rtl?'left':'right'}, start anywhere and follow a move from the subgroup. On the other side, do the subgroup move first and then a fixed move.</p>`);
   }
 
@@ -1324,16 +1357,21 @@ const Draw = (()=>{
     document.body.classList.toggle('zoomed',open);
     btn.focus({preventScroll:true});
   }
+  function changeView(view){
+    const hiddenGraph=!hasGraph();
+    stop();
+    S.view=view;
+    render();
+    const panel=view==='graph'||hiddenGraph?$('#view'):$('#extra');
+    if(panel.getBoundingClientRect().top>=innerHeight-80 || panel.getBoundingClientRect().bottom<0)
+      panel.scrollIntoView({block:'start'});
+  }
   const actions={
     expand:()=>expand($('#view')),
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
-    triple:()=>{
-      stop();
-      if(S.view==='both')S.view=S.previousView||'graph';
-      else {S.previousView=S.view;S.view='both'}
-      render();
-    },
+    readingOptions,
+    togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
     close:()=>dialog.close(),
     apply:()=>{dialog.close();if(!hasGraph())S.view='graph';choosePreset('custom',draft)},
     undo:()=>reset(S.moves.slice(0,-1)),
@@ -1365,7 +1403,13 @@ const Draw = (()=>{
     if(d.action)actions[d.action]();
     else if(d.n && +d.n!==G.n) selectShape(+d.n);
     else if(d.preset)choosePreset(d.preset);
-    else if(d.view){stop();S.view=d.view;render()}
+    else if(d.hide){
+      changeView(d.hide==='table'?'graph':'table');
+      $('#visibility').focus({preventScroll:true});
+    }else if(d.reading){
+      dialog.close();
+      if(G.rtl!==(d.reading==='rtl'))reading(d.reading==='rtl');
+    }
     else if(d.motion){
       S.steps=d.motion==='steps';
       for(const b of $('#motion').children)b.setAttribute('aria-pressed',b===el);
@@ -1392,7 +1436,6 @@ const Draw = (()=>{
   });
   document.addEventListener('change',e=>{
     const el=e.target;
-    if(el.id==='reading')return reading(el.value==='rtl');
     if(el.id==='subgroup') S.group=+el.value;
     else if(el.id==='side') S.side=el.value;
     else if(el.id==='table-pics') S.tablePics=el.checked;
