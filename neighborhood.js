@@ -1,6 +1,6 @@
 // The visible ball in a presentation graph. Equality of represented words
 // must be decidable here. Never substitute equality in the target.
-function presentationBall(M,names,rtl,walk,id,wide=false){
+function presentationBall(M,names,rtl,walk,id,wide=false,motion=null){
   const colors=names[0]==='s'?['#1742e5','#299308']:['#e21c17','#1742e5'];
   const dirs=[1,2,-1,-2],printed=w=>rtl?[...w].reverse():w;
   const equal=(a,b)=>M.equal?M.equal(printed(a),printed(b)):M.trivial([...printed(a),...Relations.inverse(printed(b))]);
@@ -8,7 +8,26 @@ function presentationBall(M,names,rtl,walk,id,wide=false){
   const simpleTree=tree||M.kind==='free'&&M.orders.includes(0)&&M.orders.includes(2);
   const nodes=[{w:[],x:300,y:272,r:22,l:0}],links=[],missing=[];
   const depth=(tree?3:2)+Number(wide);
-  function lookup(w){return nodes.findIndex(v=>equal(w,v.w))}
+  // The local layout is the same at each stop. Match a new vertex w
+  // to the old vertex step·w using equality in the presentation.
+  const index=new Map();
+  let indexed=0;
+  function lookup(w){
+    if(!simpleTree)return nodes.findIndex(v=>equal(w,v.w));
+    // In these trees the only possible reduction besides free cancellation
+    // is that an involution and its inverse are the same letter.
+    while(indexed<nodes.length){
+      index.set(nodes[indexed].w.join(','),indexed);
+      indexed++;
+    }
+    const stack=[];
+    for(const a of w){
+      const c=M.orders[Math.abs(a)-1]===2?Math.abs(a):a;
+      if(stack.at(-1)===-c||stack.at(-1)===c&&M.orders[Math.abs(c)-1]===2)stack.pop();
+      else stack.push(c);
+    }
+    return index.get(stack.join(','))??-1;
+  }
   for(const p of nodes){
     if(p.l===depth)break;
     for(const g of dirs){
@@ -88,7 +107,8 @@ function presentationBall(M,names,rtl,walk,id,wide=false){
     return `<path d="${d}" stroke="${c}" stroke-width="${dashed?1.4:2.4}" fill="none" ${dashed?'stroke-dasharray="2 3"':''}/>`+
       (arrow?`<path d="M0 0L-${tip} ${tip*.48}v-${tip*.96}Z" fill="${c}" transform="translate(${X} ${Y})rotate(${angle*180/Math.PI})"/>`:'');
   }
-  const edges=links.map(({i,j,g,bidirectional})=>{
+  const edges=links.map(link=>{
+    const {i,j,g,bidirectional}=link;
     const p=nodes[i],q=nodes[j];
     let bend=0;
     if(!simpleTree&&!cycles){
@@ -96,6 +116,7 @@ function presentationBall(M,names,rtl,walk,id,wide=false){
       if(nodes.some(v=>v!==p&&v!==q&&Math.abs((v.x-p.x)*dy-(v.y-p.y)*dx)<29*Math.hypot(dx,dy)&&
         (v.x-p.x)*(v.x-q.x)+(v.y-p.y)*(v.y-q.y)<0))bend=94;
     }
+    link.bend=bend;
     return segment(p,q,colors[g-1],!bidirectional,false,bend);
   }).join('');
   const tips=missing.map(({i,g})=>{
@@ -105,6 +126,10 @@ function presentationBall(M,names,rtl,walk,id,wide=false){
     return segment(g>0?p:q,g>0?q:p,colors[Math.abs(g)-1],!equal([g,g],[]),true);
   }).join('');
 
+  if(motion){
+    const from=nodes.map(p=>lookup([motion.step,...p.w]));
+    motion.play=svg=>slideNeighborhood(svg,motion.old,nodes,links,from,colors,segment);
+  }
   const points=nodes.map(({x,y,r,w,l},i)=>{
     const here=equal(walk.concat(w),[]);
 
@@ -119,4 +144,85 @@ function presentationBall(M,names,rtl,walk,id,wide=false){
       ${l<3&&r>=12?Draw.text(label,0,0,Math.min(22,3*r/label.length)):''}</g>`;
   }).join('');
   return `<svg viewBox="${wide?(simpleTree||cycles?'-48 -44 696 632':'-108 -98 816 740'):'0 0 600 544'}" class="word-ball" aria-label="Cayley graph near the current vertex">${edges}${tips}${points}</svg>`;
+}
+
+// Interpolate shared vertices, then grow or retract the outermost
+// branches from their nearest shared vertex. Keep arrow tips on the rims.
+function slideNeighborhood(svg,old,nodes,links,from,colors,segment){
+  const previous=[...old.querySelectorAll(':scope > g:not(.walking-frame)')];
+  const next=[...svg.querySelectorAll(':scope > g:not(.walking-frame)')];
+  const to=nodes.map(()=>-1);
+  from.forEach((i,j)=>{if(i>=0)to[i]=j});
+  const adj=nodes.map(()=>[]);
+  for(const {i,j} of links){adj[i].push(j);adj[j].push(i)}
+  function anchors(mapping){
+    const queue=[],roots=mapping.slice();
+    roots.forEach((i,j)=>{if(i>=0)queue.push(j)});
+    for(const i of queue)for(const j of adj[i])if(roots[j]<0){
+      roots[j]=roots[i];queue.push(j);
+    }
+    return roots.map(i=>nodes[i]||nodes[0]);
+  }
+  const starts=anchors(from),ends=anchors(to);
+  const tracks=nodes.map((p,i)=>({a:starts[i],b:p,enter:from[i]<0,el:next[i]}));
+  const oldIds=to.map((j,i)=>{
+    if(j>=0)return j;
+    return tracks.push({a:nodes[i],b:ends[i],exit:true,el:previous[i]})-1;
+  });
+  const lines=links.slice();
+  for(const link of links){
+    const {i,j}=link;
+    if(to[i]<0||to[j]<0)lines.push({...link,i:oldIds[i],j:oldIds[j]});
+  }
+  const layer=document.createElementNS(svg.namespaceURI,'g');
+  const frame=layer.cloneNode();
+  frame.append(layer);
+  for(const [i,t] of tracks.entries()){
+    const el=t.el.cloneNode(true);
+    t.draw=el;
+    const circle=el.querySelector('circle');
+    circle.setAttribute('vector-effect','non-scaling-stroke');
+    // Retain labels as they recede into dots, and fade them in as a
+    // branch expands far enough to read.
+    if(!t.enter&&!t.exit){
+      const oldLabel=previous[from[i]].querySelector('text');
+      const newLabel=el.querySelector('text');
+      if(oldLabel&&!newLabel){
+        t.fadeOut=oldLabel.cloneNode(true);
+        t.fadeOut.setAttribute('transform','scale('+(t.b.r/t.a.r)+')');
+        el.append(t.fadeOut);
+      }else if(!oldLabel&&newLabel)t.fadeIn=newLabel;
+    }
+    frame.append(el);
+  }
+  svg.prepend(frame);
+  // Leave the final drawing intact so interruptions and reduced motion
+  // never depend on the timing of the last animation frame.
+  svg.classList.add('walking');
+  frame.classList.add('walking-frame');
+  let start;
+  function update(now){
+    if(!svg.isConnected)return;
+    start??=now;
+    const u=Math.min(1,(now-start)/620),t=u*u*(3-2*u);
+    if(u===1){frame.remove();svg.classList.remove('walking');return}
+    for(const p of tracks){
+      const {a,b,enter,exit,draw}=p;
+      p.x=a.x+(b.x-a.x)*t;p.y=a.y+(b.y-a.y)*t;
+      p.alpha=enter?t:exit?1-t:1;
+      p.r=((enter?0:a.r)*(1-t)+(exit?0:b.r)*t);
+      p.l=b.l;
+      draw.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.r/(exit?a.r:b.r)})`);
+      draw.setAttribute('opacity',p.alpha);
+      if(p.fadeOut)p.fadeOut.setAttribute('opacity',1-t);
+      if(p.fadeIn)p.fadeIn.setAttribute('opacity',t);
+    }
+    layer.innerHTML=lines.map(({i,j,g,bidirectional,bend})=>{
+      const a=tracks[i],b=tracks[j],opacity=Math.min(a.alpha,b.alpha);
+      if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r+6)return '';
+      return `<g opacity="${opacity}">${segment(a,b,colors[g-1],!bidirectional,false,bend)}</g>`;
+    }).join('');
+    requestAnimationFrame(update);
+  }
+  update(performance.now());
 }

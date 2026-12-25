@@ -59,6 +59,7 @@ function showPresentations(ui,G,start,challenge=false){
         <div class="sub-head"><h3>Cayley graph</h3><div><span id="order-result"></span><button data-lab="zoom" hidden>Zoom out</button></div></div>
         <div id="pres-graph"></div>
         <div class="lesson-body walk-controls">
+          <h3>Move around</h3>
           <div class="lab-line" id="walk-buttons"></div>
           <div id="walk-readout" role="status"></div>
           <small id="walk-help"></small>
@@ -257,15 +258,24 @@ function showPresentations(ui,G,start,challenge=false){
     return `<svg viewBox="0 0 600 414" aria-label="${d?2*d+' vertices':'A window into the infinite graph'}" text-anchor="middle"><defs>
       <marker id="pres-tip" markerWidth="12" markerHeight="11" refX="1" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5.5 0 11Z" fill="${red}"/></marker></defs><g transform="${!d&&wide?'translate(300 207) scale(.55) translate(-300 -207)':''}">${links}${nodes}${more}</g></svg>`;
   }
-  function paint(){
+  function paint(step,previous){
+    const animate=step!=null&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion=animate&&!standard?{step,old:find('.word-ball')}:null;
     const M=result.model,ball=!standard&&!!M.trivial;
     const known=standard||ball;
     const zoom=find('[data-lab="zoom"]');
     zoom.hidden=M.size!==Infinity;
     if(zoom.hidden)wide=false;
     zoom.textContent=wide?'＋ Zoom in':'− Zoom out';
-    find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id,wide):
+    find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id,wide,motion):
       `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id,wide)}</div>`;
+    if(motion?.play)motion.play(find('.word-ball'));
+    if(animate&&standard&&!model.d){
+      const offset=twoFlips()?where()-previous:where()[0]-previous[0];
+      const svg=find('#pres-graph svg');
+      const dx=offset*82*(wide?.55:1);
+      if(dx)svg.querySelector(':scope > g').animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:540,easing:'ease-in-out'});
+    }
     if(!known)find('#order-result').textContent=M.size===Infinity?'Infinite · partial graph':'Order unknown';
     if(ball)find('#order-result').textContent=(M.size===Infinity?'Infinite':M.size+' vertices')+' · local view';
     const colors=mirrors?[blue,green]:[red,blue];
@@ -275,10 +285,14 @@ function showPresentations(ui,G,start,challenge=false){
     if(!known)return;
     find('#walk-buttons').innerHTML=moves.map(([a,label,c])=>`<button data-walk="${a}" class="move-key" style="--key:${c}">${pMath(label)}</button>`).join('')+
       `<button data-lab="back" ${walk.length?'':'disabled'}>Undo</button><button data-lab="clear">Clear</button>`;
-    const pos=ball?null:where(),here=ball?M.trivial(printed(walk))?id:'Current vertex':twoFlips()?diagramWord(pos):diagramWord(...pos);
-    find('#walk-readout').innerHTML=`<div class="walk-word">${pMath(ball?fmt(printed(walk)):formal(printed(walk)))}</div>
-      <strong>${walk.length} steps · ${here===id?'Home':ball?here:pMath(here)}</strong>`;
-    find('#walk-help').textContent=(G.rtl?'Read right to left. ':'Read left to right. ')+(ball?'The view follows you. Dotted edges continue beyond the picture.':'Gold marks home. Green follows your moves.');
+    const pos=ball?null:where(),here=ball?M.trivial(printed(walk))?id:find('.word-ball > g:not(.walking-frame) title').textContent:twoFlips()?diagramWord(pos):diagramWord(...pos);
+    find('#walk-readout').innerHTML=`<div class="walk-word">Path &nbsp;${pMath(ball?fmt(printed(walk)):formal(printed(walk)))}</div>
+      <strong>${walk.length} ${walk.length===1?'step':'steps'} · ${here===id?'Home':'At '+pMath(here)}</strong>`;
+    const intro=ball&&M.kind==='free'&&M.orders.every(n=>!n)?
+      'Follow an arrow to bring the next vertex to the center. Try '+alphabet()[0]+' and then '+alphabet()[0]+'⁻¹ to go back.':
+      ball?'Choose a move to follow its edge. The view follows you.':
+      'Choose a move to follow its edge. Green marks your position.';
+    find('#walk-help').textContent=intro+(ball?' Green marks your position, gold marks home, and dotted edges continue beyond the picture.':' Gold marks home.')+(G.rtl?' Read your path from right to left.':'');
   }
   const lab=find('#presentation');
   find('#relation-form').onsubmit=submit;
@@ -333,10 +347,12 @@ function showPresentations(ui,G,start,challenge=false){
         <p><b>Minimal</b> means every active relation is needed with these generators. A shorter presentation might exist. Two rules can each be redundant individually, so remove one at a time.</p>
         <p>Exact formulas and a bounded search check the order and try removing each relation. A question mark means the search was inconclusive. Dotted lines show edges continuing beyond the drawing.</p>`);
     }else if(letter||action==='back'||action==='clear'){
+      const previous=standard?where():null;
+      const step=letter?(standard?letter:+letter):action==='back'?(standard?'back':-walk.at(-1)):null;
       if(letter)walk.push(standard?letter:+letter);
       else if(action==='back')walk.pop();
       else walk=[];
-      paint();
+      paint(step,previous);
       if(letter)find('[data-walk="'+letter+'"]').focus({preventScroll:true});
     }
   };
