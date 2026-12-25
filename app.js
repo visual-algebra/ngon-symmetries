@@ -62,7 +62,8 @@
     render();
   }
   function toolbar() {
-    $('#explore').href=$('#table-gallery').href='#gallery/'+G.name;
+    $('#graph-gallery').href='#graphs/'+G.name;
+    $('#table-gallery').href='#gallery/'+G.name;
     $('#shapes').innerHTML=shapes.map(g=>{
       const n=g.n;
       return `<button data-n="${n}" ${pressed(n===G.n)} title="${g.shape}${n===2?' · Klein four-group':''}">${Draw.shapeIcon(n)}${g.name}</button>`;
@@ -434,7 +435,7 @@
       'In '+math(G.rtl?'fr':'rf')+', rotate one step counterclockwise and then flip left to right. The identity '+math('1')+' leaves the polygon unchanged. For the two reflections, '+math('s')+' = '+math('f')+' and '+math('t')+' = '+math('fr')+'.'}</p>
       <h3>Compare paths</h3><p>Choose Compare paths to mark your first endpoint A and start again at home. Follow a second path to B. Use the arrows beside A to switch paths and Replay to watch the active path.</p>
       <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Use Hide table to give the graph more space. Show table brings it back. Arrange by subgroup to group results by color in both.</p>
-      <p>Choose <b>Explore</b> to compare all the subgroup arrangements in the Cayley table gallery. Select a table to see which moves share each color.</p>
+      <p>Choose <b>Explore</b> to compare Cayley graphs, arrange tables by subgroup or build a subgroup on the lattice.</p>
       <p>With the subgroup on the ${G.rtl?'left':'right'}, start anywhere and follow a move from the subgroup. On the other side, do the subgroup move first and then a fixed move.</p>`);
   }
 
@@ -461,6 +462,7 @@
     expand:()=>expand($('#view')),
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
+    explore:()=>activities.menu(currentShape),
     cosets:()=>gallery.cosets(G,S.notation),
     readingOptions,
     togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
@@ -599,6 +601,13 @@
       return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
     }).join('');
   }
+  let currentShape=shapes[2];
+  const activities=createActivities({shapes,icon,modal,openGenerators(shape,gens){
+    window.history.pushState({custom:gens,rtl:shape.rtl},'','#'+shape.name);
+    route();
+    if($('#view').getBoundingClientRect().top>innerHeight*.65)$('#view').scrollIntoView({block:'start'});
+  }});
+  $('#home-activities').innerHTML=activities.choices(currentShape);
   const gallery=createTableGallery({shapes,icon,modal,openTable(shape,selection){
     window.history.pushState({selection,rtl:shape.rtl},'','#'+shape.name);
     route();
@@ -611,24 +620,42 @@
     stop();
     dialog.close();
     if($('.expanded'))expand($('.expanded'));
-    const wasGallery=!$('#gallery').hidden;
-    const galleryShape=id==='gallery'?shapes[2]:shapes.find(g=>id==='gallery/'+g.name.toLowerCase());
-    $('#gallery').hidden=$('#gallery-nav').hidden=!galleryShape;
-    $('#landing').hidden=$('#landing-gallery').hidden=!!(shape||galleryShape);
+    const wasActivity=!$('#activity').hidden||!$('#gallery').hidden;
+    const wasTable=!$('#gallery').hidden;
+    const [page,groupName,values]=id.split('/');
+    const activityShape=['graphs','subgroups','gallery'].includes(page)?
+      shapes.find(g=>g.name.toLowerCase()===(groupName||'sq')):null;
+    currentShape=activityShape||shape||shapes[2];
+    const table=activityShape&&page==='gallery';
+    const home=!(shape||activityShape);
+    $('#gallery').hidden=!table;
+    $('#gallery-nav').hidden=!activityShape;
+    $('#activity').hidden=!activityShape||table;
+    $('#landing').hidden=$('#home-activities').hidden=$('#landing-gallery').hidden=!home;
     $('#explorer').hidden=$('.tools').hidden=!shape;
     showExample(example?.title,example?.prompt);
     if(!shape)document.body.classList.remove('wide');
-    if(!galleryShape)$('#gallery').replaceChildren();
-    if(galleryShape){
-      document.title=galleryShape.name+' · Cayley table gallery · '+appTitle;
-      $('#to-explorer').href='#'+galleryShape.name;
-      gallery.show(galleryShape,S,wasGallery);
+    if(!table)$('#gallery').replaceChildren();
+    $('#activity').replaceChildren();
+    if(activityShape){
+      const title={gallery:'Cayley table gallery',graphs:'Cayley graph gallery',subgroups:'Explore subgroups'}[page];
+      document.title=activityShape.name+' · '+title+' · '+appTitle;
+      $('#to-explorer').href='#'+activityShape.name;
+      if(table){
+        const selected=/^\d+$/.test(values)?activityShape.subgroups[+values]:null;
+        gallery.show(activityShape,S,wasTable,selected);
+      }else{
+        const ids=values?.split(',').map(Number);
+        const gens=values==='-'?[]:ids?.every(a=>Number.isInteger(a)&&a>0&&a<activityShape.size)?[...new Set(ids)]:null;
+        activities.show(page,activityShape,S,gens);
+      }
     }else{
       document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
       if(shape){
         const selection=window.history.state?.selection;
         // A trip to the gallery need not erase the path on the switchboard.
-        const resume=wasGallery&&S&&G.n===shape.n;
+        const custom=window.history.state?.custom;
+        const resume=wasActivity&&S&&G.n===shape.n;
         if(!resume){
           if(example)S=null;
           selectShape(shape.n,window.history.state?.rtl);
@@ -638,7 +665,15 @@
           Object.assign(S,selection);
           if(!hasTable())S.view='both';
         }
-        if(resume||selection)render();
+        if(custom){
+          S.notation=G.rtl?'fr':'rf';
+          S.view=hasGraph()?S.view:'both';
+          S.current=0;S.walk=[];S.moves=[];S.challenge=S.saved=null;S.group=-1;
+          const options=G.rect?['st','all']:['rf','st'];
+          const preset=options.find(k=>Atlas.key(custom)===Atlas.key(k==='all'?[...G.st,1]:G[k]));
+          if(preset)choosePreset(preset);
+          else choosePreset('custom',custom);
+        }else if(resume||selection)render();
       }else S=null;
     }
     window.scrollTo(0,0);

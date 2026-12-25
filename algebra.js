@@ -65,14 +65,29 @@ function makeGroup(n,rtl=false) {
   // Keep the original explorer indices stable and include the two endpoints.
   add([]);
   subgroups.push({id:subgroups.length,gens:rf,members:elements});
+  const contains=(H,K)=>K.members.every(a=>H.members.includes(a));
+  function generated(gens) {
+    const routes=paths(gens);
+    const subgroup=subgroups.find(h=>h.members.length===routes.size&&h.members.every(a=>routes.has(a)));
+    return {subgroup,routes};
+  }
+  // An edge joins comparable subgroups only if no subgroup lies between them.
+  function covers(){
+    const below=(h,k)=>h!==k&&contains(k,h);
+    return subgroups.flatMap(h=>subgroups.filter(k=>below(h,k)&&
+      !subgroups.some(u=>below(h,u)&&below(u,k))).map(k=>[h,k]));
+  }
+  function conjugates(set) {
+    return elements.map(g=>set.map(x=>times(times(g,x),inverse(g))));
+  }
   function families() {
     const key = members => [...members].sort((a,b)=>a-b).join(',');
     const remaining = new Map(subgroups.map(h=>[key(h.members),h]));
     const result = [];
     for (const h of remaining.values()) {
       const family = [];
-      for (const g of elements) {
-        const k = key(h.members.map(x=>times(times(g,x),inverse(g))));
+      for (const conjugate of conjugates(h.members)) {
+        const k = key(conjugate);
         if (remaining.has(k)) {
           family.push(remaining.get(k));
           remaining.delete(k);
@@ -96,6 +111,6 @@ function makeGroup(n,rtl=false) {
     }
     return {blocks,index,order:blocks.flat()};
   }
-  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,families,clusters};
+  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,families,clusters,contains,covers,generated,conjugates};
 }
 if (typeof module!=='undefined') module.exports = makeGroup;

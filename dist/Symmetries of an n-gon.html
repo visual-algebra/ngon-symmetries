@@ -677,6 +677,275 @@ dialog.table-zoom{width:min(950px,96vw);max-height:95svh}
 
 </style>
   <style>
+/* KaTeX fonts
+The MIT License (MIT)
+
+Copyright (c) 2013-2020 Khan Academy and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/* Shared activity links */
+.activity-picker{width:min(510px,94vw)}
+.activity-menu a{gap:14px;justify-content:flex-start;color:var(--forest);font-size:16px;text-align:left;white-space:normal}
+.activity-menu a>span:first-child{width:68px;flex:none}
+.activity-menu svg{width:100%;display:block;pointer-events:none}
+.activity-menu a>span:nth-child(2){flex:1}
+.activity-menu small{display:block;font-size:13px;line-height:1.45;font-weight:400;color:var(--soft);margin-top:4px}
+.activity-picker a{padding:14px 6px;border-top:1px solid var(--line)}
+#home-activities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px auto 0;max-width:1120px;gap:16px}
+#home-activities a{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;gap:10px}
+#home-activities a:hover,.activity-menu a:hover{background:#effaf7;border-color:#82b8ad}
+#gallery-nav .gallery-link{background:white}
+#gallery-nav .gallery-link:hover{background:var(--mint)}
+#view .view-head{gap:6px}
+#view .panel-title{margin-right:auto}
+#graph-gallery{color:var(--green);padding:5px 7px;font-size:13px;border-radius:6px;background:var(--mint)}
+#graph-gallery:hover{background:#cdece6}
+#view{container-type:inline-size}
+@container (max-width:415px){
+ #view .settings span,#view .settings .icon:last-child{display:none}
+ #view .view-actions{gap:3px}
+ #view .view-actions button{padding:4px}
+}
+@container (max-width:350px){
+ #view .panel-title .icon{display:none}
+ #view .panel-title{font-size:14px}
+ #view .view-head{padding-inline:8px}
+ #view .view-actions{gap:0}
+}
+#activity{max-width:1370px;margin:auto;padding-block:22px}
+.activity-hint{display:flex;align-items:center;gap:10px;color:#154a46;background:#e7f4f0;border-radius:10px;border:1px solid #bfdfd7;padding:10px 14px;font-size:14px;margin:17px 0}
+.activity-hint strong{margin-right:6px}
+.activity-hint button{margin-left:auto;padding:5px;color:var(--forest)}
+#activity .learn{padding:5px}
+/* Graph gallery */
+.atlas-options,.atlas-options>div,.atlas-options label,.atlas-flags,.graph-heading,.graph-stats,.atlas-keys,.gen-key,.graph-jump{display:flex;align-items:center}
+.atlas-options{margin-top:20px;gap:12px;justify-content:space-between}
+.atlas-options>div{flex-direction:column;align-items:flex-start;gap:6px;color:var(--soft);font-weight:500;font-size:13px}
+.atlas-options .segmented{max-width:none}
+.atlas-options .segmented button{padding-inline:14px}
+.atlas-options label{gap:6px}
+.atlas-flags{gap:12px;flex-wrap:wrap}
+.atlas-flags .learn{margin-left:-10px}
+#track{padding:4px 24px 4px 8px;color:var(--ink);background:white;border-color:var(--border)}
+#atlas-total{display:flex;align-items:center;min-height:29px;color:var(--forest);font-weight:600}
+.atlas-caption{font-size:13px;color:var(--soft);margin:0 0 12px}
+#graph-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.graph-card{position:relative;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #1a464309;min-width:0;background:white;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.graph-card:has(.graph-heading:hover),.graph-card:has([data-picture]:hover){border-color:#72ae9e}
+.graph-heading{padding:14px 17px 8px;gap:10px;justify-content:space-between;width:100%;white-space:normal;text-align:left;color:var(--green);border-radius:12px 12px 0 0}
+.graph-heading:focus-visible{outline-offset:-4px}
+.atlas-keys{font-size:21px;gap:6px 17px;color:var(--ink);flex-wrap:wrap;justify-content:flex-start}
+.gen-key{gap:5px}
+.gen-key svg{flex:none}
+.graph-card [data-picture]{padding:4px 10px 9px;cursor:zoom-in}
+.atlas-drawing{display:block;width:100%;margin:auto}
+.atlas-vertex{cursor:pointer}
+.atlas-vertex circle{stroke:#243f4a;fill:white;stroke-width:2}
+.atlas-vertex.origin circle{fill:#fff2ba;stroke:#efb812;stroke-width:5}
+.atlas-vertex.away circle{fill:#edf1f4;stroke:#91a4ae}
+.atlas-vertex.away text{fill:#657987}
+.atlas-vertex.is-tracked circle,.atlas-vertex:hover circle{stroke:#006c60;stroke-width:5;fill:#aef2df}
+.atlas-vertex.is-tracked text{fill:#0c3b34}
+.graph-stats{gap:8px;justify-content:space-between;padding:11px 17px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+.graph-stats .connected{color:var(--green);font-weight:650}
+.graph-stats .split{color:#985117;font-weight:650}
+.custom-tag{padding:8px 17px;background:var(--mint);color:var(--green);font-weight:650;font-size:13px}
+.graph-zoom{width:min(710px,96vw)}
+.graph-zoom .atlas-drawing{max-height:54svh}
+.large-graph .atlas-keys{justify-content:center;font-size:19px;margin-bottom:6px}
+.graph-jump{gap:10px;justify-content:center;flex-wrap:wrap}
+.graph-jump a{color:var(--forest);background:var(--mint);padding:10px 16px;border-radius:8px}
+.graph-jump button{width:auto;padding:10px 16px;margin:0}
+/* Generation and subgroup lattice */
+.sub-layout{display:grid;grid-template-columns:minmax(440px,41%) minmax(0,1fr);gap:18px;align-items:stretch}
+.sub-head,.sub-head>div,.sub-options,.sub-key,.lat-key,.sub-links,.step-tools,.generated-summary,.word-film{display:flex;align-items:center;gap:8px}
+.sub-head{padding:12px 18px;min-height:60px;border-bottom:1px solid var(--line)}
+.sub-head h3{font-size:19px}
+.sub-head>div{margin-left:auto;color:var(--soft);font-size:13px}
+.sub-head button{padding:6px;color:var(--green);gap:4px}
+.sub-head button:disabled{color:var(--soft)}
+.sub-body{padding:15px 18px 8px}
+.sub-options{justify-content:space-between}
+.sub-options .segmented{flex:none}
+.sub-options .segmented button{font-size:13px;height:29px}
+#generator-grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));margin:15px 0 11px;gap:7px}
+#generator-grid button{background:#f8fafb;border:1px solid var(--border);position:relative;display:flex;flex-direction:column;gap:4px;color:#445e69;padding:10px 0 7px;min-height:72px}
+#generator-grid .math{font-size:20px}
+#generator-grid svg:not(.icon){width:84%;max-width:54px;opacity:.67}
+#generator-grid button:hover,#generator-grid button:focus-visible{border-color:var(--green)}
+#generator-grid button.reached{background:#d9f5e8;color:#09574f;border-color:#94d3bf}
+#generator-grid button.selected{color:var(--forest);border:2px solid var(--green);padding:9px 0 6px}
+#generator-grid button.selected.reached{background:#07685e;color:white}
+#generator-grid button.reached svg,#generator-grid button.selected svg{opacity:1}
+#generator-grid button[aria-disabled=true]{cursor:help}
+#generator-grid .icon{display:none;position:absolute;top:2px;right:2px;stroke-width:3}
+#generator-grid .selected .icon{display:block}
+#generator-grid .removable{outline:3px solid #f7bf18;outline-offset:0}
+.sub-key,.lat-key{justify-content:center;gap:10px 17px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.sub-key span,.lat-key span{display:flex;gap:6px;align-items:center}
+.sub-key span:before,.lat-key span:before{content:'';width:11px;height:11px;border-radius:3px;background:#f8fafb;border:1px solid var(--border)}
+.sub-key span:first-child:before{background:#07685e;border-color:var(--green)}
+.sub-key span:nth-child(2):before,.lat-key span:last-child:before{background:#d9f5e8;border-color:#85baa6}
+.lat-key span:first-child:before{background:#fff5cc;border:2px solid #efbc20}
+.generated-summary{justify-content:space-between;flex-wrap:wrap;background:#f1f6f6;padding:11px 13px;margin-top:15px;border-radius:9px}
+.generated-summary>span{font:22px/1.35 Book,serif;overflow-wrap:anywhere}
+.generated-summary strong{font-size:14px;color:var(--forest)}
+#growth{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px;color:var(--soft)}
+#growth .math,#removal .math{font-size:18px}
+.step-tools{margin-bottom:6px;justify-content:space-between;color:var(--ink)}
+.step-tools button,.sub-links a{color:var(--forest);background:var(--mint);font-size:13px}
+#derivation{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:100px;text-align:center;padding:8px 0;color:var(--soft);font-size:14px;gap:5px}
+#derivation .math{color:var(--ink);font-size:20px}
+.word-film{gap:5px;max-width:100%;justify-content:center;flex-wrap:wrap}
+.word-film svg{width:40px}
+.word-film span{line-height:1;color:var(--green)}
+.word-film span .math{font-size:16px!important}
+[data-redundancy]{margin:auto;color:var(--forest);padding:7px;font-size:13px}
+[data-redundancy][aria-expanded=true] svg{transform:rotate(180deg)}
+#removal{color:var(--soft);text-align:center;font-size:13px}
+#removal:not(:empty){padding:6px 5px 10px}
+.sub-links{border-top:1px solid var(--line);padding:11px 10px;justify-content:center;flex-wrap:wrap;margin-top:auto}
+.sub-links a,.sub-links button{font-size:12px;gap:4px;padding:8px;border-radius:7px}
+.sub-links button{background:var(--green);color:#fff}
+.lat-window{overflow:auto;padding:10px 9px;flex:1;display:grid;align-items:center}
+.lat-svg{display:block;width:100%;max-height:68svh;margin:auto}
+.lat-svg .orders{font:600 18px system-ui;fill:var(--soft);text-anchor:middle}
+.lat-svg .orders text:first-child{font-size:16px}
+.containments path{stroke:#9daeb5;fill:none;stroke-width:2.2;stroke-linejoin:round}
+.containments .within path{stroke:#21957e;stroke-width:3.5}
+.containments path.bridge{stroke:white;stroke-width:6}
+.lat-svg [data-h]{cursor:pointer;outline:none}
+.lat-svg [data-h] rect{fill:#fff;stroke:#849da8;stroke-width:1.8}
+.lat-svg [data-h] .subgroup-icon{width:56px;height:56px}
+.lat-svg .within rect{fill:#daf5e9;stroke:#249780}
+.lat-svg [data-h][aria-pressed=true] rect{fill:#fff4c0;stroke:#edb20f;stroke-width:4.5}
+.lat-svg [data-h]:hover rect,.lat-svg [data-h]:focus-visible rect,.lat-svg [data-h].preview rect{stroke:#007a70;stroke-width:4}
+.lat-key{border-top:1px solid var(--line);padding:17px 12px}
+.lat-zoom{width:min(1160px,97vw)}
+.lat-zoom .lat-svg{max-height:70svh}
+.lat-zoom p{text-align:center}
+@media(prefers-reduced-motion:no-preference){
+ #generator-grid .fresh{animation:found .45s ease-out}
+ @keyframes found{from{transform:scale(.87);box-shadow:0 0 0 3px #f4c13d}to{transform:none}}
+}
+@media(max-width:1240px){
+ .atlas-options .segmented button{padding-inline:8px}
+ .atlas-keys{gap:6px 12px;font-size:19px}
+ .sub-layout{gap:12px}
+ #generator-grid{gap:5px}
+ #generator-grid .math{font-size:18px}
+ .sub-body{padding-inline:13px}
+ .sub-links{gap:4px}
+ .sub-links a,.sub-links button{padding-inline:6px}
+ .sub-head{padding-inline:13px}
+}
+@media(max-width:1090px){
+ .atlas-options .segmented button{font-size:12px;padding-inline:6px}
+ #graph-cards{gap:10px}
+ .sub-layout{grid-template-columns:390px minmax(0,1fr)}
+ #generator-grid[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #generator-grid button{min-height:59px}
+ #generator-grid svg:not(.icon){max-width:39px}
+ .activity-menu a{font-size:14px}
+ .activity-menu a>span:first-child{width:54px}
+}
+@media(max-width:990px){
+ .atlas-options{flex-wrap:wrap;justify-content:flex-start;gap:12px 20px}
+ .atlas-options .segmented button{padding-inline:11px}
+ #graph-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .graph-stats{font-size:12px;padding-inline:12px}
+ #home-activities{gap:9px}
+ #home-activities a{flex-direction:column;text-align:center;font-size:0}
+ #home-activities a>span:nth-child(2){font-size:15px}
+}
+@media(max-width:890px){
+ .sub-layout{grid-template-columns:minmax(0,1fr)}
+ #generator-grid{grid-template-columns:repeat(var(--columns),minmax(0,1fr))!important}
+ .lat-svg{max-height:none}
+ #lat-panel .lat-svg{min-width:0!important}
+}
+@media(max-width:840px){
+ #home-activities{max-width:580px;margin-top:12px}
+ #home-activities a{padding:10px;gap:6px}
+ #home-activities a>span:nth-child(2){font-size:13px}
+ #home-activities small{display:none}
+}
+@media(max-width:768px){
+ #activity{padding-block:14px}
+ .activity-hint{font-size:13px;gap:6px;padding:9px;margin-block:12px}
+ .activity-hint button{padding:3px}
+ #gallery-nav{flex-wrap:wrap}
+ .atlas-options{margin-top:12px;gap:7px}
+ .atlas-options>div:first-child{width:100%}
+ .atlas-options .segmented{flex:none}
+ .atlas-options .segmented button{padding-inline:7px}
+ .atlas-flags{gap:10px}
+ .atlas-caption{font-size:12px}
+ .atlas-keys{font-size:17px}
+ .atlas-keys svg{width:20px}
+ .graph-heading{padding:12px}
+ .graph-zoom{padding:14px}
+ .sub-head h3{font-size:17px}
+ .sub-head{padding:10px;gap:3px;min-height:50px}
+ .sub-head>div{gap:4px}
+ #gallery-nav button{font-size:12px;padding:6px}
+}
+@media(max-width:610px){
+ #graph-cards{grid-template-columns:minmax(0,1fr)}
+ .graph-card{width:100%;max-width:440px;justify-self:center}
+ .atlas-options>div{width:100%;flex-direction:row;justify-content:space-between}
+ .atlas-options>div:first-child{flex-direction:column}
+ .atlas-options>div:first-child .segmented{width:100%;max-width:none}
+ .atlas-options .segmented button{font-size:11.5px}
+ .atlas-options>div:first-child button{flex:auto}
+ .atlas-options label,#atlas-total{font-size:12px}
+ .atlas-options label{flex-wrap:wrap;gap:2px}
+ .atlas-options #track{max-width:110px;padding-right:3px}
+ #generator-grid{gap:4px}
+ .sub-body{padding-inline:10px}
+}
+@media(max-width:450px){
+ #generator-grid[data-count="8"],#generator-grid[data-count="6"]{grid-template-columns:repeat(calc(var(--columns)/2),minmax(0,1fr))!important}
+ #generator-grid[data-count="7"]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #generator-grid[data-count="7"] button:nth-child(8){grid-column-start:1}
+ .sub-key,.lat-key{gap:8px;font-size:11px}
+ .sub-options .segmented button{padding-inline:9px}
+ .sub-head button{font-size:12px}
+ #home-activities a{padding-inline:5px}
+ #home-activities a>span:nth-child(2){font-size:12px}
+ #gallery-nav .icon:last-child{display:none}
+ .graph-jump button,.graph-jump a{padding:8px;font-size:12px}
+ .atlas-options .segmented button{padding-inline:5px}
+}
+@media(max-width:370px){
+ .atlas-options .segmented button{font-size:10.5px;padding-inline:3px}
+ .atlas-flags label,#atlas-total{font-size:11px}
+ .sub-head h3{font-size:15px}
+ .sub-head .check{font-size:12px}
+ .sub-head button{padding:4px}
+ .sub-key,.lat-key{gap:5px;font-size:10.5px}
+ .step-tools{font-size:12px}
+}
+
+</style>
+  <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
     .va-footer .va-author { flex-wrap: wrap; gap: 4px 10px }
     @media(min-width: 481px) { .va-footer .va-social { border-inline-start: 1px solid #afc2bf; padding-inline-start: 6px } }
@@ -739,14 +1008,15 @@ dialog.table-zoom{width:min(950px,96vw);max-height:95svh}
         Visual Algebra
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
-      <a id="landing-gallery" class="gallery-link" href="#gallery/Sq" hidden><span data-icon="gallery"></span>Explore<span> Cayley tables</span></a>
+      <button id="landing-gallery" class="gallery-link" data-action="explore" aria-haspopup="dialog" hidden><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
       <nav id="gallery-nav" hidden>
         <a href="#"><span data-icon="home"></span>Home</a>
+        <button class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
         <a id="to-explorer" href="#Sq"><span data-icon="graph"></span>Explorer</a>
       </nav>
       <div class="tools" hidden>
         <a id="home-link" href="#" aria-label="Home" title="Choose a shape"><span data-icon="home"></span>Home</a>
-        <a id="explore" href="#gallery/Sq" class="gallery-link" title="Explore the Cayley table gallery"><span data-icon="gallery"></span>Explore</a>
+        <button id="explore" class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
@@ -769,7 +1039,9 @@ dialog.table-zoom{width:min(950px,96vw);max-height:95svh}
         <nav id="starters" aria-label="Start with an example"></nav>
       </section>
     </div>
+    <nav id="home-activities" class="activity-menu" aria-label="Explore activities" hidden></nav>
     <div id="gallery" hidden></div>
+    <div id="activity" hidden></div>
     <div id="explorer" hidden>
     <div class="toolbar">
       <nav id="shapes" aria-label="Polygon"></nav>
@@ -809,6 +1081,7 @@ dialog.table-zoom{width:min(950px,96vw);max-height:95svh}
       <section class="panel" id="view" aria-label="Cayley graph">
         <div class="view-head">
           <h3 class="panel-title"><span data-icon="graph"></span>Cayley graph</h3>
+          <a id="graph-gallery" href="#graphs/Sq" title="Compare Cayley graphs">Gallery</a>
           <div class="view-actions">
             <button data-action="display" class="settings" aria-haspopup="dialog" aria-label="Display settings"><span data-icon="sliders"></span><span>Display</span><span data-icon="chevron"></span></button>
             <button class="expand" aria-label="Enlarge view" title="Enlarge view" data-action="expand"><span data-icon="expand"></span></button>
@@ -971,14 +1244,29 @@ function makeGroup(n,rtl=false) {
   // Keep the original explorer indices stable and include the two endpoints.
   add([]);
   subgroups.push({id:subgroups.length,gens:rf,members:elements});
+  const contains=(H,K)=>K.members.every(a=>H.members.includes(a));
+  function generated(gens) {
+    const routes=paths(gens);
+    const subgroup=subgroups.find(h=>h.members.length===routes.size&&h.members.every(a=>routes.has(a)));
+    return {subgroup,routes};
+  }
+  // An edge joins comparable subgroups only if no subgroup lies between them.
+  function covers(){
+    const below=(h,k)=>h!==k&&contains(k,h);
+    return subgroups.flatMap(h=>subgroups.filter(k=>below(h,k)&&
+      !subgroups.some(u=>below(h,u)&&below(u,k))).map(k=>[h,k]));
+  }
+  function conjugates(set) {
+    return elements.map(g=>set.map(x=>times(times(g,x),inverse(g))));
+  }
   function families() {
     const key = members => [...members].sort((a,b)=>a-b).join(',');
     const remaining = new Map(subgroups.map(h=>[key(h.members),h]));
     const result = [];
     for (const h of remaining.values()) {
       const family = [];
-      for (const g of elements) {
-        const k = key(h.members.map(x=>times(times(g,x),inverse(g))));
+      for (const conjugate of conjugates(h.members)) {
+        const k = key(conjugate);
         if (remaining.has(k)) {
           family.push(remaining.get(k));
           remaining.delete(k);
@@ -1002,7 +1290,7 @@ function makeGroup(n,rtl=false) {
     }
     return {blocks,index,order:blocks.flat()};
   }
-  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,families,clusters};
+  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,families,clusters,contains,covers,generated,conjugates};
 }
 if (typeof module!=='undefined') module.exports = makeGroup;
 
@@ -1408,7 +1696,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     <div class="segmented" role="group" aria-label="${label}">${options.map((text,i)=>
       `<button data-setting="${key}" data-index="${i}" aria-pressed="${index===i}">${text}</button>`).join('')}</div>
   </div>`;
-  function show(shape,lab,withinGallery) {
+  function show(shape,lab,withinGallery,selected) {
     if(G?.n!==shape.n)expanded.clear();
     G=makeGroup(shape.n,lab?.rtl);
     // Use short labels so entries fit even in the 16-by-16 thumbnails.
@@ -1419,6 +1707,11 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       if(byElement)highlight=false;
     }
     families=G.families();
+    if(selected){
+      byElement=false;
+      const family=families.find(f=>f.some(h=>h.id===selected.id));
+      expanded.add(family[0].id);
+    }
     root.innerHTML=`<div class="gallery-top">
       <div><h2 tabindex="-1">Cayley table gallery</h2>
       <p>Same products, different arrangements. ${G.rtl?'Read products right to left.':'Select a table to look closer.'}</p></div>
@@ -1438,6 +1731,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       </div>
       <div class="gallery-results"></div>`;
     drawCards();
+    if(selected)enlarge(selected.id);
   }
 
   // The same grid scales from a thumbnail to an enlarged table.
@@ -1654,6 +1948,666 @@ function createTableGallery({shapes,icon,modal,openTable}) {
 
 </script>
 <script>
+// Finite sets of generators, their components and the geometry of each drawing.
+const Atlas=(()=>{
+  const {cos,sin,PI,hypot,min,max}=Math;
+  const key=gens=>[...gens].sort((a,b)=>a-b).join(',');
+  function sets(G,mode,singles,one){
+    const n=G.n, choices=G.elements.slice(1);
+    const pairs=choices.flatMap((g,i)=>choices.slice(i+1).map(h=>[g,h]));
+    let list;
+    if(mode==='featured'){
+      if(G.rect)list=[G.st,G.rf,[1,3],[1,2,3]];
+      else{
+        list=[G.rf,G.st,[n,n+2],[1,2],[2,n],[n,n+1,n+2]];
+        if(n===3)list[2]=[n+1,n+2];
+        if(n===6)list.push([2,3,n],[n,n+3],[n,n+2,n+3]);
+        if(n===8)list.push([4,n],[n,n+4],[n,n+1,n+4]);
+        if(n===5||n===7)list.push([1,n+1],[2,n+1],[2,n+1,n+2]);
+      }
+    }else list=mode==='generating'?pairs.filter(pair=>G.paths(pair).size===G.size):pairs;
+    if(singles)list.push(...choices.map(x=>[x]));
+    const seen=new Set();
+    return list.filter(set=>{
+      if(seen.has(key(set)))return false;
+      if(one)for(const conjugate of G.conjugates(set))seen.add(key(conjugate));
+      else seen.add(key(set));
+      return true;
+    });
+  }
+
+  // Use the familiar names for the standard pairs. Other combinations
+  // get short local names, excluding f to avoid a collision with the flip.
+  function symbols(G,gens){
+    if(G.rect)return gens.map(g=>G.word(g));
+    if(key(gens)===key(G.st))return gens.map(g=>g===G.n?'s':'t');
+    if(key(gens)===key(G.rf))return gens.map(g=>G.word(g));
+    return [...'abcdeghijklmnop'].slice(0,gens.length);
+  }
+
+  const W=456,H=380;
+  function layout(G,gens,fixed=false){
+    const {n,elements:E,mul}=G, nodes=[],rings=[];
+    const rotations=gens.filter(x=>x<n),mirrors=gens.filter(x=>x>=n);
+    const routes=G.paths(gens), subgroup=[...routes.keys()];
+    // Physical moves act on the right in mul, so every component is xH.
+    const components=G.clusters(subgroup,G.rtl?'left':'right').blocks;
+    function ring(ids,x,y,r,start=0,sign=-1){
+      const circle={x,y,r,count:ids.length};
+      rings.push(circle);
+      ids.forEach((a,i)=>{
+        const theta=start+sign*2*PI*i/ids.length;
+        nodes[a]={x:x+r*cos(theta),y:y+r*sin(theta),theta,circle};
+      });
+    }
+    const walk=(a,steps,count)=>Array.from({length:count},(_,i)=>{
+      const here=a;
+      a=mul(a,steps[i%steps.length]);
+      return here;
+    });
+    if(fixed){
+      if(G.rect)ring([0,2,1,3],W/2,H/2,158,-3*PI/4,1);
+      else{
+        ring(E.slice(0,n),W/2,H/2,154);
+        ring(E.slice(n),W/2,H/2,154*(n>=7?.58:.5));
+      }
+    }else{
+      const count=components.length;
+      const cols=count===1?1:count<=4?2:count<=6?3:4, rows=Math.ceil(count/cols);
+      const w=W/cols,h=H/rows;
+      components.forEach((part,i)=>{
+        const k=part.length, cx=w*(i%cols+.5),cy=h*(Math.floor(i/cols)+.5);
+        const radius=min(w,h)/2-(count===1?36:count<=2?30:23);
+        const a=part[0];
+        if(k===1)nodes[a]={x:cx,y:cy};
+        else if(k===2){
+          const vertical=w<h;
+          const d=(vertical?h:w)*.265;
+          nodes[a]={x:cx-(vertical?0:d),y:cy-(vertical?d:0)};
+          nodes[part[1]]={x:cx+(vertical?0:d),y:cy+(vertical?d:0)};
+        }else if(gens.length===2&&gens.every(g=>G.order(g)===2)){
+          ring(walk(a,gens,k),cx,cy,radius,k===4?-3*PI/4:0,k===4||G.rtl?1:-1);
+        }else if(!mirrors.length){
+          const step=rotations.find(r=>G.order(r)===k)||n/k;
+          ring(walk(a,[step],k),cx,cy,radius,0,a<n?-1:1);
+        }else if(rotations.length&&k>=6){
+          // Put a mirror on the spokes. The inner rotation runs backwards.
+          const step=rotations.find(r=>G.order(r)===k/2)||2*n/k;
+          const outer=walk(a,[step],k/2);
+          ring(outer,cx,cy,radius);
+          ring(outer.map(x=>mul(x,mirrors[0])),cx,cy,radius*(k>=14?.58:.5));
+        }else{
+          // Alternate two mirrors around a cycle. If they reach only part
+          // of the component, interleave rotations and reflections instead.
+          const pair=mirrors.flatMap((g,j)=>mirrors.slice(j+1).map(f=>[g,f]))
+            .find(p=>G.paths(p).size===k);
+          const ids=pair?walk(a,pair,k):part.filter(x=>x<n).sort((a,b)=>a-b)
+            .flatMap(x=>[x,mul(x,mirrors[0])]);
+          ring(ids,cx,cy,radius,k===4?-3*PI/4:0,k===4?1:-1);
+        }
+      });
+    }
+    let distance=Infinity;
+    nodes.forEach((p,i)=>nodes.slice(i+1).forEach(q=>distance=min(distance,hypot(p.x-q.x,p.y-q.y))));
+    const radius=min(fixed&&n>=6?20:G.size<=8?29:25,distance*.337);
+    return {nodes,radius,routes,components,fixed};
+  }
+
+  // A circular arc for neighboring rotations, a chord for involutions,
+  // and a curved detour if a chord would pass through another vertex.
+  function link(G,L,gens,a,g){
+    const b=G.mul(a,g), p=L.nodes[a],q=L.nodes[b], r=L.radius;
+    const directed=G.inverse(g)!==g, paired=directed&&gens.includes(G.inverse(g));
+    const dist=hypot(q.x-p.x,q.y-p.y), ux=(q.x-p.x)/dist,uy=(q.y-p.y)/dist;
+    const tip=directed?min(13,(dist-2*r)*.49):0;
+    const R=p.circle?.r;
+    let at,arc='';
+    const adjacent=directed&&p.circle&&p.circle===q.circle&&Math.abs(dist-2*R*sin(PI/p.circle.count))<.01;
+    if(adjacent&&(!paired||g<G.inverse(g))){
+      const angle=Math.sign(sin(q.theta-p.theta))*2*PI/p.circle.count;
+      arc=`A${R} ${R} 0 0 ${angle>0?1:0}`;
+      at=t=>[p.circle.x+R*cos(p.theta+t*angle),p.circle.y+R*sin(p.theta+t*angle)];
+    }else{
+      const candidates=paired?[.20,.32,.45,.58,.72,.85]:[0,.18,-.18,.36,-.36,.55,-.55,.8,-.8,1.1,-1.1];
+      // Keep a reverse arrow inside the forward arc, on either ring.
+      if(paired&&adjacent){
+        const sign=Math.sign(sin(q.theta-p.theta));
+        candidates.unshift(sign*.19,0);
+      }
+      if(L.fixed)for(let j=1;j<36;j++)candidates.push(j*.03,-j*.03);
+      let best=Infinity;
+      for(const f of candidates){
+        const bend=f*dist;
+        const curve=t=>[p.x+dist*t*ux-2*(1-t)*t*bend*uy,p.y+dist*t*uy+2*(1-t)*t*bend*ux];
+        let loss=0;
+        for(let j=1;j<24;j++){
+          const [x,y]=curve(j/24);
+          loss+=max(0,6-x,x-W+6,6-y,y-H+6);
+          for(const v of L.nodes)if(v!==p&&v!==q)loss+=max(0,r+5-hypot(v.x-x,v.y-y));
+        }
+        if(loss<best){best=loss;at=curve}
+        if(!loss)break;
+      }
+    }
+    function cutoff(v,fromEnd,pad){
+      let lo=0,hi=.5;
+      for(let i=0;i<12;i++){
+        const mid=(lo+hi)/2,[x,y]=at(fromEnd?1-mid:mid);
+        if(hypot(x-v.x,y-v.y)<r+pad)lo=mid;else hi=mid;
+      }
+      return fromEnd?1-hi:hi;
+    }
+    const start=cutoff(p,false,2),end=cutoff(q,true,2+tip*.68);
+    const A=at(start),B=at(end),M=at((start+end)/2);
+    const command=arc||'Q'+M.map((v,i)=>2*v-(A[i]+B[i])/2).join(' ');
+    const point=at(cutoff(q,true,2)),theta=Math.atan2(point[1]-B[1],point[0]-B[0]);
+    const wing=s=>[point[0]-tip*cos(theta)+s*tip*.47*sin(theta),point[1]-tip*sin(theta)-s*tip*.47*cos(theta)];
+    return {a,b,g,d:`M${A} ${command} ${B}`,head:directed?[point,wing(1),wing(-1)].join(' '):''};
+  }
+  function edges(G,L,gens){
+    return gens.flatMap(g=>G.elements.filter(a=>G.inverse(g)!==g||a<G.mul(a,g)).map(a=>link(G,L,gens,a,g)));
+  }
+  function svg(G,gens,{fixed,words,notation}){
+    const L=layout(G,gens,fixed),r=L.radius;
+    const links=edges(G,L,gens).map(({a,b,g,d,head})=>
+      `<g stroke="${Draw.color(G,g)}" data-link="${a} ${b} ${g}"><path d="${d}" stroke-width="${gens.length>3?2.4:3.7}" fill="none"/>${head?`<polygon points="${head}" fill="${Draw.color(G,g)}"/>`:''}</g>`
+    ).join('');
+    const names=symbols(G,gens);
+    const points=L.nodes.map(({x,y},a)=>{
+      const path=L.routes.get(a),base=G.word(a,notation);
+      const letters=path?.map(g=>names[gens.indexOf(g)]);
+      if(G.rtl)letters?.reverse();
+      const label=words&&letters?.length?letters.join('')
+        .replace(/^([a-z]{2})\1{2,}([a-z]?)$/,(raw,pair,last)=>pair[0]===pair[1]?raw:'('+pair+')^'+Math.floor(letters.length/2)+last)
+        .replace(/([a-z])\1+/g,s=>s[0]+'^'+s.length):base;
+      const size=min(26,r*1.03,3.05*r/Draw.letters(label).length);
+      return `<g transform="translate(${x} ${y})" data-vertex="${a}" class="atlas-vertex${path?'':' away'}${a?'':' origin'}">
+        <title>${Draw.letters(base)}${path?words&&a?' = '+Draw.letters(label):'':' · Outside the home component'}</title>
+        <circle r="${r}"/>${Draw.text(label,0,0,size)}</g>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="atlas-drawing" aria-label="Cayley graph of ${G.name}">${links}${points}</svg>`;
+  }
+  return {key,sets,symbols,layout,edges,svg};
+})();
+if(typeof module!=='undefined')module.exports=Atlas;
+
+</script>
+<script>
+// Nodes in a row have the same order. Keep mirrors which share a
+// half-turn subgroup together, and leave a lane for long inclusion edges.
+function latticeDrawing(G,notation,geometry){
+  const {n,subgroups}=G;
+  const orders=[...new Set(subgroups.map(h=>h.members.length))].sort((a,b)=>b-a);
+  const w=n===8?792:n>=6?750:600;
+  const pitch=Math.max(geometry?134:98,390/(orders.length-1));
+  const height=pitch*(orders.length-1)+112;
+  const rowY=row=>58+row*pitch;
+  const points=[];
+  function xPosition(h){
+    const k=h.members.length,gen=h.gens[0];
+    if(k===1||k===G.size)return .5;
+    if(G.rect)return [.19,.5,.81][gen-1];
+    if(n%2)return k===n?.105:.24+.7*(gen-n)/(n-1);
+    if(n===6){
+      if(k===6)return h.gens.length===1?.5:h.gens[1]===n?.105:.895;
+      if(k===4)return [.2,.5,.8][h.gens[1]-n];
+      if(k===3)return .233;
+      return .07+[6,10,8,3,9,7,11].indexOf(gen)*.86/6;
+    }
+    if(k===n)return h.gens.length===1?.5:h.gens[1]===n?.21:.79;
+    if(k===4)return h.gens.length===1?.5:[.124,.66,.34,.876][h.gens[1]-n];
+    const order=n===4?[4,6,2,5,7]:[8,12,10,14,4,9,13,11,15];
+    return n===4?.09+order.indexOf(gen)*.82/n:.07+order.indexOf(gen)*.86/n;
+  }
+  for(const h of subgroups){
+    const row=orders.indexOf(h.members.length);
+    points[h.id]={row,x:w*xPosition(h),y:rowY(row)};
+  }
+  const guides=orders.map((order,i)=>`<path d="M6 ${rowY(i)}h${w-8}" stroke="#dce6e7" stroke-dasharray="4 6"/>
+    <text x="${w+41}" y="${rowY(i)+6}">${order}</text>`).join('');
+  const border=geometry?44:21;
+  const links=G.covers().map(([lo,hi])=>{
+    const a=points[hi.id],b=points[lo.id];
+    // Fan edges out from the facing sides of the labels. This keeps even
+    // wide fans clear of adjacent nodes in the same row.
+    const offset=Math.min(1,Math.max(-1,(b.x-a.x)/(.44*w)));
+    const start=[a.x+offset*25,a.y+border-2], end=[b.x-offset*17,b.y-border+2];
+    const via=[];
+    if(n%2&&lo.members.length===1&&hi.members.length===n){
+      via.push([a.x,b.y-pitch/2]);
+    }else if(n===6&&b.row-a.row>1){
+      if(hi.gens.length===1&&lo.members.length===2){
+        // The half-turn is also contained in the cyclic subgroup of order six.
+        const x=w*.60;
+        via.push([x,a.y+pitch*.52],[x,b.y-pitch*.5]);
+      }else if(hi.members.length===6&&lo.members.length===2){
+        // The even and odd mirrors connect past two intermediate orders.
+        const left=a.x<w/2;
+        const spread=Math.min(b.x/w,1-b.x/w);
+        const lane=.013+spread*.245;
+        const x=w*(left?lane:1-lane);
+        via.push([x,a.y+pitch*.52],[x,b.y-pitch*.56]);
+      }else if(hi.members.length===6){
+        const x=w*(a.x<w*.3?.309:a.x>w*.7?.655:.375);
+        via.push([x,a.y+pitch*.52],[x,b.y-pitch*.54]);
+      }else if(hi.members.length===3){
+        via.push([w*.285,a.y+pitch*.53],[w*.285,b.y-pitch*.53]);
+      }
+    }
+    return {hi,path:'M'+[start,...via,end].join(' L')};
+  });
+  const lines=links.map(({hi,path})=>`<g data-under="${hi.id}"><path class="bridge" d="${path}"/><path d="${path}"/></g>`).join('');
+  const nodes=[...subgroups].sort((a,b)=>points[a.id].row-points[b.id].row||points[a.id].x-points[b.id].x).map(h=>{
+    const {x,y}=points[h.id],whole=h.members.length===G.size;
+    const label=whole?G.name:!h.gens.length?G.word(0):'⟨'+h.gens.map(a=>G.word(a,notation)).join(', ')+'⟩';
+    const small=n>=6&&h.members.length===2;
+    const width=whole?88:!h.gens.length?58:h.gens.length===2?114:small?73:84;
+    const size=geometry?88:42,base=geometry?24:0;
+    const picture=geometry?Draw.subgroupIcon(G,h).replace('<svg ','<svg x="-28" y="-43" width="56" height="56" '):'';
+    const text=whole?`<text text-anchor="middle" y="${base+7}" font-size="21" font-weight="650">${label}</text>`:
+      Draw.text(label,0,base,small?21:23);
+    return `<g data-h="${h.id}" transform="translate(${x} ${y})" role="button" tabindex="0"
+      aria-label="${Draw.letters(label)}, order ${h.members.length}">
+      <rect x="${-width/2}" y="${-size/2}" width="${width}" height="${size}" rx="${geometry?12:20}"/>
+      ${picture}${text}</g>`;
+  }).join('');
+  return `<svg class="lat-svg" viewBox="0 0 ${w+84} ${height}" style="min-width:${(w+84)*.72}px"
+    aria-label="Subgroups of ${G.name} by order">
+    <g class="orders"><text x="${w+41}" y="19">Order</text>${guides}</g>
+    <g class="containments">${lines}</g>${nodes}</svg>`;
+}
+
+function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,pick}){
+  const {math,letters}=Draw;
+  const tasks={
+    Rect:'Pick any two different flips. Can you make the half-turn? What changes if you select it too?',
+    Tri:'Choose one mirror, then add another. How far up the lattice do you go?',
+    Sq:'Find two reflections that generate only four moves. Can you change just one to get all eight?',
+    Pent:'Can a single move generate all five rotations? Which moves work?',
+    Hex:'Try r², r³ and f. Can you remove any one of them and still reach all twelve moves?',
+    Hept:'Compare two different mirrors. What do they generate separately? What can they make together?',
+    Oct:'Start with r⁴. Add one move at a time to reach subgroups of order 4, 8 and 16.'
+  };
+  let G,notation,gens,undo,routes,H,waves,step,redundant;
+  let geometry=false,stepping=false;
+  const word=a=>G.word(a,notation);
+  const m=a=>math(word(a));
+  const groupLabel=items=>items.length?'⟨'+items.map(m).join(', ')+'⟩':m(0);
+  const panel=()=>root.querySelector('#generator-panel');
+  function show(group,style,initial){
+    G=group;notation=style;gens=initial;undo=[];
+    root.innerHTML=shapeTitle(G,'subgroups','Explore subgroups','Choose moves to see what they generate, or select a subgroup on the lattice.')+
+      hint(tasks[G.name])+`<div class="sub-layout">
+      <section class="panel" id="generator-panel">
+        <div class="sub-head"><h3>Choose generators</h3>
+          <div><button data-undo>${icon('undo',15)}Undo</button><button data-clear>${icon('reset',15)}Clear</button></div>
+        </div>
+        <div class="sub-body">
+          <div class="sub-options">${pick('Generation mode',[['instant','Instant'],['steps','Step by step']],stepping?'steps':'instant')}
+          <button class="learn" data-how aria-label="How generation works">${icon('help',18)}</button></div>
+          <div id="generator-grid" data-count="${G.n}" style="--columns:${G.n}" role="group" aria-label="Generators">
+            ${G.elements.map(a=>`<button data-pick="${a}" aria-label="${letters(word(a))}" ${a?'':'aria-disabled="true" title="The identity is always reached"'}>
+              ${Draw.mini(G,a)}${m(a)}${icon('check',12)}</button>`).join('')}
+          </div>
+          <div class="sub-key"><span>Selected</span><span>Generated</span><span>Not reached</span></div>
+          <div class="generated-summary" aria-live="polite"></div>
+          <div id="growth"></div>
+          <div id="derivation"></div>
+          <button data-redundancy>Can I remove a generator? ${icon('chevron',15)}</button>
+          <div id="removal" role="status"></div>
+        </div>
+        <nav class="sub-links"><a id="show-generated-graph">${icon('graph',16)}View Cayley graph</a>
+          <a id="show-generated-table">${icon('grid',16)}View Cayley table</a>
+          <button data-open-generated>Open in explorer →</button></nav>
+      </section>
+      <section id="lat-panel" class="panel">
+        <div class="sub-head"><h3>Subgroup lattice</h3><button class="learn" data-about-lattice aria-label="How to read the lattice">${icon('help',17)}</button>
+          <div><label class="check"><input type="checkbox" id="geometry" ${geometry?'checked':''}>Geometry</label>
+          <button data-zoom-lattice aria-label="Enlarge lattice" title="Enlarge lattice">${icon('expand')}</button></div>
+        </div>
+        <div class="lat-window"></div>
+        <div class="lat-key"><span>Generated subgroup</span><span>Contained subgroup</span></div>
+      </section></div>`;
+    root.querySelector('.lat-window').innerHTML=latticeDrawing(G,notation,geometry);
+    connect();
+    refresh();
+  }
+  function refresh(){
+    ({subgroup:H,routes}=G.generated(gens));
+    waves=Math.max(...[...routes.values()].map(p=>p.length));
+    step=stepping?0:waves+1;
+    redundant=null;
+    panel().querySelector('[data-undo]').disabled=!undo.length;
+    panel().querySelector('[data-clear]').disabled=!gens.length;
+    panel().querySelector('[data-redundancy]').disabled=!gens.length;
+    panel().querySelector('#show-generated-graph').href='#graphs/'+G.name+'/'+(gens.join(',')||'-');
+    panel().querySelector('#show-generated-table').href='#gallery/'+G.name+'/'+H.id;
+    paint();
+  }
+  function choose(next,record=true){
+    if(record)undo.push(gens);
+    gens=next;
+    window.history.replaceState(null,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
+    refresh();
+  }
+  function lightLattice(subgroup){
+    for(const el of root.querySelectorAll('[data-h]')){
+      const h=G.subgroups[+el.dataset.h];
+      el.classList.toggle('within',G.contains(subgroup,h));
+      el.classList.toggle('preview',subgroup!==H&&subgroup===h);
+      el.setAttribute('aria-pressed',h===H);
+    }
+    for(const el of root.querySelectorAll('[data-under]'))el.classList.toggle('within',G.contains(subgroup,G.subgroups[+el.dataset.under]));
+  }
+  function lightBoard(preview){
+    for(const b of panel().querySelectorAll('[data-pick]')){
+      const a=+b.dataset.pick,chosen=gens.includes(a);
+      const reached=preview?preview.members.includes(a):routes.has(a)&&routes.get(a).length<=step;
+      b.classList.toggle('reached',reached);
+      b.classList.toggle('fresh',!preview&&stepping&&step>0&&routes.get(a)?.length===step);
+      b.classList.toggle('removable',!preview&&!!redundant?.includes(a));
+      b.classList.toggle('selected',!preview&&chosen);
+      b.setAttribute('aria-pressed',chosen);
+      const status=chosen?'selected':reached?'generated':'not reached';
+      b.setAttribute('aria-label',letters(word(a))+', '+status);
+    }
+  }
+  function derivation(a){
+    const box=panel().querySelector('#derivation');
+    if(a===undefined){
+      box.innerHTML='Point to a move or focus it to see a shortest word.';
+      return;
+    }
+    const path=routes.get(a);
+    if(!path){box.innerHTML='<div>'+m(a)+' is out of reach with these generators.</div>';return}
+    if(!path.length){box.innerHTML='<div>'+m(0)+' is the identity. You start here without making a move.</div>';return}
+    if(stepping&&path.length>step){box.innerHTML='<div>'+m(a)+' first appears at step '+path.length+'.</div>';return}
+    const factors=G.rtl?[...path].reverse():path;
+    let state=0;
+    const frames=[Draw.mini(G,0),...path.map(g=>{
+      state=G.mul(state,g);
+      return `<span>${m(g)}<br>→</span>${Draw.mini(G,state)}`;
+    })];
+    box.innerHTML=`<div class="word-result">${m(a)} ${path.length===1?'is a selected generator.':' = '+factors.map(m).join(' · ')} </div>
+      <div class="word-film">${frames.join('')}</div>`;
+  }
+  function paint(preview){
+    const el=panel();
+    lightBoard(preview);lightLattice(preview||H);
+    const size=preview?.members.length??routes.size;
+    el.querySelector('.generated-summary').innerHTML=`<span>${preview?'Preview ':' '}${groupLabel(preview?preview.gens:gens)}</span>
+      <strong>${size} of ${G.size} elements</strong>`;
+    const growth=el.querySelector('#growth');
+    growth.hidden=!stepping;
+    if(stepping){
+      const found=G.elements.filter(a=>routes.get(a)?.length<=step);
+      const added=found.filter(a=>routes.get(a).length===step);
+      growth.innerHTML=`<div class="step-tools">
+        <button data-back-step ${step===0?'disabled':''} aria-label="Previous step">←</button>
+        <strong aria-live="polite">Step ${step} · ${found.length} reached</strong>
+        <button data-next-step ${step>waves?'disabled':''}>Next step →</button></div>
+        <div>${step===0?'Start with the identity '+m(0)+'.':!added.length?'No new moves. The subgroup is complete.':'New at this step &nbsp;'+added.map(m).join(',  ')}</div>`;
+    }
+    if(preview)el.querySelector('#derivation').innerHTML='<div>Members &nbsp; '+preview.members.map(m).join(',  ')+'</div>';
+    else derivation();
+    el.querySelector('[data-redundancy]').setAttribute('aria-expanded',!!redundant);
+    el.querySelector('#removal').innerHTML=!redundant?'':redundant.length?
+      'Remove any one of these and you still get the same subgroup. '+redundant.map(m).join(',  '):
+      'Every selected move is needed. Removing any one makes the subgroup smaller.';
+  }
+  function latticeEvents(host,zoom){
+    const node=e=>e.target.closest('[data-h]');
+    const pickNode=el=>{
+      if(zoom)dialog.close();
+      choose([...G.subgroups[+el.dataset.h].gens]);
+    };
+    host.addEventListener('click',e=>{if(node(e))pickNode(node(e))});
+    host.addEventListener('keydown',e=>{
+      if(node(e)&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();pickNode(node(e))}
+    });
+    if(zoom)return;
+    for(const event of ['pointerover','pointerout','focusin','focusout'])host.addEventListener(event,e=>{
+      const el=node(e);
+      if(!el||el.contains(e.relatedTarget)||e.pointerType==='touch')return;
+      paint(['pointerover','focusin'].includes(event)?G.subgroups[+el.dataset.h]:null);
+    });
+  }
+  function connect(){
+    const win=root.querySelector('.lat-window');
+    latticeEvents(win,false);
+    const grid=root.querySelector('#generator-grid');
+    for(const event of ['pointerover','pointerout','focusin','focusout'])grid.addEventListener(event,e=>{
+      const b=e.target.closest('[data-pick]');
+      if(!b||b.contains(e.relatedTarget))return;
+      derivation(event==='pointerover'||event==='focusin'?+b.dataset.pick:undefined);
+    });
+    root.querySelector('#geometry').onchange=e=>{
+      geometry=e.target.checked;
+      win.innerHTML=latticeDrawing(G,notation,geometry);
+      lightLattice(H);
+    };
+  }
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(!button||!panel())return;
+    const d=button.dataset;
+    if(d.pick!==undefined){
+      const a=+d.pick;
+      if(a)choose(gens.includes(a)?gens.filter(g=>g!==a):[...gens,a]);
+      derivation(a);
+    }else if(d.clear!==undefined)choose([]);
+    else if(d.undo!==undefined)choose(undo.pop(),false);
+    else if(d.choice){
+      stepping=d.choice==='steps';
+      for(const b of button.parentNode.children)b.setAttribute('aria-pressed',b===button);
+      step=stepping?0:waves+1;paint();
+    }else if(d.backStep!==undefined||d.nextStep!==undefined){
+      step+=d.nextStep!==undefined?1:-1;paint();
+      const next=panel().querySelector('[data-next-step]'),prev=panel().querySelector('[data-back-step]');
+      (prev.disabled||!next.disabled&&d.nextStep!==undefined?next:prev).focus({preventScroll:true});
+    }else if(d.redundancy!==undefined){
+      redundant=redundant?null:gens.filter(a=>G.paths(gens.filter(g=>g!==a)).size===routes.size);
+      paint();
+    }else if(d.openGenerated!==undefined)openGenerators(G,gens);
+    else if(d.aboutLattice!==undefined)modal('How to read the lattice',`<p>Each node is a subgroup. The number on the right is its <b>order</b>, the number of elements it contains.</p>
+      <p>Follow lines upward to find larger subgroups that contain it. A line skips no intermediate subgroup. At the bottom is the identity alone. At the top is the whole group.</p>
+      <p>Gold marks the subgroup generated by your choices. Green shows the smaller subgroups it contains. Select any node to try a set of generators for it.</p>`);
+    else if(d.how!==undefined)modal('How generation works',`<p>The selected moves are your <b>generators</b>. You can use them as often as you like, in any order. All the moves you can make this way form a <b>subgroup</b>.</p>
+      <p>Start at the identity. At each step, try one more generator from every move you just reached. When there is nothing new, you have found the whole subgroup.</p>
+      <p>Gold on the lattice shows the final subgroup even as you work through the steps. Read products ${G.rtl?'right to left':'left to right'}.</p>`);
+    else if(d.zoomLattice!==undefined){
+      modal('Subgroup lattice · '+G.name,`<div class="lat-window">${root.querySelector('.lat-window').innerHTML}</div><p>Select a node to use its generators.</p>`,'lat-zoom');
+      latticeEvents(dialog.querySelector('.lat-window'),true);
+    }
+  });
+  return {show};
+}
+
+</script>
+<script>
+function createActivities({shapes,icon,modal,openGenerators}){
+  const root=document.querySelector('#activity'),dialog=document.querySelector('#dialog');
+  const {math,letters}=Draw;
+  const shapeTitle=(G,page,title,subtitle)=>`<div class="gallery-top">
+    <div><h2>${title}</h2><p>${subtitle}</p></div>
+    <nav aria-label="Activity shape">${shapes.map(s=>`<a href="#${page}/${s.name}" title="${s.shape}" ${s.n===G.n?'aria-current="page"':''}>${Draw.shapeIcon(s.n)}${s.name}</a>`).join('')}</nav>
+    </div>`;
+  const hint=text=>`<div class="activity-hint">${icon('bulb',20)}<span><strong>Try this</strong> ${text}</span>
+    <button aria-label="Close question" data-hide-hint>${icon('close',17)}</button></div>`;
+  const pick=(name,values,value)=>`<div class="segmented" role="group" aria-label="${name}">${values.map(([id,label])=>
+    `<button data-choice="${id}" aria-pressed="${value===id}">${label}</button>`).join('')}</div>`;
+  const genWord=(G,g,notation)=>math(G.word(g,notation));
+  function generatorLabel(G,gens,notation,aliases=false){
+    const names=Atlas.symbols(G,gens);
+    const standard=!G.rect&&Atlas.key(gens)===Atlas.key(G.st);
+    const parts=gens.map((g,i)=>{
+      const label=genWord(G,g,notation);
+      const arrow=G.order(g)>2;
+      return `<span class="gen-key"><svg width="24" height="12" aria-hidden="true" style="color:${Draw.color(G,g)}"><path d="M1 6H${arrow?18:23}" stroke="currentColor" stroke-width="3"/>${arrow?'<path d="M15 1L24 6L15 11Z" fill="currentColor"/>':''}</svg>${(aliases||standard)&&names[i]!==G.word(g,notation)?math(names[i])+' = ':''}${label}</span>`;
+    });
+    return parts.length?parts.join(''):'No generators';
+  }
+  function choices(shape){
+    const graphPreview=`<g stroke-width="2.6" fill="none"><path stroke="#e44a3f" d="M35 6L64 35 35 64 6 35Z M35 21L49 35 35 49 21 35Z"/><path stroke="#156699" d="M35 6V21M64 35H49M35 64V49M6 35H21"/></g>`+
+      [[35,6],[64,35],[35,64],[6,35],[35,21],[49,35],[35,49],[21,35]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" stroke="${i===1?'#e7af18':'#22434b'}" stroke-width="2" fill="${i===1?'#ffe988':'white'}"/>`).join('');
+    const swatch=['#91c8ee','#f9bbcb','#96dfbc','#f6d078'];
+    const cells=Array.from({length:16},(_,i)=>`<rect x="${5+i%4*15}" y="${5+Math.floor(i/4)*15}" width="14" height="14" fill="${swatch[(i%4)^Math.floor(i/4)]}"/>`).join('');
+    const pic=content=>`<svg viewBox="0 0 70 70" aria-hidden="true">${content}</svg>`;
+    const diamond=pic(`<path d="M35 9L9 35L35 61L61 35ZM35 9V61" stroke="#648389" stroke-width="2" fill="none"/>${[[35,9],[9,35],[35,35],[61,35],[35,61]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" stroke="${i===2?'#e7af18':'#096559'}" stroke-width="2" fill="${i===2?'#ffe988':'#e3f5ef'}"/>`).join('')}`);
+    return [
+      ['graphs','Cayley graph gallery','How does the picture change when you change generators?',pic(graphPreview)],
+      ['gallery','Cayley table gallery','What patterns appear when you rearrange the same products?',pic(cells)],
+      ['subgroups','Explore subgroups','Which symmetries can you make from the ones you choose?',diamond]
+    ].map(([page,name,question,art])=>`<a href="#${page}/${shape.name}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span>→</a>`).join('');
+  }
+  function menu(shape){
+    modal('Explore',`<nav class="activity-menu" aria-label="Explore activities">${choices(shape)}</nav>`,'activity-picker');
+    // An anchor to the current activity doesn't fire a hashchange event.
+    dialog.querySelector('nav').onclick=e=>{if(e.target.closest('a'))dialog.close()};
+  }
+  const shared={root,dialog,icon,modal,openGenerators,shapeTitle,hint,pick,generatorLabel};
+  const subgroups=createSubgroups(shared);
+  const prompts={
+    Rect:'Try all three pairs of moves. Why does each pair give a square?',
+    Tri:'Look at the pairs of mirrors. Can any two different reflections generate the whole group?',
+    Sq:'Compare the two pairs of mirrors. How does the angle between them affect which vertices you can reach?',
+    Pent:'Compare the two mirror pairs. Can you visit all ten vertices without using a rotation button?',
+    Hex:'Find a set of three moves that reaches every vertex, even though no two of them do.',
+    Hept:'Start with two mirrors. What changes if you move one mirror farther from the other?',
+    Oct:'Compare a quarter-turn and a flip with a half-turn and a flip. How many pieces do you see?'
+  };
+  let G,notation,custom,list,pin=null;
+  const settings={mode:'featured',fixed:false,words:false,singles:false,one:false};
+  function show(page,group,lab,gens){
+    G=makeGroup(group.n,lab?.rtl);
+    notation=lab?.notation==='fr'||(G.rtl&&lab?.notation!=='rf')?'fr':'rf';
+    if(page==='subgroups')return subgroups.show(G,notation,gens||[]);
+    pin=null;
+    custom=gens;
+    const {mode,fixed,words,singles,one}=settings;
+    const toggle=(id,checked,label)=>`<label class="check"><input type="checkbox" data-flag="${id}" ${checked?'checked':''}>${label}</label>`;
+    root.innerHTML=shapeTitle(G,'graphs','Cayley graph gallery','Follow the same vertex across graphs. Select a graph to look closer.')+
+      `<div class="atlas-options">
+        <div>${pick('Generating sets',[['featured','Featured'],['generating','Generating pairs'],['all','All pairs']],mode)}
+          <div class="atlas-flags">${toggle('singles',singles,'Include singles')}${toggle('one',one,'One of each kind')}
+            <button class="learn" data-atlas-help aria-label="About generating sets and symmetry">${icon('help',17)}</button></div>
+        </div>
+        <div>${pick('Layout',[['natural','Natural layouts'],['fixed','Fixed positions']],fixed?'fixed':'natural')}
+          <label>Track a vertex <select id="track"><option value="">Hover or tap</option>${G.elements.map(a=>`<option value="${a}">${letters(G.word(a,notation))}</option>`).join('')}</select></label>
+        </div>
+        <div>${pick('Labels',[['elements','Elements'],['words','Generator words']],words?'words':'elements')}
+          <span id="atlas-total" role="status"></span>
+        </div>
+      </div>
+      ${hint(prompts[G.name])}
+      <p class="atlas-caption"></p>
+      <div id="graph-cards"></div>`;
+    drawAtlas();
+    if(custom)enlarge(0);
+  }
+  function graphProps(gens){
+    const size=G.paths(gens).size,k=G.size/size;
+    return `<div class="graph-stats"><span class="${k===1?'connected':'split'}">${size} of ${G.size} reachable</span><span>${k===1?'Connected':k+' components'}</span></div>`;
+  }
+  const drawing=gens=>Atlas.svg(G,gens,{...settings,notation});
+  const legend=gens=>`<span class="atlas-keys">${generatorLabel(G,gens,notation,settings.words)}</span>`;
+  function drawAtlas(){
+    const {mode,one,singles,words}=settings;
+    list=Atlas.sets(G,mode,singles,one);
+    if(custom){
+      const same=new Set((one?G.conjugates(custom):[custom]).map(Atlas.key));
+      list=[custom,...list.filter(g=>!same.has(Atlas.key(g)))];
+    }
+    root.querySelector('#atlas-total').textContent=list.length+' graphs · '+G.shape;
+    root.querySelector('.atlas-caption').innerHTML=words?
+      `Letters name the moves above each graph. Read ${G.rtl?'right to left':'left to right'} from the gold vertex. Gray vertices have no word in these moves.`:
+      'Gold marks home. Gray vertices are out of reach from home. An edge without an arrow works both ways.';
+    root.querySelector('#graph-cards').innerHTML=list.map((gens,i)=>
+      `<article class="graph-card">${custom&&i===0?'<span class="custom-tag">Your selection</span>':''}
+        <button class="graph-heading" data-enlarge="${i}" aria-haspopup="dialog" title="Enlarge graph">${legend(gens)}${icon('expand',17)}</button>
+        <div data-picture="${i}">${drawing(gens)}</div>
+        ${graphProps(gens)}
+      </article>`).join('');
+    track(pin);
+  }
+  function track(a){
+    root.querySelectorAll('.is-tracked').forEach(el=>el.classList.remove('is-tracked'));
+    if(a!==null)root.querySelectorAll('[data-vertex="'+a+'"]').forEach(el=>el.classList.add('is-tracked'));
+  }
+  function togglePin(a){
+    pin=pin===a?null:a;
+    root.querySelector('#track').value=pin??'';
+    track(pin);
+  }
+  function enlarge(i){
+    const gens=list[i];
+    modal('Cayley graph · '+G.name,`<div class="large-graph">
+      ${legend(gens)}${drawing(gens)}${graphProps(gens)}
+      <div class="graph-jump"><a href="#subgroups/${G.name}/${gens.join(',')||'-'}">Explore subgroup</a>
+      <button class="primary" data-use-graph>Open in explorer →</button></div>
+      <div class="detail-nav"><button data-skip="-1">← Previous</button><span>${i+1} of ${list.length}</span>
+      <button data-skip="1">Next →</button></div></div>`,'graph-zoom');
+    dialog.querySelector('[data-use-graph]').onclick=()=>openGenerators(G,gens);
+    for(const el of dialog.querySelectorAll('[data-skip]'))el.onclick=()=>{
+      const delta=+el.dataset.skip;
+      enlarge((i+delta+list.length)%list.length);
+      dialog.querySelector('[data-skip="'+delta+'"]').focus({preventScroll:true});
+    };
+    const diagram=dialog.querySelector('.atlas-drawing');
+    if(pin!==null)diagram.querySelector('[data-vertex="'+pin+'"]').classList.add('is-tracked');
+    diagram.onclick=e=>{
+      const vertex=e.target.closest('[data-vertex]');
+      if(!vertex)return;
+      togglePin(+vertex.dataset.vertex);
+      diagram.querySelector('.is-tracked')?.classList.remove('is-tracked');
+      if(pin!==null)vertex.classList.add('is-tracked');
+    };
+  }
+  root.addEventListener('pointerover',e=>{
+    const v=e.target.closest('[data-vertex]');
+    if(v&&e.pointerType!=='touch'&&!v.contains(e.relatedTarget))track(+v.dataset.vertex);
+  });
+  root.addEventListener('pointerout',e=>{
+    const v=e.target.closest('[data-vertex]');
+    if(v&&!v.contains(e.relatedTarget))track(pin);
+  });
+  root.addEventListener('change',e=>{
+    if(e.target.id==='track'){
+      pin=e.target.value===''?null:+e.target.value;
+      track(pin);
+    }
+    if(e.target.dataset.flag){
+      settings[e.target.dataset.flag]=e.target.checked;
+      drawAtlas();
+    }
+  });
+  root.addEventListener('click',e=>{
+    const target=e.target.closest('button,[data-vertex],[data-picture]');
+    if(!target)return;
+    const d=target.dataset;
+    if(d.hideHint!==undefined){target.closest('.activity-hint').hidden=true;return}
+    if(!root.querySelector('#graph-cards'))return;
+    if(d.atlasHelp!==undefined){
+      modal('Choosing generators',`<p>Start at the gold vertex. Each color gives a move. If you can reach every vertex, those moves <b>generate</b> the group. Each separate piece of the graph is a <b>component</b>.</p>
+        <p><b>All pairs</b> lists every pair of different moves except the identity, once in either order. <b>Generating pairs</b> keeps just the connected graphs. Add individual moves with <b>Include singles</b>.</p>
+        <p><b>One of each kind</b> keeps one set from each family. A single symmetry must carry the entire set to the other by conjugation. For example, turning the square a quarter-turn moves both mirrors in a pair together.</p>
+        <p><b>Natural layouts</b> follow the moves. <b>Fixed positions</b> keep every element in the same place. Choose a vertex to track it in every graph.</p>`);
+    }else if(d.choice){
+      const c=d.choice;
+      if(['natural','fixed'].includes(c))settings.fixed=c==='fixed';
+      else if(['elements','words'].includes(c))settings.words=c==='words';
+      else {settings.mode=c;custom=null}
+      for(const b of target.parentNode.children)b.setAttribute('aria-pressed',b===target);
+      drawAtlas();
+    }else if(d.vertex!==undefined){
+      togglePin(+d.vertex);
+    }else if(d.enlarge!==undefined||d.picture!==undefined)enlarge(+(d.enlarge??d.picture));
+  });
+  return {menu,show,choices};
+}
+
+</script>
+<script>
 (()=>{
   'use strict';
   // Use the same fixed content as the example chooser.
@@ -1718,7 +2672,8 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     render();
   }
   function toolbar() {
-    $('#explore').href=$('#table-gallery').href='#gallery/'+G.name;
+    $('#graph-gallery').href='#graphs/'+G.name;
+    $('#table-gallery').href='#gallery/'+G.name;
     $('#shapes').innerHTML=shapes.map(g=>{
       const n=g.n;
       return `<button data-n="${n}" ${pressed(n===G.n)} title="${g.shape}${n===2?' · Klein four-group':''}">${Draw.shapeIcon(n)}${g.name}</button>`;
@@ -2090,7 +3045,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       'In '+math(G.rtl?'fr':'rf')+', rotate one step counterclockwise and then flip left to right. The identity '+math('1')+' leaves the polygon unchanged. For the two reflections, '+math('s')+' = '+math('f')+' and '+math('t')+' = '+math('fr')+'.'}</p>
       <h3>Compare paths</h3><p>Choose Compare paths to mark your first endpoint A and start again at home. Follow a second path to B. Use the arrows beside A to switch paths and Replay to watch the active path.</p>
       <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Use Hide table to give the graph more space. Show table brings it back. Arrange by subgroup to group results by color in both.</p>
-      <p>Choose <b>Explore</b> to compare all the subgroup arrangements in the Cayley table gallery. Select a table to see which moves share each color.</p>
+      <p>Choose <b>Explore</b> to compare Cayley graphs, arrange tables by subgroup or build a subgroup on the lattice.</p>
       <p>With the subgroup on the ${G.rtl?'left':'right'}, start anywhere and follow a move from the subgroup. On the other side, do the subgroup move first and then a fixed move.</p>`);
   }
 
@@ -2117,6 +3072,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     expand:()=>expand($('#view')),
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
+    explore:()=>activities.menu(currentShape),
     cosets:()=>gallery.cosets(G,S.notation),
     readingOptions,
     togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
@@ -2255,6 +3211,13 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
     }).join('');
   }
+  let currentShape=shapes[2];
+  const activities=createActivities({shapes,icon,modal,openGenerators(shape,gens){
+    window.history.pushState({custom:gens,rtl:shape.rtl},'','#'+shape.name);
+    route();
+    if($('#view').getBoundingClientRect().top>innerHeight*.65)$('#view').scrollIntoView({block:'start'});
+  }});
+  $('#home-activities').innerHTML=activities.choices(currentShape);
   const gallery=createTableGallery({shapes,icon,modal,openTable(shape,selection){
     window.history.pushState({selection,rtl:shape.rtl},'','#'+shape.name);
     route();
@@ -2267,24 +3230,42 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     stop();
     dialog.close();
     if($('.expanded'))expand($('.expanded'));
-    const wasGallery=!$('#gallery').hidden;
-    const galleryShape=id==='gallery'?shapes[2]:shapes.find(g=>id==='gallery/'+g.name.toLowerCase());
-    $('#gallery').hidden=$('#gallery-nav').hidden=!galleryShape;
-    $('#landing').hidden=$('#landing-gallery').hidden=!!(shape||galleryShape);
+    const wasActivity=!$('#activity').hidden||!$('#gallery').hidden;
+    const wasTable=!$('#gallery').hidden;
+    const [page,groupName,values]=id.split('/');
+    const activityShape=['graphs','subgroups','gallery'].includes(page)?
+      shapes.find(g=>g.name.toLowerCase()===(groupName||'sq')):null;
+    currentShape=activityShape||shape||shapes[2];
+    const table=activityShape&&page==='gallery';
+    const home=!(shape||activityShape);
+    $('#gallery').hidden=!table;
+    $('#gallery-nav').hidden=!activityShape;
+    $('#activity').hidden=!activityShape||table;
+    $('#landing').hidden=$('#home-activities').hidden=$('#landing-gallery').hidden=!home;
     $('#explorer').hidden=$('.tools').hidden=!shape;
     showExample(example?.title,example?.prompt);
     if(!shape)document.body.classList.remove('wide');
-    if(!galleryShape)$('#gallery').replaceChildren();
-    if(galleryShape){
-      document.title=galleryShape.name+' · Cayley table gallery · '+appTitle;
-      $('#to-explorer').href='#'+galleryShape.name;
-      gallery.show(galleryShape,S,wasGallery);
+    if(!table)$('#gallery').replaceChildren();
+    $('#activity').replaceChildren();
+    if(activityShape){
+      const title={gallery:'Cayley table gallery',graphs:'Cayley graph gallery',subgroups:'Explore subgroups'}[page];
+      document.title=activityShape.name+' · '+title+' · '+appTitle;
+      $('#to-explorer').href='#'+activityShape.name;
+      if(table){
+        const selected=/^\d+$/.test(values)?activityShape.subgroups[+values]:null;
+        gallery.show(activityShape,S,wasTable,selected);
+      }else{
+        const ids=values?.split(',').map(Number);
+        const gens=values==='-'?[]:ids?.every(a=>Number.isInteger(a)&&a>0&&a<activityShape.size)?[...new Set(ids)]:null;
+        activities.show(page,activityShape,S,gens);
+      }
     }else{
       document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
       if(shape){
         const selection=window.history.state?.selection;
         // A trip to the gallery need not erase the path on the switchboard.
-        const resume=wasGallery&&S&&G.n===shape.n;
+        const custom=window.history.state?.custom;
+        const resume=wasActivity&&S&&G.n===shape.n;
         if(!resume){
           if(example)S=null;
           selectShape(shape.n,window.history.state?.rtl);
@@ -2294,7 +3275,15 @@ function createTableGallery({shapes,icon,modal,openTable}) {
           Object.assign(S,selection);
           if(!hasTable())S.view='both';
         }
-        if(resume||selection)render();
+        if(custom){
+          S.notation=G.rtl?'fr':'rf';
+          S.view=hasGraph()?S.view:'both';
+          S.current=0;S.walk=[];S.moves=[];S.challenge=S.saved=null;S.group=-1;
+          const options=G.rect?['st','all']:['rf','st'];
+          const preset=options.find(k=>Atlas.key(custom)===Atlas.key(k==='all'?[...G.st,1]:G[k]));
+          if(preset)choosePreset(preset);
+          else choosePreset('custom',custom);
+        }else if(resume||selection)render();
       }else S=null;
     }
     window.scrollTo(0,0);

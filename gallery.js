@@ -44,7 +44,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     <div class="segmented" role="group" aria-label="${label}">${options.map((text,i)=>
       `<button data-setting="${key}" data-index="${i}" aria-pressed="${index===i}">${text}</button>`).join('')}</div>
   </div>`;
-  function show(shape,lab,withinGallery) {
+  function show(shape,lab,withinGallery,selected) {
     if(G?.n!==shape.n)expanded.clear();
     G=makeGroup(shape.n,lab?.rtl);
     // Use short labels so entries fit even in the 16-by-16 thumbnails.
@@ -55,6 +55,11 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       if(byElement)highlight=false;
     }
     families=G.families();
+    if(selected){
+      byElement=false;
+      const family=families.find(f=>f.some(h=>h.id===selected.id));
+      expanded.add(family[0].id);
+    }
     root.innerHTML=`<div class="gallery-top">
       <div><h2 tabindex="-1">Cayley table gallery</h2>
       <p>Same products, different arrangements. ${G.rtl?'Read products right to left.':'Select a table to look closer.'}</p></div>
@@ -74,6 +79,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       </div>
       <div class="gallery-results"></div>`;
     drawCards();
+    if(selected)enlarge(selected.id);
   }
 
   // The same grid scales from a thumbnail to an enlarged table.

@@ -19,6 +19,22 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 - In **Custom**, try generating Hex with a two-step rotation, a half-turn, and a flip. Turn off one color at a time.
 - In **Cayley table**, select a cell to play its product from home. The entry is always row times column. Left-to-right applies the row first. Right-to-left applies the column first. **Arrange by subgroup** colors each product by its cluster and orders both axes accordingly. Choose Left cosets for gH or Right cosets for Hg. The graph uses the same coset colors even when you switch the table to Color by element. Choose None to clear them.
 
+## Cayley graph gallery
+
+[Compare graphs of Sq](https://visual-algebra.github.io/ngon-symmetries/#graphs/Sq) or choose **Explore** from any shape. Point to a vertex or select it to track the same element across the gallery. Select a graph heading or the space between its vertices for a larger view. Take the generators to **Explore subgroup** or **Open in explorer**.
+
+- **Featured** starts with a few contrasting choices. **Generating pairs** shows all pairs that reach the whole group. **All pairs** includes disconnected graphs. Pairs use two distinct nonidentity elements, in either order only once.
+- **Include singles** adds individual moves. **One of each kind** groups sets related by conjugation, applying the same symmetry to all their generators.
+- **Natural layouts** follow the chosen moves and separate components. **Fixed positions** keeps each element in place across all cards. **Generator words** uses letters from the key to give a shortest word for each reachable vertex.
+
+## Explore subgroups
+
+[Try the hexagon](https://visual-algebra.github.io/ngon-symmetries/#subgroups/Hex/2,3,6). Can you remove any one of the three selected moves and still reach all twelve elements?
+
+- Choose any combination of nonidentity moves. The identity is always reached. **Instant** shows everything you can reach, while **Step by step** adds the elements you can reach with one more move. Point to a move or focus it with the keyboard to see a shortest word.
+- Gold marks the generated subgroup on the lattice. Green marks the smaller subgroups it contains. **Order** counts the elements in a subgroup. Point to a node to preview its members, or select it to load generators. **Geometry** adds the rotations and mirrors to each node.
+- Use **Can I remove a generator?** to check which choices you could drop individually. The URL records the selection for sharing. Open its graph, view the table arranged by that subgroup or try the moves in the explorer.
+
 ## Cayley table gallery
 
 [Start with the square](https://visual-algebra.github.io/ngon-symmetries/#gallery/Sq) or choose **Explore** from any polygon. Compare the order-two tables for a half-turn and two mirrors. Turn off **Show entries** to see the color patterns on their own. Select a table to enlarge it, then use the arrow keys or point to a cell to check a product.
@@ -38,10 +54,13 @@ Rect is the Klein four-group. Its identity is e. The horizontal flip h swaps lef
 
 - `algebra.js` handles multiplication, words, paths, subgroups, and clusters.
 - `draw.js` builds the SVG polygons, reflection axes, and Cayley graphs.
-- `gallery.js` renders the subgroup gallery, enlarged tables and worked examples.
+- `gallery.js` renders the table gallery, enlarged tables and worked examples.
+- `activities.js` provides the Explore menu and graph gallery. `atlas.js` builds the generator sets, layouts and edges.
+- `subgroups.js` handles the interactive lattice, generator choices and shortest words.
 - `app.js` handles the controls, animations, path comparisons, and tables.
 - `node portable.cjs` rebuilds the standalone HTML after editing.
-- `node --test test/algebra.test.cjs` checks the algebra, geometric actions, and graph positions.
+- `node --test test/*.test.cjs` checks the algebra, geometry, generator sets, graph components and subgroup inclusions.
+- `node test/activities.cjs` checks graph comparisons, subgroup generation, the lattice and navigation between activities in Chrome using Playwright.
 - `node test/gallery.cjs` checks family expansion, the colors of every block on both sides, zoom, and transfers to the explorer.
 - `node test/browser.cjs` checks both versions in Chrome using Playwright. Run the standalone build first. `node test/preview.cjs` captures sample layouts in the system temporary directory.
 
