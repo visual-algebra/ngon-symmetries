@@ -77,7 +77,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       const challenge=page==='present';
       if(!overview)return showPresentations(shared,G,challenge?'':values,challenge);
       root.innerHTML=`<div class="challenge-intro"><h2>${challenge?'Find a minimal presentation':'Group presentations'}</h2>
-        <p>Choose a group first. Each relation you enter must be true in that group.</p>
+        <p>Choose a shape. Start with the free group on two generators, then add relations to define its symmetry group.</p>
         <nav aria-label="Choose a group">${shapes.map(g=>`<a href="#${page}/${g.name}">${Draw.mini(g,0)}<b>${g.name}</b>${g.shape}<small>${g.size} symmetries</small></a>`).join('')}</nav></div>`;
       return;
     }

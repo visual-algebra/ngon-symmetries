@@ -1222,6 +1222,51 @@ SOFTWARE.
 #walk-readout strong{max-width:100%;overflow-wrap:anywhere}
 #walk-readout strong .math{white-space:normal}
 
+/* Project words to the chosen polygon's symmetry group. */
+.projection-tools,.projection-line,#image-keys,.preview-footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.projection-tools{padding:12px 16px 6px;color:var(--forest);font-weight:600}
+.projection-tools label,.projection-line label{font-size:13px;gap:6px}
+.projection-tools button,#projection-key>button,.preview-footer button{padding:6px 10px;background:var(--mint);color:var(--forest);border-radius:7px;font-size:13px}
+#projection-key{padding:6px 16px 2px}
+#image-keys{gap:5px}
+#image-keys button{background:var(--image);color:var(--ink);border:1px solid #16233435;border-radius:18px;padding:4px 10px;min-width:36px;font-size:18px}
+#image-keys button:is(:hover,[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:1px}
+.projection-line{margin:8px 0;font-size:13px;color:var(--soft);justify-content:space-between;gap:6px}
+.preview-footer{justify-content:center;padding:15px;border-top:1px solid var(--line);font-size:14px;color:var(--forest)}
+#pres-graph{position:relative}
+#pres-graph .other-image{opacity:.19}
+#pres-graph.merging>svg:not(.merge-layer),#pres-graph.merging>.target-only{opacity:var(--reveal,0)}
+#pres-graph>svg.merge-layer{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none;text-anchor:middle}
+
+#pres-graph>svg:not(.merge-layer){height:min(51svh,83vw)}
+.projection-tools{min-height:48px}
+.projection-tools button{margin-left:auto}
+#image-keys button{max-width:100%}
+@media(max-width:520px){
+  .projection-tools{gap:7px 12px;padding:10px}
+  #projection-key{padding:4px 10px}
+  .projection-tools button{margin-left:0}
+}
+
+.shape-reference{display:grid;grid-template-columns:54% 1fr;align-items:center;gap:10px}
+#target-polygon svg{width:100%;display:block;max-height:175px}
+#target-polygon .axis,#target-polygon .turn{cursor:default}
+#target-polygon .axis:not(.main-axis) :is(text,title){display:none}
+#target-polygon .axis:not(.main-axis) .dash{opacity:.47}
+#target-polygon .main-axis .dash{stroke-width:3.6}
+#target-polygon .math{font-size:29px!important}
+.motion-guide{font-size:13px;color:var(--soft);line-height:1.4;display:grid;gap:9px}
+.motion-guide>div{display:flex;gap:8px;align-items:baseline}
+.motion-guide b{min-width:13px;text-align:center}
+.motion-guide .math{font-size:20px}
+.motion-guide .shape-result{padding-top:7px;border-top:1px solid var(--line);color:var(--forest);gap:4px;flex-wrap:wrap}
+@media(max-width:510px){
+  .shape-reference{grid-template-columns:1fr}
+  #target-polygon svg{max-height:146px}
+  .motion-guide{gap:4px}
+  .motion-guide .shape-result{padding-top:4px}
+}
+
 </style>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -1667,30 +1712,33 @@ const Draw = (()=>{
   }
   function stage(G,S,selecting=false) {
     const action=selecting?'data-axis-pick':'data-move';
+    const reference=S.reference;
+    const attributes=(a,title)=>reference?'':`${action}="${a}" role="button" tabindex="0" aria-label="${title}"`;
     const n=G.n, radius=G.rect?100:n===4?108:n===3?96:86;
     const axisList=G.elements.slice(n).sort((a,b)=>Number(S.gens.includes(a))-Number(S.gens.includes(b)));
     const axes=axisList.map(a=>{
       const k=a-n, theta=-pi/2+pi*k/n;
       const [x,y]=polar(theta,(n===3||n===4) && k && 2*k!==n?138:G.rect&&k?134:116);
       const [lx,ly]=polar(theta+(k>n/2?pi:0),(n===3||n===4) && k && 2*k!==n?161:G.rect&&k?151:133);
-      const word=G.word(a,S.notation), fg=color(G,a);
+      const symbol=reference&&S.gens.includes(a)?reference[S.gens.indexOf(a)]:null;
+      const word=symbol||G.word(a,S.notation), fg=symbol==='t'?green:color(G,a);
       const active = S.gens.includes(a);
       const size=S.notation==='st'&&n>=7?18:23;
-      return `<g ${action}="${a}" class="axis ${active?'main-axis':''}" role="button" tabindex="0" aria-label="Reflect across ${letters(word)}">
+      return `<g ${attributes(a,'Reflect across '+letters(word))} class="axis ${active?'main-axis':''}">
         <title>Reflect across ${letters(word)}</title>
         <path class="target" d="M${-x} ${-y}L${x} ${y}"/>
         <path class="dash" d="M${-x} ${-y}L${x} ${y}" stroke="${fg}" stroke-width="${active?2.5:2.1}" stroke-dasharray="7 6"/>
         <rect x="${lx-max(14,word.length*size*.23)}" y="${ly-14}" width="${max(28,word.length*size*.46)}" height="28" fill="transparent"/>
-        ${text(word,lx,ly,size,textColor(G,a))}</g>`;
+        ${text(word,lx,ly,size,symbol==='t'?'#009000':textColor(G,a))}</g>`;
     }).join('');
-    const c=color(G,1), turn=`<g class="turn" ${action}="1" tabindex="0" role="button" aria-label="Rotate counterclockwise">
+    const c=reference?red:color(G,1), turn=`<g class="turn" ${attributes(1,'Rotate counterclockwise')}>
       <title>Rotate counterclockwise</title>
       <path class="target" d="M151 66 Q181 44 177 13"/>
       <path d="M151 66 Q181 44 177 13" fill="none" stroke="${c}" stroke-width="2.7" stroke-linecap="round"/>
       <path d="M174 5 L172 21 L184 17 Z" fill="${c}"/>${text('r',188,52,25,c)}</g>`;
-    return `<svg viewBox="-211 -151 422 290" aria-label="Apply a symmetry to the ${G.shape.toLowerCase()}">
-      ${S.axes?axes:''}<g id="${selecting?'reference-figure':'figure'}" data-radius="${radius}">${polygon(G,S.current,radius)}</g>
-      ${turn}</svg>`;
+    return `<svg viewBox="-211 -151 422 290" aria-label="${reference?'Reflection axes of':'Apply a symmetry to'} the ${G.shape.toLowerCase()}">
+      ${S.axes?axes:''}<g id="${reference?'presentation-figure':selecting?'reference-figure':'figure'}" data-radius="${radius}">${polygon(G,S.current,radius)}</g>
+      ${!reference||S.gens.includes(1)?turn:''}</svg>`;
   }
   function layout(G,S,aspect) {
     const {n,rect}=G, dots=S.nodes==='dots';
@@ -3361,7 +3409,7 @@ function presentationBall(M,names,rtl,walk,id,wide=false,motion=null){
         (v.x-p.x)*(v.x-q.x)+(v.y-p.y)*(v.y-q.y)<0))bend=94;
     }
     link.bend=bend;
-    return segment(p,q,colors[g-1],!bidirectional,false,bend);
+    return segment(p,q,colors[g-1],!bidirectional,false,bend).replace('<path ',`<path data-arc="${i},${j}" `);
   }).join('');
   const tips=missing.map(({i,g})=>{
     const p=nodes[i],degree=missing.filter(m=>m.i===i),k=degree.findIndex(m=>m.g===g);
@@ -3383,7 +3431,7 @@ function presentationBall(M,names,rtl,walk,id,wide=false,motion=null){
       return Array(Math.abs(v)).fill(Math.sign(v)*g);
     }):Relations.reduce(word);
     const label=here?id:Relations.format(normal,names);
-    return `<g transform="translate(${x} ${y})"><title>${label}</title>
+    return `<g data-word="${word.join(',')}" transform="translate(${x} ${y})"><title>${label}</title>
       <circle r="${r}" fill="${here?'#fff1b2':!i?'#b5f1dc':l>=3?'#8aa1a8':'#dfe1e3'}" stroke="${here?'#edb20f':!i?'#00776a':'#21404c'}" stroke-width="${here||!i?3:1.6}"/>
       ${l<3&&r>=12?Draw.text(label,0,0,Math.min(22,3*r/label.length)):''}</g>`;
   }).join('');
@@ -3473,6 +3521,179 @@ function slideNeighborhood(svg,old,nodes,links,from,colors,segment){
 
 </script>
 <script>
+// Each vertex carries a signed word in reading order. Its image is always
+// defined in the chosen symmetry group, even in an unfinished presentation.
+function createProjection(find,G,generators,start){
+  const plot=find('#pres-graph'),key=find('#image-keys'),caption=find('#image-caption');
+  const replayButton=find('[data-lab="replay-merge"]');
+  const animator=find('#animate-merge');
+  const enabled=()=>find('#paint-images').checked;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  animator.checked=!reduced.matches;
+  find('#paint-images').checked=start==='colors';
+  // Chapter 1, Tri as a quotient of F₂. Extend each row for larger polygons.
+  const turns=['#ffe574','#ff9290','#ffba72','#71dedc','#f5a6d1','#c8dc70','#a5a7fd','#d6ada1'];
+  const flips=['#94c2ff','#d9a3fa','#8fe491','#f49967','#59c1a3','#ed86ad','#b4ccf0','#eed4a8'];
+  const color=a=>a<G.n?turns[a]:flips[a-G.n];
+  const notation=()=>generators()===G.st?'st':G.rtl?'fr':'rf';
+  const imageLabel=a=>Draw.letters(G.word(a,notation()));
+  const decode=el=>el.dataset.word?el.dataset.word.split(',').map(Number):[];
+  let pin=null,record=null,animation=null,rules=[],pair=null;
+  function highlight(a){
+    for(const el of plot.querySelectorAll('[data-image]')){
+      el.classList.toggle('other-image',a!==null&&+el.dataset.image!==a);
+    }
+    for(const b of key.children)b.setAttribute('aria-pressed',+b.dataset.symmetry===pin);
+    caption.textContent=a===null?'Same color, same symmetry in '+G.name+'. Select a color to follow it.':
+      'Showing all vertices that give '+imageLabel(a)+' in '+G.name+'.';
+  }
+  key.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const a=+b.dataset.symmetry;
+    pin=pin===a?null:a;highlight(pin);
+  };
+  function decorate(final,preview){
+    const nextPair=generators();
+    if(pair!==nextPair||!enabled())pin=null;
+    pair=nextPair;
+    const original=find('#original-words');
+    find('#projection-key').hidden=!enabled();
+    find('[data-lab="preview-merge"]').hidden=final;
+    find('[data-lab="leave-preview"]').hidden=!preview;
+    original.parentElement.hidden=preview;
+    for(const el of plot.querySelectorAll('[data-word]')){
+      const a=Relations.end(G,pair,decode(el)),title=el.querySelector('title');
+      el.dataset.original=title.textContent;
+      el.dataset.display=el.dataset.original;
+      el.dataset.image=a;
+      if(!enabled())continue;
+      const circle=el.querySelector('circle'),r=+circle.getAttribute('r');
+      circle.setAttribute('fill',color(a));
+      title.textContent=el.dataset.original+' → '+imageLabel(a)+' in '+G.name;
+      const text=el.querySelector('text');
+      if(text&&(preview||!original.checked)){
+        const label=el.dataset.display=imageLabel(a);
+        text.outerHTML=Draw.text(label,0,0,Math.min(23,3*r/label.length));
+      }
+    }
+    if(!enabled())return;
+    key.innerHTML=G.elements.map(a=>`<button data-symmetry="${a}" style="--image:${color(a)}" aria-pressed="false">${Draw.math(G.word(a,notation()))}</button>`).join('');
+    highlight(pin);
+  }
+
+  // Measure the two SVG layouts separately. Their view boxes, scales,
+  // and ring/line/tree coordinates need not have anything in common.
+  function capture(){
+    const svg=plot.querySelector('svg:not(.merge-layer)');
+    if(!svg)return null;
+    // An edit may interrupt a walk. Measure the settled positions.
+    svg.classList.remove('walking');
+    svg.querySelector('.walking-frame')?.remove();
+    const rect=plot.getBoundingClientRect();
+    const vertices=[...svg.querySelectorAll('[data-word]')].map(el=>{
+      const c=el.querySelector('circle'),box=c.getBoundingClientRect();
+      return {x:box.left+box.width/2-rect.left,y:box.top+box.height/2-rect.top,
+        r:box.width/2,fill:c.getAttribute('fill'),stroke:c.getAttribute('stroke'),
+        word:decode(el),image:+el.dataset.image,label:el.querySelector('text')?el.dataset.display:''};
+    });
+    const edges=[...svg.querySelectorAll('[data-arc]')].map(path=>{
+      const [a,b]=path.dataset.arc.split(',').map(Number);
+      return {a,b,color:path.getAttribute('stroke')};
+    });
+    return {vertices,edges,width:rect.width,height:rect.height,rules,pair};
+  }
+  function stop(){
+    if(animation)cancelAnimationFrame(animation);
+    animation=null;
+    plot.querySelector('.merge-layer')?.remove();
+    plot.classList.remove('merging');
+    plot.style.removeProperty('--reveal');
+  }
+  function reset(){
+    stop();record=null;replayButton.hidden=true;
+  }
+  function transition(before,M,rows,preview=false){
+    if(!preview)rules=rows.map(row=>row.rel);
+    if(!before||pair!==before.pair)return;
+    const final=M.size===G.size;
+    // Adding rules gives a quotient. Replacing a rule or changing the
+    // alphabet need not. Require evidence before animating a merge.
+    if(!final&&(!M.trivial||!before.rules.every(w=>M.trivial(w))))return;
+    const after=capture();
+    if(!after)return;
+    const byImage=G.elements.map(()=>[]);
+    after.vertices.forEach((v,j)=>byImage[v.image].push(j));
+    const destinations=before.vertices.map(v=>byImage[v.image].find(j=>
+      final||M.trivial(v.word.concat(Relations.inverse(after.vertices[j].word)))));
+    const seen=destinations.filter(j=>j!==undefined);
+    if(!preview&&new Set(seen).size===seen.length)return;
+    record={before,after,destinations};
+    replayButton.hidden=false;
+    if(animator.checked)replay();
+  }
+  function replay(){
+    if(!record)return;
+    stop();
+    const {before,after,destinations}=record;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox',`0 0 ${after.width} ${after.height}`);
+    svg.setAttribute('aria-hidden','true');
+    svg.classList.add('merge-layer');
+    const lines=before.edges.map(e=>`<line stroke="${e.color}" stroke-width="2.2"/>`).join('');
+    const vertices=before.vertices.map((v,i)=>{
+      const d=destinations[i],size=Math.min(20,v.r*2.8/Math.max(1,v.label.length));
+      return `<g data-destination="${d??''}"><circle r="${v.r}" fill="${v.fill}" stroke="${v.stroke}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${v.label?Draw.text(v.label,0,0,size):''}</g>`;
+    }).join('');
+    svg.innerHTML='<g>'+lines+'</g>'+vertices;
+    const edgeLayer=svg.firstElementChild;
+    const dots=[...svg.children].slice(1);
+    const scale=Math.min(after.width/before.width,after.height/before.height);
+    const tracks=before.vertices.map((v,i)=>{
+      const x=after.width/2+(v.x-before.width/2)*scale;
+      const y=after.height/2+(v.y-before.height/2)*scale;
+      const dest=after.vertices[destinations[i]];
+      return {v,x,y,dest,dot:dots[i],text:dots[i].querySelector('text')};
+    });
+    plot.append(svg);
+    plot.classList.add('merging');
+    const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+    const start=performance.now();
+    function frame(now){
+      if(!svg.isConnected||!plot.isConnected)return;
+      const t=(now-start)/1450;
+      if(t>=1){stop();return}
+      const movement=ease((t-.08)/.76);
+      plot.style.setProperty('--reveal',ease((t-.49)/.43));
+      edgeLayer.setAttribute('opacity',.85*(1-ease((t-.08)/.55)));
+      for(const p of tracks){
+        const {x,y,dest,dot,v}=p;
+        p.cx=dest?x+(dest.x-x)*movement:x;
+        p.cy=dest?y+(dest.y-y)*movement:y;
+        // Pull each cluster into a single visible point before revealing
+        // the final label. Unmatched vertices just leave the local view.
+        const endRadius=dest?Math.min(9,dest.r*.6):0;
+        const radius=v.r*scale*(1-movement)+endRadius*movement;
+        dot.setAttribute('transform',`translate(${p.cx} ${p.cy}) scale(${radius/Math.max(.1,v.r)})`);
+        const fading=dest?ease((t-.78)/.18):ease(t/.35);
+        dot.setAttribute('opacity',(1-fading)*(pin===null||pin===v.image?1:.12));
+        if(p.text)p.text.setAttribute('opacity',1-ease((t-.12)/.45));
+      }
+      if(t<.64)before.edges.forEach(({a,b},i)=>{
+        const line=edgeLayer.children[i],u=tracks[a],v=tracks[b];
+        line.setAttribute('opacity',pin===null||u.v.image===pin||v.v.image===pin?1:.15);
+        line.setAttribute('x1',u.cx);line.setAttribute('y1',u.cy);
+        line.setAttribute('x2',v.cx);line.setAttribute('y2',v.cy);
+      });
+      animation=requestAnimationFrame(frame);
+    }
+    frame(start);
+  }
+  return {enabled,decorate,capture,transition,reset,stop,replay};
+}
+
+</script>
+<script>
 // Interactive presentations for an involution acting on a rotation,
 // and for a pair of involutions. Zero period denotes an infinite graph.
 function showPresentations(ui,G,start,challenge=false){
@@ -3504,13 +3725,20 @@ function showPresentations(ui,G,start,challenge=false){
     const a=alternating(Math.abs(len),+(len<0));
     return G.rtl?[...a].reverse().join(''):a;
   };
-  root.innerHTML=shapeTitle(G,challenge?'present':'presentations',(challenge?'Find a minimal presentation':'Group presentations')+' · '+G.name,G.shape+' · '+G.size+' symmetries. Each equation must hold in '+G.name+'.')+
-    hint(challenge?'Get exactly '+G.size+' elements. Every relation must be necessary. Try switching off one at a time.':G.n===3?'Load the chapter example. Switch off r³ = 1 and try both flip rules. When does the triangle open into an infinite ladder?':
-      'Start with no relations. Add equations one at a time until the graph has exactly '+G.size+' vertices.')+
+  const shape=G.shape.toLowerCase();
+  const objective='Define the symmetry group of the '+shape+' using two generators.';
+  const goal='Start with the free group. Add relations that hold for the '+shape+
+    ' and watch the Cayley graph collapse to '+G.size+' vertices, one for each symmetry.';
+  root.innerHTML=shapeTitle(G,challenge?'present':'presentations',(challenge?'Find a minimal presentation':'Group presentations')+' · '+G.name,objective)+
+    hint(challenge?'Get exactly '+G.size+' vertices. Then switch off one relation at a time. Does the group change each time?':goal)+
     `<div class="lesson-grid" id="presentation">
       <section class="panel lab-editor">
-        <div class="sub-head"><h3>${G.name} · ${G.shape}</h3><div><button data-lab="help">${icon('help',17)}Help</button></div></div>
+        <div class="sub-head"><h3>${G.shape} · ${G.size} symmetries</h3><div><button data-lab="help">${icon('help',17)}Help</button></div></div>
         <div class="lesson-body">
+          <div class="shape-reference">
+            <div id="target-polygon"></div>
+            <div class="motion-guide"></div>
+          </div>
           <div id="pair-choice"></div>
           <div class="equation-band" id="formula"></div>
           <div class="lab-line"><button data-lab="example" ${challenge?'hidden':''}>${G.n===3?'Load chapter example':'Load example'}</button>
@@ -3532,7 +3760,25 @@ function showPresentations(ui,G,start,challenge=false){
       </section>
       <section class="panel">
         <div class="sub-head"><h3>Cayley graph</h3><div><span id="order-result"></span><button data-lab="zoom" hidden>Zoom out</button></div></div>
+        <div class="projection-tools">
+          <label class="check"><input type="checkbox" id="paint-images">Color by symmetry in ${G.name}</label>
+          <label class="check"><input type="checkbox" id="animate-merge" checked>Animate collapse</label>
+          <button data-lab="replay-merge" hidden>Replay</button>
+        </div>
+        <div id="projection-key" hidden>
+          <div id="image-keys" aria-label="Highlight a symmetry"></div>
+          <div class="projection-line">
+            <span id="image-caption"></span>
+            <label class="check"><input type="checkbox" id="original-words">Show original words</label>
+          </div>
+          <button data-lab="preview-merge">Preview collapse to ${G.name}</button>
+          <button data-lab="leave-preview" hidden>← Back to my graph</button>
+        </div>
         <div id="pres-graph"></div>
+        <div class="preview-footer" hidden><strong>${G.name} · ${G.size} elements</strong>
+          <span>Preview only. Your relations and path are unchanged.</span>
+          <button data-lab="leave-preview">Back to my graph</button>
+        </div>
         <div class="lesson-body walk-controls">
           <h3>Move around</h3>
           <div class="lab-line" id="walk-buttons"></div>
@@ -3553,6 +3799,8 @@ function showPresentations(ui,G,start,challenge=false){
   ];
   const alphabet=()=>mirrors?['s','t']:['r','f'];
   const gen=()=>mirrors?G.st:G.rf;
+  const projection=createProjection(find,G,gen,start);
+  let preview=false;
   const fmt=w=>Relations.format(w,alphabet(),id);
   const readable=r=>fmt(r.left)+' = '+fmt(r.right);
   const key=r=>[r.left.join(','),r.right.join(',')].sort().join('=');
@@ -3585,7 +3833,7 @@ function showPresentations(ui,G,start,challenge=false){
     const conclusion=group?group+' · '+name:name;
     const note=redundant>=0?'Remove '+pMath(readable(active()[redundant]))+' and the group stays the same. Test again after each removal.':
       unsure?'Some rules could not be decided.':flags.length?'Removing any single rule changes the group.':'There are no rules to remove.';
-    const reason=slide?'The flip rule and f² = 1 force r³ = 1.':!flags.length?'With no relations you have the free group on two generators.':M.reason;
+    const reason=slide?'The flip rule and f² = 1 force r³ = 1. Switch off r³ = 1 and try the other flip rule.':!flags.length?'With no relations you have the free group on two generators.':M.reason;
     const goal=!challenge?'':correct?(redundant>=0?'Right group! Remove a redundant rule.':unsure?'Right group! Minimality is still undecided.':'Solved! Every relation is necessary.'):count===null?'Order still undecided.':'Keep going. Aim for '+G.size+' elements.';
     find('#outcome').innerHTML=`${goal?'<p class="presentation-goal">'+goal+'</p>':''}<strong>${conclusion}</strong> <span class="verdict">${minimum}</span>
       <p>${note}</p><p>${mirrors&&M.kind==='rotation'?reason.replace(/\br\b/g,'s').replace('The flip','The second flip'):reason}</p>`;
@@ -3596,6 +3844,8 @@ function showPresentations(ui,G,start,challenge=false){
        <span>${proof+1} of ${proofRows.length}</span><button data-lab="next">${proof===6?'Restart':'Next →'}</button></div></details>`:'';
   }
   function controls(){
+    const before=!preview&&result?projection.capture():null;
+    preview=false;
     walk=[];proof=0;
     result=Relations.analyse(active());
     const M=result.model;
@@ -3606,7 +3856,7 @@ function showPresentations(ui,G,start,challenge=false){
     model=twoFlips()?Lessons.mirrorModel(M.size===G.size?G.n:M.d):Lessons.rotationModel(M.size===G.size?G.n:M.d,-1);
     const state=sizeText(M.size);
     trace.length=prior.length;trace.push(state);
-    find('#pair-choice').innerHTML=pick('Generators',[['rf','r, f · Rotation and flip'],['st','s, t · Two flips']],mirrors?'st':'rf')+(G.rect?'<p>'+(mirrors?'s = h and t = v':'r is the half-turn and f = h')+'.</p>':'');
+    find('#pair-choice').innerHTML=pick('Generators',[['rf','r, f · Rotation and flip'],['st','s, t · Two flips']],mirrors?'st':'rf');
     find('#formula').innerHTML=pMath('⟨ '+alphabet().join(', ')+'  |  '+active().map(readable).join(',  ')+' ⟩');
     const saved=Notebook.read(['relations',G.name,mirrors?'st':'rf'].join('.')).filter(eq=>{
       try{return /^[rfstve0-9⁻⁰¹²³⁴⁵⁶⁷⁸⁹ =]+$/.test(eq)&&!!parsed(eq).rows}catch{return false}
@@ -3629,6 +3879,7 @@ function showPresentations(ui,G,start,challenge=false){
     field.placeholder=mirrors?'('+names.join('')+')^'+G.n+'='+id:'('+alphabet().join('')+')^2=1';
     find('#variant').innerHTML=mirrors||!rows.some(r=>readable(r)===change())?'':`<button data-lab="swap">Try ${pMath(k===-1?'rf = f'+power(G.n-1):'rf = fr⁻¹')}</button>`;
     explain();paint();
+    projection.transition(before,M,active());
   }
   function submit(e){
     e.preventDefault();
@@ -3652,45 +3903,59 @@ function showPresentations(ui,G,start,challenge=false){
       modify(next);field.focus();
     }catch(err){status.textContent=err.message}
   }
-  function graph(){
-    const d=model.d,current=where(),points=new Map(),edges=[];
-    const at=(key,x,y,label)=>points.set(String(key),{x,y,label,key:String(key)});
+  function graph(preview){
+    const pair=preview?mirrors:twoFlips();
+    const d=preview?G.n:model.d;
+    const origin=pair?0:[0,0];
+    const current=preview?origin:where(),points=new Map(),edges=[];
+    // Use signed generator words independently of displayed abbreviations.
+    const signed=key=>{
+      if(pair){
+        const pos=d&&key>d?key-2*d:key;
+        return printed(Array.from({length:Math.abs(pos)},(_,i)=>1+((i+Number(pos<0))%2)));
+      }
+      const [i,j]=key;
+      return printed(Array(Math.abs(i)).fill(i<0?-1:1).concat(j?[2]:[]));
+    };
+    const word=(...args)=>preview?fmt(signed(pair?args[0]:args)):diagramWord(...args);
+    const mod=i=>d?(i+d)%d:i;
+    const at=(key,x,y,label)=>points.set(String(key),{x,y,label,key:String(key),w:signed(key),index:points.size});
     const connect=(a,b,c,arrow=false,arc=0)=>edges.push([String(a),String(b),c,arrow,arc]);
     const span=wide?6:3;
-    const radius=!d?24:twoFlips()?Math.min(27,270/d):d<5?26:21;
+    const radius=!d?24:pair?Math.min(27,270/d):d<5?26:21;
     let more='';
     if(!d){
-      const center=twoFlips()?current:current[0];
+      const center=pair?current:current[0];
       for(let i=center-span;i<=center+span;i++){
         const x=300+82*(i-center);
-        if(twoFlips()){
+        if(pair){
           const len=Math.abs(i),sign=i<0?1:0;
-          const pair=alternating(2,sign),odd=len%2;
-          let label=diagramWord(i);
+          const block=alternating(2,sign),odd=len%2;
+          let label=word(i);
           if(len>5){
             const part=odd?names[sign]:'';
-            label=G.rtl?part+'('+pair[1]+pair[0]+')'+sup(Math.floor(len/2)):'('+pair+')'+sup(Math.floor(len/2))+part;
+            label=G.rtl?part+'('+block[1]+block[0]+')'+sup(Math.floor(len/2)):'('+block+')'+sup(Math.floor(len/2))+part;
           }
           at(i,x,207,label);
           if(i<center+span)connect(i,i+1,i%2?(mirrors?green:blue):(mirrors?blue:red));
         }else{
           for(let j=0;j<2;j++){
-            at([i,j],x,130+154*j,diagramWord(i,j));
-            if(Math.abs(i+(j?k:1)-center)<=span)connect([i,j],[i+(j?k:1),j],red,true);
+            at([i,j],x,130+154*j,word(i,j));
+            if(Math.abs(i+(j?-1:1)-center)<=span)connect([i,j],[i+(j?-1:1),j],red,true);
           }
           connect([i,0],[i,1],blue);
         }
       }
-      for(const y of twoFlips()?[207]:[130,284])for(const x of [300-82*span-39,300+82*span+39])more+=`<text x="${x}" y="${y+5}" font-size="24">⋯</text>`;
-    }else if(twoFlips()){
+      for(const y of pair?[207]:[130,284])for(const x of [300-82*span-39,300+82*span+39])more+=`<text x="${x}" y="${y+5}" font-size="24">⋯</text>`;
+    }else if(pair){
       for(let i=0;i<2*d;i++){
         const angle=G.rect&&d===2?Math.PI*(i/2-.75):(G.rtl?1:-1)*Math.PI*i/d;
-        at(i,300+170*Math.cos(angle),207+170*Math.sin(angle),diagramWord(i));
+        at(i,300+170*Math.cos(angle),207+170*Math.sin(angle),word(i));
         connect(i,(i+1)%(2*d),i%2?(mirrors?green:blue):(mirrors?blue:red));
       }
     }else if(d<=2){
       for(let i=0;i<d;i++){
-        for(let j=0;j<2;j++)at([i,j],300+(i-(d-1)/2)*210,107+200*j,diagramWord(i,j));
+        for(let j=0;j<2;j++)at([i,j],300+(i-(d-1)/2)*210,107+200*j,word(i,j));
         connect([i,0],[i,1],blue);
       }
       for(let j=0;j<2;j++)connect([0,j],[d-1,j],red,d===1);
@@ -3699,9 +3964,9 @@ function showPresentations(ui,G,start,challenge=false){
         const angle=-2*Math.PI*i/d;
         for(let j=0;j<2;j++){
           const R=j?(d>6?99:88):170;
-          at([i,j],300+R*Math.cos(angle),207+R*Math.sin(angle),diagramWord(i,j));
-          const step=model.mod(j?k:1);
-          connect([i,j],[model.mod(i+step),j],red,true,step===1?-R:step===d-1?R:0);
+          at([i,j],300+R*Math.cos(angle),207+R*Math.sin(angle),word(i,j));
+          const step=mod(j?-1:1);
+          connect([i,j],[mod(i+step),j],red,true,step===1?-R:step===d-1?R:0);
         }
         connect([i,0],[i,1],blue);
       }
@@ -3721,11 +3986,11 @@ function showPresentations(ui,G,start,challenge=false){
         const len=Math.hypot(q.x-p.x,q.y-p.y),x=(q.x-p.x)/len,y=(q.y-p.y)/len;
         path=`M${p.x+x*(radius+2)} ${p.y+y*(radius+2)}L${q.x-x*(radius+(arrow?12:2))} ${q.y-y*(radius+(arrow?12:2))}`;
       }
-      return `<path stroke="${c}" stroke-width="3.8" d="${path}" fill="none" ${arrow?'marker-end="url(#pres-tip)"':''}/>`;
+      return `<path data-arc="${p.index},${q.index}" stroke="${c}" stroke-width="3.8" d="${path}" fill="none" ${arrow?'marker-end="url(#pres-tip)"':''}/>`;
     }).join('');
-    const nodes=[...points.values()].map(({x,y,label,key})=>{
-      const home=key===String(first()),active=key===String(current);
-      return `<g transform="translate(${x} ${y})">
+    const nodes=[...points.values()].map(({x,y,label,key,w})=>{
+      const home=key===String(origin),active=preview?Relations.end(G,gen(),w)===lastSymmetry:key===String(current);
+      return `<g data-word="${w.join(',')}" transform="translate(${x} ${y})"><title>${label}</title>
         <circle r="${radius}" fill="${home?'#fff0ac':active?'#b7f2de':'#dfe1e3'}" stroke="${home?'#efb300':active?'#006d60':'#25454b'}" stroke-width="${home||active?4:2}"/>
         ${active?`<circle r="${radius+5}" fill="none" stroke="#007a68" stroke-width="2.5"/>`:''}
         ${Draw.text(label,0,0,Math.min(24,3.2*radius/label.length))}</g>`;
@@ -3733,17 +3998,58 @@ function showPresentations(ui,G,start,challenge=false){
     return `<svg viewBox="0 0 600 414" aria-label="${d?2*d+' vertices':'A window into the infinite graph'}" text-anchor="middle"><defs>
       <marker id="pres-tip" markerWidth="12" markerHeight="11" refX="1" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5.5 0 11Z" fill="${red}"/></marker></defs><g transform="${!d&&wide?'translate(300 207) scale(.55) translate(-300 -207)':''}">${links}${nodes}${more}</g></svg>`;
   }
+  // Follow the same path on the polygon, even when its endpoint in
+  // the free group is different from its endpoint in the target.
+  let lastSymmetry=0;
+  function showShape(animate){
+    const path=standard?walk.map(a=>a==='r'||a==='s'?1:a==='R'?-1:2):walk;
+    const a=Relations.end(G,gen(),printed(path));
+    const notation=mirrors?'st':G.rtl?'fr':'rf';
+    find('#target-polygon').innerHTML=Draw.stage(G,{gens:gen(),current:a,axes:true,notation,reference:alphabet()});
+    const turn=G.n===7?'Turn one seventh of a circle counterclockwise':'Turn '+(360/G.n)+'° counterclockwise';
+    const descriptions=mirrors?['Flip across the blue axis','Flip across the green axis']:[turn,'Flip across the blue axis'];
+    find('#presentation-figure').dataset.symmetry=a;
+    const guide=alphabet().map((name,i)=>{
+      const alias=G.rect&&gen()[i]!==1?' = '+G.word(gen()[i]):'';
+      return `<div><b style="color:${i?(mirrors?green:blue):(mirrors?blue:red)}">${pMath(name+alias)}</b><span>${descriptions[i]}</span></div>`;
+    }).join('');
+    find('.motion-guide').innerHTML=guide+`<div class="shape-result">In ${G.name} &nbsp;${Draw.math(G.word(a,notation))}${a===0?' · Home':''}</div>`;
+    const from=lastSymmetry;
+    lastSymmetry=a;
+    if(!animate||from===a)return;
+    const figure=find('#presentation-figure'),radius=+figure.dataset.radius,start=performance.now();
+    const move=G.mul(G.inverse(from),a);
+    const motion=move===G.n-1&&G.n>2?-1:move;
+    function frame(now){
+      if(!figure.isConnected)return;
+      const t=Math.min(1,Math.max(0,(now-start)/540));
+      figure.innerHTML=Draw.polygon(G,from,radius,{move:motion,t:t*t*(3-2*t)});
+      if(t<1)requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
   function paint(step,previous){
+    projection.reset();
     const animate=step!=null&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    showShape(animate);
     const motion=animate&&!standard?{step,old:find('.word-ball')}:null;
     const M=result.model,ball=!standard&&!!M.trivial;
     const known=standard||ball;
     const zoom=find('[data-lab="zoom"]');
-    zoom.hidden=M.size!==Infinity;
-    if(zoom.hidden)wide=false;
+    zoom.hidden=preview||M.size!==Infinity;
+    if(M.size!==Infinity)wide=false;
+    find('.preview-footer').hidden=!preview;
+    if(preview){
+      find('#order-result').textContent=G.name+' preview';
+      find('.walk-controls').hidden=true;
+      find('#pres-graph').innerHTML=graph(true);
+      projection.decorate(true,true);
+      return;
+    }
     zoom.textContent=wide?'＋ Zoom in':'− Zoom out';
     find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id,wide,motion):
       `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id,wide)}</div>`;
+    projection.decorate(M.size===G.size,false);
     if(motion?.play)motion.play(find('.word-ball'));
     if(animate&&standard&&!model.d){
       const offset=twoFlips()?where()-previous:where()[0]-previous[0];
@@ -3760,18 +4066,25 @@ function showPresentations(ui,G,start,challenge=false){
     if(!known)return;
     find('#walk-buttons').innerHTML=moves.map(([a,label,c])=>`<button data-walk="${a}" class="move-key" style="--key:${c}">${pMath(label)}</button>`).join('')+
       `<button data-lab="back" ${walk.length?'':'disabled'}>Undo</button><button data-lab="clear">Clear</button>`;
-    const pos=ball?null:where(),here=ball?M.trivial(printed(walk))?id:find('.word-ball > g:not(.walking-frame) title').textContent:twoFlips()?diagramWord(pos):diagramWord(...pos);
+    const pos=ball?null:where(),here=ball?M.trivial(printed(walk))?id:find('.word-ball > g:not(.walking-frame)').dataset.original:twoFlips()?diagramWord(pos):diagramWord(...pos);
     find('#walk-readout').innerHTML=`<div class="walk-word">Path &nbsp;${pMath(ball?fmt(printed(walk)):formal(printed(walk)))}</div>
       <strong>${walk.length} ${walk.length===1?'step':'steps'} · ${here===id?'Home':'At '+pMath(here)}</strong>`;
     const intro=ball&&M.kind==='free'&&M.orders.every(n=>!n)?
       'Follow an arrow to bring the next vertex to the center. Try '+alphabet()[0]+' and then '+alphabet()[0]+'⁻¹ to go back.':
-      ball?'Choose a move to follow its edge. The view follows you.':
-      'Choose a move to follow its edge. Green marks your position.';
-    find('#walk-help').textContent=intro+(ball?' Green marks your position, gold marks home, and dotted edges continue beyond the picture.':' Gold marks home.')+(G.rtl?' Read your path from right to left.':'');
+      'Choose a move to follow its edge.';
+    const guide=projection.enabled()?'The green outline follows you. Gold outlines home.':
+      'Green marks your position. Gold marks home.';
+    find('#walk-help').textContent=[intro,guide,ball?'Dotted edges continue beyond the picture.':'',
+      G.rtl?'Read your path from right to left.':''].filter(Boolean).join(' ');
   }
   const lab=find('#presentation');
   find('#relation-form').onsubmit=submit;
   lab.onchange=e=>{
+    if(e.target.id==='animate-merge'){projection.stop();return}
+    if(['paint-images','original-words'].includes(e.target.id)){
+      if(!projection.enabled())preview=false;
+      paint();return;
+    }
     if(e.target.dataset.rule===undefined)return;
     const i=+e.target.dataset.rule;
     modify(rows.map((r,j)=>i===j?{...r,off:!r.off}:r));
@@ -3784,6 +4097,15 @@ function showPresentations(ui,G,start,challenge=false){
     if(b.dataset.useRule){
       field.value=b.dataset.useRule;field.focus();return;
     }
+    if(action==='preview-merge'){
+      const before=projection.capture();
+      preview=true;paint();projection.transition(before,{size:G.size},[],true);
+      find('[data-lab="leave-preview"]').focus({preventScroll:true});return;
+    }
+    if(action==='leave-preview'){
+      preview=false;paint();find('[data-lab="preview-merge"]').focus({preventScroll:true});return;
+    }
+    if(action==='replay-merge'){projection.replay();return}
     if(action==='zoom'){wide=!wide;paint();return}
     if(choice){
       if(mirrors===(choice==='st'))return;
@@ -3819,6 +4141,8 @@ function showPresentations(ui,G,start,challenge=false){
       ui.modal('How to read a presentation',`<p>Start with two free generators. The bar in ⟨ generators | relations ⟩ means “subject to.” Every equation joins the two paths at their ends, starting at every vertex.</p>
         <p>Enter a word or equation. Use ^ for powers, parentheses for repetition, and 1 or e for the identity. A word alone means that it equals the identity. You can also chain equalities.</p>
         <p>Only equations true in ${G.name} are accepted. Until enough rules are included, several vertices can represent the same symmetry. Exactly ${G.size} elements means you have presented ${G.name}.</p>
+        <p><b>Color by symmetry in ${G.name}</b> gives two words the same color if they do the same thing in ${G.name}. They may still lead to different vertices until you add more relations. Select a color to follow it, or show the original words to compare paths.</p>
+        <p><b>Preview collapse</b> shows where each visible vertex lands in ${G.name}. Adding a relation instead merges only what follows from your rules. You can switch the animation off or replay a merge.</p>
         <p><b>Minimal</b> means every active relation is needed with these generators. A shorter presentation might exist. Two rules can each be redundant individually, so remove one at a time.</p>
         <p>Exact formulas and a bounded search check the order and try removing each relation. A question mark means the search was inconclusive. Dotted lines show edges continuing beyond the drawing.</p>`);
     }else if(letter||action==='back'||action==='clear'){
@@ -4272,7 +4596,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       const challenge=page==='present';
       if(!overview)return showPresentations(shared,G,challenge?'':values,challenge);
       root.innerHTML=`<div class="challenge-intro"><h2>${challenge?'Find a minimal presentation':'Group presentations'}</h2>
-        <p>Choose a group first. Each relation you enter must be true in that group.</p>
+        <p>Choose a shape. Start with the free group on two generators, then add relations to define its symmetry group.</p>
         <nav aria-label="Choose a group">${shapes.map(g=>`<a href="#${page}/${g.name}">${Draw.mini(g,0)}<b>${g.name}</b>${g.shape}<small>${g.size} symmetries</small></a>`).join('')}</nav></div>`;
       return;
     }

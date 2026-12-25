@@ -117,7 +117,7 @@ function presentationBall(M,names,rtl,walk,id,wide=false,motion=null){
         (v.x-p.x)*(v.x-q.x)+(v.y-p.y)*(v.y-q.y)<0))bend=94;
     }
     link.bend=bend;
-    return segment(p,q,colors[g-1],!bidirectional,false,bend);
+    return segment(p,q,colors[g-1],!bidirectional,false,bend).replace('<path ',`<path data-arc="${i},${j}" `);
   }).join('');
   const tips=missing.map(({i,g})=>{
     const p=nodes[i],degree=missing.filter(m=>m.i===i),k=degree.findIndex(m=>m.g===g);
@@ -139,7 +139,7 @@ function presentationBall(M,names,rtl,walk,id,wide=false,motion=null){
       return Array(Math.abs(v)).fill(Math.sign(v)*g);
     }):Relations.reduce(word);
     const label=here?id:Relations.format(normal,names);
-    return `<g transform="translate(${x} ${y})"><title>${label}</title>
+    return `<g data-word="${word.join(',')}" transform="translate(${x} ${y})"><title>${label}</title>
       <circle r="${r}" fill="${here?'#fff1b2':!i?'#b5f1dc':l>=3?'#8aa1a8':'#dfe1e3'}" stroke="${here?'#edb20f':!i?'#00776a':'#21404c'}" stroke-width="${here||!i?3:1.6}"/>
       ${l<3&&r>=12?Draw.text(label,0,0,Math.min(22,3*r/label.length)):''}</g>`;
   }).join('');

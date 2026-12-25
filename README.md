@@ -64,6 +64,12 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 
 Try the [Chapter 1 example](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri/example). With f² = 1 and rf = fr², switch off r³ = 1. Why are there still six vertices? Open the proof, then try rf = fr⁻¹ with the order relation still switched off. Follow the resulting infinite ladder.
 
+[Try the colored free group](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri/colors). **Color by symmetry** shows the element represented by each word in your chosen group. Turn on **Show original words** to see why different paths can lead to the same color. Select a color to follow it through a collapse. **Preview collapse** maps the visible vertices to the chosen group without editing your relations. Use **Back to my graph** to resume your walk.
+
+**Animate collapse** starts on unless the browser requests reduced motion. When adding a relation provably identifies visible vertices, they move to their common destination. Vertices outside the new neighborhood fade out. **Replay** repeats the last merge.
+
+The numbered polygon follows your walk in the symmetry group. Try four turns in Sq before adding any rules. The square is back home, while the free group still distinguishes r⁴ from 1.
+
 The graph and order describe the group given by the active relations. It can be larger than the selected symmetry group. **Minimal relations** means each rule is individually necessary with the given generators. A shorter presentation may exist.
 
 The app uses normal forms, bounded enumeration and infinite images. An inconclusive search displays a question mark for order or reports undecided relations. Infinite or large graphs show a neighborhood. A provisional graph marks only identifications proved so far and can still have vertices that need merging.
@@ -88,10 +94,11 @@ Rect is the Klein four-group. Its identity is e. The horizontal flip h swaps lef
 - `activities.js` provides the Explore menu and graph gallery. `atlas.js` builds the generator sets, layouts and edges.
 - `subgroups.js` handles the interactive lattice, generator choices and shortest words.
 - `catalog.js` compares all seven groups. `lessons.js` checks generator sets, quotient products and graph models. `practice.js` handles challenge feedback and saved collections.
-- `words.js` compares walks. `presentations.js` runs the editor, `relations.js` analyzes the rules and `neighborhood.js` draws local views.
+- `words.js` compares walks. `presentations.js` runs the editor, `relations.js` analyzes the rules, `neighborhood.js` draws local views and `projection.js` colors and merges vertices.
 - `app.js` handles the controls, animations, path comparisons, and tables.
 - `node portable.cjs` rebuilds the standalone HTML after editing.
 - `node --test test/*.test.cjs` checks the algebra, geometry, generator sets, graph components and subgroup inclusions.
+- `node test/projection.cjs` checks the colored graph, quotient maps, collapse animation and polygon reference in both reading orders.
 - `node test/lessons.cjs` checks presentations, paths, galleries, quotients and saved challenges in Chrome using Playwright. Use `PUBLIC_URL` to run this suite against a published build.
 - `node test/activities.cjs` checks graph comparisons, subgroup generation, the lattice and navigation between activities in Chrome using Playwright.
 - `node test/gallery.cjs` checks family expansion, the colors of every block on both sides, zoom, and transfers to the explorer.

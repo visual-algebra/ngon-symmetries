@@ -198,3 +198,48 @@
 #walk-readout{flex-wrap:wrap;gap:5px 14px}
 #walk-readout strong{max-width:100%;overflow-wrap:anywhere}
 #walk-readout strong .math{white-space:normal}
+
+/* Project words to the chosen polygon's symmetry group. */
+.projection-tools,.projection-line,#image-keys,.preview-footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.projection-tools{padding:12px 16px 6px;color:var(--forest);font-weight:600}
+.projection-tools label,.projection-line label{font-size:13px;gap:6px}
+.projection-tools button,#projection-key>button,.preview-footer button{padding:6px 10px;background:var(--mint);color:var(--forest);border-radius:7px;font-size:13px}
+#projection-key{padding:6px 16px 2px}
+#image-keys{gap:5px}
+#image-keys button{background:var(--image);color:var(--ink);border:1px solid #16233435;border-radius:18px;padding:4px 10px;min-width:36px;font-size:18px}
+#image-keys button:is(:hover,[aria-pressed=true]){outline:2px solid var(--ink);outline-offset:1px}
+.projection-line{margin:8px 0;font-size:13px;color:var(--soft);justify-content:space-between;gap:6px}
+.preview-footer{justify-content:center;padding:15px;border-top:1px solid var(--line);font-size:14px;color:var(--forest)}
+#pres-graph{position:relative}
+#pres-graph .other-image{opacity:.19}
+#pres-graph.merging>svg:not(.merge-layer),#pres-graph.merging>.target-only{opacity:var(--reveal,0)}
+#pres-graph>svg.merge-layer{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none;text-anchor:middle}
+
+#pres-graph>svg:not(.merge-layer){height:min(51svh,83vw)}
+.projection-tools{min-height:48px}
+.projection-tools button{margin-left:auto}
+#image-keys button{max-width:100%}
+@media(max-width:520px){
+  .projection-tools{gap:7px 12px;padding:10px}
+  #projection-key{padding:4px 10px}
+  .projection-tools button{margin-left:0}
+}
+
+.shape-reference{display:grid;grid-template-columns:54% 1fr;align-items:center;gap:10px}
+#target-polygon svg{width:100%;display:block;max-height:175px}
+#target-polygon .axis,#target-polygon .turn{cursor:default}
+#target-polygon .axis:not(.main-axis) :is(text,title){display:none}
+#target-polygon .axis:not(.main-axis) .dash{opacity:.47}
+#target-polygon .main-axis .dash{stroke-width:3.6}
+#target-polygon .math{font-size:29px!important}
+.motion-guide{font-size:13px;color:var(--soft);line-height:1.4;display:grid;gap:9px}
+.motion-guide>div{display:flex;gap:8px;align-items:baseline}
+.motion-guide b{min-width:13px;text-align:center}
+.motion-guide .math{font-size:20px}
+.motion-guide .shape-result{padding-top:7px;border-top:1px solid var(--line);color:var(--forest);gap:4px;flex-wrap:wrap}
+@media(max-width:510px){
+  .shape-reference{grid-template-columns:1fr}
+  #target-polygon svg{max-height:146px}
+  .motion-guide{gap:4px}
+  .motion-guide .shape-result{padding-top:4px}
+}

@@ -89,30 +89,33 @@ const Draw = (()=>{
   }
   function stage(G,S,selecting=false) {
     const action=selecting?'data-axis-pick':'data-move';
+    const reference=S.reference;
+    const attributes=(a,title)=>reference?'':`${action}="${a}" role="button" tabindex="0" aria-label="${title}"`;
     const n=G.n, radius=G.rect?100:n===4?108:n===3?96:86;
     const axisList=G.elements.slice(n).sort((a,b)=>Number(S.gens.includes(a))-Number(S.gens.includes(b)));
     const axes=axisList.map(a=>{
       const k=a-n, theta=-pi/2+pi*k/n;
       const [x,y]=polar(theta,(n===3||n===4) && k && 2*k!==n?138:G.rect&&k?134:116);
       const [lx,ly]=polar(theta+(k>n/2?pi:0),(n===3||n===4) && k && 2*k!==n?161:G.rect&&k?151:133);
-      const word=G.word(a,S.notation), fg=color(G,a);
+      const symbol=reference&&S.gens.includes(a)?reference[S.gens.indexOf(a)]:null;
+      const word=symbol||G.word(a,S.notation), fg=symbol==='t'?green:color(G,a);
       const active = S.gens.includes(a);
       const size=S.notation==='st'&&n>=7?18:23;
-      return `<g ${action}="${a}" class="axis ${active?'main-axis':''}" role="button" tabindex="0" aria-label="Reflect across ${letters(word)}">
+      return `<g ${attributes(a,'Reflect across '+letters(word))} class="axis ${active?'main-axis':''}">
         <title>Reflect across ${letters(word)}</title>
         <path class="target" d="M${-x} ${-y}L${x} ${y}"/>
         <path class="dash" d="M${-x} ${-y}L${x} ${y}" stroke="${fg}" stroke-width="${active?2.5:2.1}" stroke-dasharray="7 6"/>
         <rect x="${lx-max(14,word.length*size*.23)}" y="${ly-14}" width="${max(28,word.length*size*.46)}" height="28" fill="transparent"/>
-        ${text(word,lx,ly,size,textColor(G,a))}</g>`;
+        ${text(word,lx,ly,size,symbol==='t'?'#009000':textColor(G,a))}</g>`;
     }).join('');
-    const c=color(G,1), turn=`<g class="turn" ${action}="1" tabindex="0" role="button" aria-label="Rotate counterclockwise">
+    const c=reference?red:color(G,1), turn=`<g class="turn" ${attributes(1,'Rotate counterclockwise')}>
       <title>Rotate counterclockwise</title>
       <path class="target" d="M151 66 Q181 44 177 13"/>
       <path d="M151 66 Q181 44 177 13" fill="none" stroke="${c}" stroke-width="2.7" stroke-linecap="round"/>
       <path d="M174 5 L172 21 L184 17 Z" fill="${c}"/>${text('r',188,52,25,c)}</g>`;
-    return `<svg viewBox="-211 -151 422 290" aria-label="Apply a symmetry to the ${G.shape.toLowerCase()}">
-      ${S.axes?axes:''}<g id="${selecting?'reference-figure':'figure'}" data-radius="${radius}">${polygon(G,S.current,radius)}</g>
-      ${turn}</svg>`;
+    return `<svg viewBox="-211 -151 422 290" aria-label="${reference?'Reflection axes of':'Apply a symmetry to'} the ${G.shape.toLowerCase()}">
+      ${S.axes?axes:''}<g id="${reference?'presentation-figure':selecting?'reference-figure':'figure'}" data-radius="${radius}">${polygon(G,S.current,radius)}</g>
+      ${!reference||S.gens.includes(1)?turn:''}</svg>`;
   }
   function layout(G,S,aspect) {
     const {n,rect}=G, dots=S.nodes==='dots';
