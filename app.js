@@ -1,5 +1,15 @@
 (()=>{
   'use strict';
+  // Use the same fixed content as the example chooser.
+  const exampleNote=document.getElementById('va-example');
+  function showExample(title,description){
+    exampleNote.hidden=!title;
+    exampleNote.firstElementChild.innerHTML=title?'<strong>'+title+'</strong> '+description:'';
+  }
+  exampleNote.querySelector('button').addEventListener('click',event=>{
+    event.stopPropagation();
+    showExample();
+  });
   const $ = sel=>document.querySelector(sel);
   const {math,letters,color}=Draw;
   const icons={
@@ -594,6 +604,7 @@
     $('#landing').hidden=!!shape;
     $('#explorer').hidden=$('.tools').hidden=!shape;
     document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
+    showExample(example?.title,example?.prompt);
     if(shape){
       if(example)S=null;
       selectShape(shape.n);
