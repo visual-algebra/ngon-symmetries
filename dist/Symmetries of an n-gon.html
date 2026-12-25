@@ -459,6 +459,222 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
   #va-example strong{display:block;margin:0 0 2px}
 }
 
+/* Gallery navigation */
+.gallery-link,#gallery-nav a{border-radius:8px;gap:6px;padding:9px 11px;color:var(--forest)}
+.gallery-link,#gallery-nav a:last-child{background:var(--mint)}
+.gallery-link:hover,#gallery-nav a:hover{background:#ceede6}
+#landing-gallery,#gallery-nav{margin-left:auto}
+#landing-gallery span{margin-left:-2px}
+#gallery-nav,.coset-picker{display:flex;align-items:center;gap:4px}
+.coset-picker button,.learn{padding:4px;color:var(--green)}
+#table-gallery{color:var(--green);padding:5px 7px;font-size:13px;border-radius:6px;background:var(--mint)}
+#table-gallery:hover{background:#cdece6}
+#extra .view-head{gap:6px}
+#extra .panel-title{margin-right:auto}
+#extra{container-type:inline-size}
+@container (max-width:375px){
+ #extra .panel-title .icon,#extra .settings span,#extra .settings .icon:last-child{display:none}
+ #extra .panel-title{font-size:15px}
+ #extra .view-head{padding-inline:10px}
+ #extra .view-actions{gap:1px}
+ #extra .view-actions button{padding:4px}
+}
+@media(max-width:1330px){
+ .mast:has(.tools:not([hidden])){gap:12px}
+ .mast .tools{gap:4px}
+ #explore{padding:8px}
+}
+@media(max-width:1230px){
+ .mast:has(.tools:not([hidden])) .brand{font-size:0;gap:0}
+}
+@media(max-width:985px){
+ .tools .tint{font-size:0;gap:0;padding:7px}
+}
+@media(max-width:890px){
+ .mast{flex-wrap:wrap;height:auto;padding-block:10px}
+ .mast:has(.tools:not([hidden])){gap:5px}
+}
+@media(max-width:765px){
+ #explore{font-size:12px;padding:7px}
+ #explore .icon{display:none}
+ #landing-gallery span{display:none}
+ .tools #reading,.tools #visibility{flex-basis:36%;min-width:0;gap:4px}
+ #gallery-nav a{padding:6px;font-size:12px}
+}
+@media(max-width:555px){
+ #gallery-nav{width:100%;justify-content:space-between}
+}
+@media(max-width:410px){
+ .mast .tools .tint,.mast .tools button:last-child{padding-inline:3px}
+ #landing-gallery{font-size:12px;padding:7px}
+ #explore{padding:6px 4px}
+ .tools #visibility .icon,.tools #reading .icon{display:none}
+}
+@media(max-width:355px){
+ .mast:has(.tools:not([hidden])) h1{font-size:15px}
+ #explore{order:3}
+ .tools #reading,.tools #visibility{flex-basis:30%;font-size:11px}
+}
+
+/* Subgroup arrangements */
+#gallery{max-width:1240px;margin:auto;padding:24px 0}
+.gallery-top,.gallery-top nav,.gallery-options,.gallery-setting>div:first-child,
+.gallery-discovery,.investigate,.solid-actions,.card-top,.family-size,.detail-nav,.product-hint{
+  display:flex;align-items:center;gap:10px
+}
+.gallery-top,.gallery-options,.gallery-discovery,.detail-nav{justify-content:space-between}
+.gallery-top h2{font:normal 31px/1.2 var(--serif)}
+.gallery-top p{color:var(--soft);font-size:14px;margin-top:5px}
+.gallery-top nav{gap:3px}
+.gallery-top a{padding:9px 12px;color:#465e67;gap:6px;border-radius:8px;font-size:14px}
+.gallery-top a:hover{background:#e3eeed}
+.gallery-top a[aria-current]{background:var(--green);color:white}
+.gallery-options{margin:17px 0 14px;flex-wrap:wrap;gap:12px 18px}
+.gallery-setting>div:first-child,.gallery-options .check{color:var(--soft);font-size:13px;font-weight:600}
+.gallery-setting>div:first-child{height:28px;gap:3px}
+.gallery-setting .segmented{max-width:none}
+.gallery-setting button{font-size:13px;padding-inline:13px}
+.gallery-setting .learn{padding:4px}
+.gallery-setting .segmented button>.math{font-size:16px}
+.gallery-options .check{margin-top:28px}
+.gallery-discovery{padding:11px 16px;background:#e7f4f0;border-radius:10px;border:1px solid #bfdfd7;color:#154a46;font-size:14px}
+.investigate strong{margin-right:5px}
+.investigate button,.solid-actions button{color:var(--forest);padding:5px}
+.solid-actions{gap:6px;margin-left:auto}
+.solid-actions [data-highlight]{border-color:#a7cdc4;background:white;padding:7px 10px;gap:6px;font-size:13px}
+.solid-actions [data-highlight] svg{border:1px solid #8ba9a5;border-radius:4px;color:transparent}
+.solid-actions [aria-pressed=true] svg{background:var(--green);color:white;border-color:var(--green)}
+.solid-actions [data-learn]{text-decoration:underline;text-underline-offset:3px}
+.gallery-results,.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.table-section{grid-column:1/-1;min-width:0}
+.table-section.single{grid-column:auto}
+.single .card-grid{grid-template-columns:1fr}
+.table-section h3{font:normal 23px var(--serif);margin:10px 0 12px}
+.gallery-results{padding-top:10px}
+.gallery-results:has(>.single:first-child){max-width:840px;grid-template-columns:repeat(2,minmax(0,1fr));margin:auto}
+.gallery-results:has(>.single:first-child) .table-section:last-child .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.subgroup-icon text{paint-order:stroke;stroke:#fff9;stroke-width:1.7px}
+.table-card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #1a464309;min-width:0}
+.table-card:has([data-table]:hover){border-color:#74b8ac;box-shadow:0 3px 9px #08483818}
+.table-card.solid{border-color:#0f8978;box-shadow:0 0 0 2px #0f8978}
+.table-card [data-table]{display:block;width:100%;padding:8px 17px 0;text-align:left;white-space:normal;border-radius:13px}
+.table-card [data-table]:hover{background:none}
+.card-top{min-height:72px;padding-bottom:7px;gap:8px}
+.card-top>.icon{margin-left:auto;color:var(--green);align-self:flex-start;margin-top:10px}
+.subgroup-icon{width:66px;height:66px;flex:none}
+.group-name{font:normal 24px/1.12 Book,serif;white-space:nowrap;letter-spacing:0;color:var(--ink)}
+.card-top small{display:block;color:var(--soft);font-size:13px;line-height:1.3;font-weight:450;margin-top:3px}
+.color-grid{display:block;width:100%;margin:auto}
+.table-card .color-grid{max-width:320px}
+.family-size{justify-content:center;min-height:43px;color:var(--soft);font-size:12px;gap:4px}
+.family-size button{font-size:13px;color:var(--green);padding:6px 10px}
+.family-size [aria-expanded=true] svg{transform:rotate(180deg)}
+.solid .family-size{color:var(--forest);font-weight:650;font-size:13px}
+
+/* Enlarged table and its key */
+dialog.table-zoom{width:min(950px,96vw);max-height:95svh}
+.table-zoom h2{display:flex;align-items:center;gap:12px;font-size:18px}
+.table-zoom .group-name{font-size:25px}
+.table-zoom .group-name .math{font-size:1em}
+.table-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,30%);gap:24px}
+.detail-grid{min-width:0;align-self:center}
+.grid-window{max-height:65svh;overflow:auto}
+.grid-window:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.grid-window svg{max-width:min(580px,65svh)}
+.grid-window.magnified svg{width:162%;max-width:none}
+.readout{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.readout button{background:var(--mint);color:var(--forest);padding:5px 8px;font-size:12px}
+.shown-count{font-weight:400;margin-left:4px}
+.mirror-demo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;margin-block:6px}
+.mirror-demo span{border-left:1px solid var(--border);height:44px;margin-inline:5px}
+.sample-pair{display:flex;gap:24px;margin:12px 0;justify-content:center}
+.sample-block{display:grid;grid-template-columns:repeat(3,36px);gap:1px}
+.sample-block>span{display:grid;place-items:center;height:36px}
+.sample-block>span:nth-child(-n+3){border-bottom:1px solid var(--soft)}
+.sample-block>span:nth-child(3n+1){border-right:1px solid var(--soft)}
+.detail-grid [data-product]{cursor:pointer}
+.detail-grid .inspect{stroke:#075b50;stroke-width:5}
+.product-hint{font-size:14px;min-height:40px;justify-content:center;color:var(--soft)}
+.product-hint .math{font-size:21px}
+.detail-key{min-width:0}
+.detail-key .primary,.detail-key h3{margin-top:0}
+.detail-key h3{margin:18px 0 5px}
+.coset-key{margin-top:12px;max-height:44svh;overflow:auto}
+.coset-key>div{display:grid;grid-template-columns:56px 1fr;align-items:center;margin-bottom:5px;font-family:Book,serif}
+.coset-key b{font-weight:400;font-size:16px}
+.coset-key>div>span{display:flex;align-items:center;flex-wrap:wrap;gap:3px;border-radius:6px}
+.coset-key>div>span>span{padding:4px 6px;border-radius:5px}
+.detail-nav{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;color:var(--soft);font-size:13px}
+.detail-nav button{color:var(--forest);background:var(--mint)}
+@media(max-width:1200px){
+ .gallery-top a{padding:8px;gap:4px}
+ .gallery-setting .segmented button{padding-inline:8px;gap:4px}
+ .gallery-options{column-gap:10px}
+ .table-card [data-table]{padding-inline:12px}
+ .card-grid,.gallery-results{gap:13px}
+}
+@media(max-width:1100px){
+ .gallery-top,.gallery-discovery{align-items:flex-start;flex-direction:column}
+ .gallery-top nav{justify-content:space-between;width:100%}
+ .gallery-options{justify-content:flex-start}
+ .gallery-options .check{margin-top:0}
+ .gallery-discovery{gap:4px}
+ .investigate{width:100%}
+ .investigate button{margin-left:auto}
+ .subgroup-icon{width:55px;height:55px}
+ .card-top small{font-size:12px}
+}
+@media(max-width:950px){
+ .gallery-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gallery-setting .segmented button{flex:1}
+ .gallery-options .check{margin-top:26px}
+ .gallery-results,.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ #gallery{padding:15px 0}
+ .gallery-top h2{font-size:26px}
+ .gallery-top a{flex-direction:column;font-size:12px;padding:6px 2px;gap:2px;flex:1}
+ .gallery-top p{font-size:13px}
+ .gallery-options{gap:6px 10px;margin-top:6px}
+ .gallery-setting .segmented button{font-size:12px}
+ .gallery-discovery{padding:8px;font-size:13px}
+ .investigate{gap:4px;align-items:start}
+ .investigate>svg{display:none}
+ .investigate button{padding:2px}
+ .table-zoom{padding:15px}
+ .table-zoom h2{font-size:15px}
+ .table-detail{display:flex;flex-direction:column;gap:6px}
+ .detail-grid{width:100%}
+ .grid-window{max-height:min(85vw,60svh)}
+ .readout .product-hint{font-size:12px;text-align:center}
+ .readout .math{font-size:17px}
+ .coset-key{max-height:none}
+ .table-section h3{font-size:21px}
+}
+@media(max-width:620px){
+ .gallery-options{grid-template-columns:1fr}
+ .gallery-options .check{margin-top:5px}
+ .gallery-setting{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .gallery-setting>div:first-child{font-size:12px;gap:0;min-width:90px}
+ .gallery-setting .shown-count{display:none}
+ .gallery-setting .segmented button{padding-inline:5px}
+ .gallery-results,.card-grid,.gallery-results:has(>.single:first-child),.gallery-results:has(>.single:first-child) .table-section:last-child .card-grid{grid-template-columns:1fr}
+ .table-card{width:100%;max-width:400px;justify-self:center}
+ .table-section h3{margin:14px 0 9px}
+ .gallery-setting .segmented button>.math{font-size:14px}
+ .gallery-top a svg{width:22px;height:22px}
+ .gallery-discovery{gap:9px}
+ .solid-actions button{font-size:12px}
+ .detail-nav button{font-size:12px}
+}
+@media(max-width:390px){
+ .gallery-setting .segmented button{font-size:11px;padding-inline:2px;gap:2px}
+ .gallery-setting>div:first-child{min-width:78px;font-size:11px}
+ .gallery-setting .learn{padding:3px}
+ .gallery-setting .segmented button>.math{display:none}
+ .card-top{gap:5px}
+}
+
 </style>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -523,8 +739,14 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
         Visual Algebra
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
+      <a id="landing-gallery" class="gallery-link" href="#gallery/Sq" hidden><span data-icon="gallery"></span>Explore<span> Cayley tables</span></a>
+      <nav id="gallery-nav" hidden>
+        <a href="#"><span data-icon="home"></span>Home</a>
+        <a id="to-explorer" href="#Sq"><span data-icon="graph"></span>Explorer</a>
+      </nav>
       <div class="tools" hidden>
         <a id="home-link" href="#" aria-label="Home" title="Choose a shape"><span data-icon="home"></span>Home</a>
+        <a id="explore" href="#gallery/Sq" class="gallery-link" title="Explore the Cayley table gallery"><span data-icon="gallery"></span>Explore</a>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
@@ -547,6 +769,7 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
         <nav id="starters" aria-label="Start with an example"></nav>
       </section>
     </div>
+    <div id="gallery" hidden></div>
     <div id="explorer" hidden>
     <div class="toolbar">
       <nav id="shapes" aria-label="Polygon"></nav>
@@ -598,6 +821,7 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
       <section class="panel" id="extra" aria-label="Cayley table">
         <div class="view-head">
           <h3 class="panel-title"><span data-icon="grid"></span>Cayley table</h3>
+          <a id="table-gallery" href="#gallery/Sq" title="Explore all subgroup arrangements">Gallery</a>
           <div class="view-actions">
             <button class="expand" aria-label="Enlarge table" title="Enlarge table" data-action="expandTable"><span data-icon="expand"></span></button>
             <button class="dismiss" title="Hide table" aria-label="Hide table" data-hide="table"><span data-icon="close"></span></button>
@@ -737,13 +961,35 @@ function makeGroup(n,rtl=false) {
   function add(gens) {
     const members = [...paths(gens).keys()];
     if (members.length===size) return;
-    subgroups.push({gens,members});
+    subgroups.push({id:subgroups.length,gens,members});
   }
   for (let d=1; d<=n; d++) if (n%d===0) {
     const rotations = d===n ? [] : [d];
     if (rotations.length) add(rotations);
     for (let k=0; k<d; k++) add([...rotations,n+k]);
   }
+  // Keep the original explorer indices stable and include the two endpoints.
+  add([]);
+  subgroups.push({id:subgroups.length,gens:rf,members:elements});
+  function families() {
+    const key = members => [...members].sort((a,b)=>a-b).join(',');
+    const remaining = new Map(subgroups.map(h=>[key(h.members),h]));
+    const result = [];
+    for (const h of remaining.values()) {
+      const family = [];
+      for (const g of elements) {
+        const k = key(h.members.map(x=>times(times(g,x),inverse(g))));
+        if (remaining.has(k)) {
+          family.push(remaining.get(k));
+          remaining.delete(k);
+        }
+      }
+      result.push(family.sort((a,b)=>a.id-b.id));
+    }
+    return result.sort(([a],[b])=>a.members.length-b.members.length);
+  }
+  // "side" is the position of H in the written product.
+  // H on the right gives left cosets gH, and H on the left gives Hg.
   function clusters(members,side) {
     const remaining = new Set(elements), blocks = [], index = [];
     for (const x of remaining) {
@@ -756,7 +1002,7 @@ function makeGroup(n,rtl=false) {
     }
     return {blocks,index,order:blocks.flat()};
   }
-  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,clusters};
+  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,families,clusters};
 }
 if (typeof module!=='undefined') module.exports = makeGroup;
 
@@ -773,6 +1019,11 @@ const Draw = (()=>{
   const red='#ff0000', blue='#0000ff', green='#3cac13', purple='#d287ff', orange='#ff8000';
   const palette = [purple,orange,'#00b9ce','#ff419f','#8ab81b','#368fff','#00bd8a','#ad4dff','#eb5260','#21aac1','#f2a31d','#7581ff'];
   const washes=['#c0e5ff','#fcd1da','#b7efd2','#f7de99','#dcd0ff','#ffc99c','#a9ebe8','#ebc1f4'];
+  const elementColors=['#ffeb9e','#ffb4b5','#b0e5dc','#c3dafd','#e9c9ff','#ffcda8','#bae0a0','#fdbedf',
+    '#90dfeb','#f4eba0','#dabdaa','#adbffc','#fca98c','#bee8bb','#c4d7dc','#f1c6ec'];
+  // The identity subgroup can give as many as 16 singleton cosets.
+  washes.push('#9ad2bc','#f6b7b0','#bed1f6','#efe7a2','#ecbbd6','#c6e59f','#a6d9e4','#e6d4c2');
+  const tableColor=(a,cluster,byElement)=>cluster&&!byElement?washes[cluster.index[a]]:elementColors[a];
   const tints = n=> n===3 ? ['#94c2ff','#dbb2fc','#9aeda2'] : spectrum;
   function color(G,a) {
     if (G.rect) return ['#687883',green,blue,red][a];
@@ -812,7 +1063,7 @@ const Draw = (()=>{
     const theta=pi*(a-G.n)/G.n, u=cos(theta),v=sin(theta),k=cos(pi*t)-1;
     return ([x,y])=>[x+k*(x*u+y*v)*u,y+k*(x*u+y*v)*v];
   }
-  function polygon(G,a,r,{move=0,t=0,mark=false,small=false,band=null,plain=false}={}) {
+  function polygon(G,a,r,{move=0,t=0,mark=false,small=false,band=null,plain=false,overlay=''}={}) {
     const home=corners(G.n,r), init=motion(G,a,1), step=motion(G,move,t);
     const pts=home.map(p=>step(init(p))), count=pts.length, fills=tints(G.n);
     const width = small ? max(.65,min(1.7,r*.051)) : 2.25;
@@ -827,10 +1078,24 @@ const Draw = (()=>{
     });
     const outline=(stroke,w)=>`<polygon points="${list(pts)}" fill="none" stroke="${stroke}" stroke-linejoin="round" stroke-width="${w}"/>`;
     return (band?outline(band,width+max(11,r*.54)):'')+
-      (mark?outline(gold,width+max(8,r*.31)):'')+areas+outline(ink,width)+(plain?'':digits);
+      (mark?outline(gold,width+max(8,r*.31)):'')+areas+outline(ink,width)+overlay+(plain?'':digits);
   }
   function mini(G,a) {
     return `<svg viewBox="-26 -25 52 50" aria-hidden="true"><g transform="translate(0 ${G.n===3?5:0})">${polygon(G,a,G.n===4?29:23,{small:true})}</g></svg>`;
+  }
+  function subgroupIcon(G,h) {
+    const axes=h.members.filter(a=>a>=G.n).map(a=>{
+      const [x,y]=polar(-pi/2+pi*(a-G.n)/G.n,39);
+      return `<path d="M${-x} ${-y}L${x} ${y}" stroke="${color(G,a)}" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+    });
+    const rotation=h.gens.find(a=>a>0&&a<G.n);
+    const angle=pi*(rotation||0)/G.n;
+    const [x,y]=polar(angle,37);
+    const arrow=rotation?`<g fill="${color(G,1)}" transform="rotate(-30)">
+      <path d="M${x} ${y}A37 37 0 0 0 ${x} ${-y}" fill="none" stroke="${color(G,1)}" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M0 -6L-5 5H5Z" transform="translate(${x} ${-y}) rotate(${-angle*180/pi})"/></g>`:'';
+    return `<svg viewBox="-43 -43 86 86" class="subgroup-icon" aria-hidden="true">
+      ${polygon(G,0,G.n===4?33:28,{small:true,overlay:axes.join('')})}${arrow}</svg>`;
   }
   function stage(G,S) {
     const n=G.n, radius=G.rect?100:n===4?108:n===3?96:86;
@@ -1092,8 +1357,300 @@ const Draw = (()=>{
     }).join('');
     return `<svg viewBox="0 0 ${L.W} ${L.H}" aria-label="Cayley graph of ${G.name}"><g class="links">${edges(G,S,all)}</g>${shapes}</svg>`;
   }
-  return {shapeIcon,color,textColor,letters,math,polygon,stage,mini,layout,graph,motion,corners,washes};
+  return {shapeIcon,color,textColor,letters,math,polygon,stage,mini,layout,graph,motion,corners,washes,tableColor,subgroupIcon,text};
 })();
+
+</script>
+<script>
+// A separate view of the same group and table data used by the switchboard.
+function createTableGallery({shapes,icon,modal,openTable}) {
+  const root=document.querySelector('#gallery');
+  const {math,letters,tableColor}=Draw;
+  const prompts={
+    Rect:'Compare the half-turn with the two flips. What do the blocks in all three tables have in common?',
+    Tri:'Show all three mirrors. What changes from one table to the next? What stays the same?',
+    Sq:'Compare the half-turn with the two mirrors. Which table has just one color in every outlined block?',
+    Pent:'Open the five mirror tables. Can you find a solid block and a mixed block in the same table?',
+    Hex:'Compare the three kinds of subgroup of order two. Which tables have mixed blocks?',
+    Hept:'Compare a reflection with the rotations. What happens to each pattern when you switch sides?',
+    Oct:'Compare the rotations of orders 2, 4 and 8. Which smaller blocks fit inside the larger ones?'
+  };
+  let G,notation,families,visible,side,byElement;
+  let all=false,highlight=false,entries=true;
+  const expanded=new Set();
+  const word=a=>G.word(a,notation);
+  const m=a=>math(word(a));
+  const name=h=>h.members.length===1?'C₁':h.members.length===G.size?'G':
+    '⟨'+h.gens.map(a=>letters(word(a))).join(', ')+'⟩';
+  const title=h=>h.members.length===1?'<i>C</i><sub>1</sub>':h.members.length===G.size?'<i>G</i>':
+    '⟨'+h.gens.map(m).join(', ')+'⟩';
+  function description(h) {
+    if(!h.gens.length)return 'Identity only';
+    if(h.members.length===G.size)return 'All symmetries';
+    const mirrors=h.members.filter(a=>a>=G.n);
+    if(!mirrors.length){
+      if(h.members.length===2)return 'Half-turn';
+      return h.members.length===G.n?'All rotations':'Rotations by multiples of '+360/h.members.length+'°';
+    }
+    if(mirrors.length>1)return (mirrors.length===2?'Half-turn':'Rotations')+' and '+mirrors.length+' mirrors';
+    if(G.rect)return mirrors[0]===2?'Horizontal flip':'Vertical flip';
+    if(G.n%2)return 'Mirror through a vertex';
+    const reflect=Draw.motion(G,mirrors[0],1);
+    const fixesVertex=Draw.corners(G.n,1).some(p=>{
+      const [x,y]=reflect(p);
+      return Math.hypot(p[0]-x,p[1]-y)<1e-6;
+    });
+    return fixesVertex?'Mirror through vertices':'Mirror through edge midpoints';
+  }
+  const helpButton=(key,label)=>`<button class="learn" data-learn="${key}" title="${label}" aria-label="${label}" aria-haspopup="dialog">${icon('help',17)}</button>`;
+  const toggle=(key,label,index,options)=>`<div class="gallery-setting">
+    <div>${label}${key==='family'?helpButton('family','What does one of each kind mean?')+'<span class="shown-count" role="status"></span>':key==='side'?helpButton('cosets','What is a coset?'):''}</div>
+    <div class="segmented" role="group" aria-label="${label}">${options.map((text,i)=>
+      `<button data-setting="${key}" data-index="${i}" aria-pressed="${index===i}">${text}</button>`).join('')}</div>
+  </div>`;
+  function show(shape,lab,withinGallery) {
+    if(G?.n!==shape.n)expanded.clear();
+    G=makeGroup(shape.n,lab?.rtl);
+    // Use short labels so entries fit even in the 16-by-16 thumbnails.
+    notation=lab?.notation==='fr'||(lab?.notation!=='rf'&&G.rtl)?'fr':'rf';
+    if(!withinGallery){
+      side=lab?.side??(G.rtl?'left':'right');
+      byElement=!!lab?.byElement;
+      if(byElement)highlight=false;
+    }
+    families=G.families();
+    root.innerHTML=`<div class="gallery-top">
+      <div><h2 tabindex="-1">Cayley table gallery</h2>
+      <p>Same products, different arrangements. ${G.rtl?'Read products right to left.':'Select a table to look closer.'}</p></div>
+      <nav aria-label="Gallery shape">${shapes.map(g=>`<a href="#gallery/${g.name}" title="${g.shape}" ${g.n===G.n?'aria-current="page"':''}>${Draw.shapeIcon(g.n)}${g.name}</a>`).join('')}</nav>
+      </div>
+      <div class="gallery-options">
+        ${toggle('family','Subgroups',+all,['One of each kind','All subgroups'])}
+        ${toggle('side','Arrange by',+(side==='left'),['Left cosets '+math('gH'),'Right cosets '+math('Hg')])}
+        ${toggle('color','Color by',+byElement,['Subgroup blocks','Elements'])}
+        <label class="check"><input id="entries" type="checkbox" ${entries?'checked':''}>Show entries</label>
+      </div>
+      <div class="gallery-discovery">
+        <div class="investigate">${icon('bulb',20)}<span><strong>Try this</strong> <span id="question"></span></span>
+        <button data-dismiss aria-label="Close question" title="Close question">${icon('close',17)}</button></div>
+        <div class="solid-actions"><button data-highlight title="Mark tables where every block has a single coset color" aria-pressed="${highlight}">${icon('check',16)}Highlight solid-block tables</button>
+        <button data-learn="normal" aria-haspopup="dialog">Why?</button></div>
+      </div>
+      <div class="gallery-results"></div>`;
+    drawCards();
+  }
+
+  // The same grid scales from a thumbnail to an enlarged table.
+  function grid(cluster,large=false) {
+    const {order,blocks}=cluster, k=blocks[0].length;
+    const N=G.size+1,unit=40,w=N*unit;
+    const font=G.rect?22:19;
+    let cells='',lines='',labels='';
+    const axis=[null,...order];
+    axis.forEach((a,i)=>axis.forEach((b,j)=>{
+      const header=!i||!j;
+      const c=header?(a??b):G.times(a,b);
+      const fill=c===null?'#f0f4f4':tableColor(c,cluster,byElement);
+      const x=j*unit,y=i*unit;
+      cells+=`<rect x="${x}" y="${y}" width="40" height="40" fill="${fill}" fill-opacity="${header?1:.81}"${large&&!header?` data-product="${a},${b}"`:''}/>`;
+      if(header||large||entries)labels+=Draw.text(c===null?'·':word(c),x+20,y+20,font,header?'#102731':'#21343e');
+    }));
+    for(let i=1;i<N;i++){
+      const header=i===1,edge=(i-1)%k===0&&k>1;
+      const x=i*unit;
+      const stroke=header?'#314d57':edge?'#516c76':'#fff';
+      const width=header||edge?(G.size>=12?2.7:2):1.1;
+      lines+=`<path d="M${x} 0V${w}M0 ${x}H${w}" stroke="${stroke}" stroke-width="${width}"/>`;
+    }
+    return `<svg class="color-grid" viewBox="0 0 ${w} ${w}" aria-hidden="true">${cells}<g pointer-events="none">${lines}${labels}</g></svg>`;
+  }
+
+  function card(h,family) {
+    const solid=highlight&&family.length===1;
+    const cluster=G.clusters(h.members,side);
+    const lead=h===family[0], open=expanded.has(family[0].id);
+    let note=family.length===1?'One of a kind':family.length+' of this kind';
+    if(!all&&lead&&family.length>1){
+      note=`<button data-family="${h.id}" aria-expanded="${open}">${open?'Show one':family.length===2?'Show both of this kind':'Show all '+family.length+' of this kind'}${icon('chevron',14)}</button>`;
+    }else if(solid)note=icon('check',16)+'Solid blocks';
+    return `<article class="table-card${solid?' solid':''}">
+      <button data-table="${h.id}" aria-haspopup="dialog" aria-label="Enlarge ${name(h)} · ${description(h)}${solid?' · Solid blocks':''}">
+        <span class="card-top">${Draw.subgroupIcon(G,h)}
+          <span><span class="group-name">${title(h)}</span><small>${description(h)}</small></span>${icon('expand',17)}
+        </span>
+        ${grid(cluster)}
+      </button>
+      <div class="family-size">${note}</div>
+    </article>`;
+  }
+  function drawCards(){
+    // A singleton conjugacy class means exactly that H is normal.
+    const sections=new Map();
+    root.querySelector('#question').textContent=byElement?
+      'Follow the color of the identity. Where does it appear in each row and column?':prompts[G.name];
+    for(const family of families){
+      const h=family[0],size=h.members.length;
+      const key=size===1||size===G.size?'endpoints':size;
+      if(!sections.has(key))sections.set(key,[]);
+      for(const item of all||expanded.has(h.id)?family:[h]){
+        sections.get(key).push(card(item,family));
+      }
+    }
+    const section=(label,cards)=>`<section class="table-section${cards.length===1?' single':''}">
+      <h3>${label}</h3><div class="card-grid">${cards.join('')}</div>
+    </section>`;
+    let html='';
+    for(const [size,cards] of sections)if(size!=='endpoints'){
+      html+=section('Subgroups of order '+size,cards);
+    }
+    html+=section('The identity subgroup and the whole group',sections.get('endpoints'));
+    root.querySelector('.gallery-results').innerHTML=html;
+    visible=[...root.querySelectorAll('[data-table]')].map(el=>G.subgroups[+el.dataset.table]);
+    root.querySelector('.shown-count').textContent=visible.length+' of '+G.subgroups.length;
+  }
+  function enlarge(id){
+    const h=G.subgroups[id], pos=visible.indexOf(h),cluster=G.clusters(h.members,side);
+    const heading=`<span class="group-name">${title(h)}</span> <span>${G.name} · ${description(h)}</span>`;
+    const total=visible.length;
+    modal(heading,`<div class="table-detail">
+        <div class="detail-grid">
+          <div class="grid-window" tabindex="0" role="group" aria-label="Multiplication table. Use arrow keys to inspect products.">${grid(cluster,true)}</div>
+          <div class="readout"><div class="product-hint" aria-live="polite">Choose a cell to see its product.</div>
+          <button data-magnify aria-pressed="false">Zoom in</button></div>
+        </div>
+        <div class="detail-key"><button class="primary" data-open-table="${h.id}">Open in explorer →</button>
+          <h3>${side==='right'?'Left cosets '+math('gH'):'Right cosets '+math('Hg')}</h3>
+          <p>Each set gives a group of rows and columns. ${byElement?'Each element has its own color.':'Each set has its own color.'}</p>
+          <div class="coset-key">${cluster.blocks.map((block,i)=>`<div>
+            <b>${!i?math('H'):side==='right'?m(block[0])+'H':'H'+m(block[0])}</b>
+            <span style="${byElement?'':'background:'+Draw.washes[i]}">${block.map(a=>`<span style="${byElement?'background:'+tableColor(a,cluster,true):''}">${m(a)}</span>`).join('')}</span>
+          </div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="detail-nav">
+        <button data-step="-1">← Previous</button>
+        <span>${pos+1} of ${total}</span>
+        <button data-step="1">Next →</button>
+      </div>`,'table-zoom');
+    const dialog=document.querySelector('#dialog');
+    dialog.scrollTop=0;
+    dialog.querySelector('[data-open-table]').onclick=()=>openTable(G,{group:id,side,byElement});
+    for(const button of dialog.querySelectorAll('[data-step]'))button.onclick=()=>{
+      const delta=+button.dataset.step;
+      enlarge(visible[(pos+delta+total)%total].id);
+      dialog.querySelector('[data-step="'+delta+'"]').focus({preventScroll:true});
+    };
+    const svg=dialog.querySelector('.color-grid');
+    const viewport=dialog.querySelector('.grid-window');
+    const magnify=dialog.querySelector('[data-magnify]');
+    magnify.onclick=()=>{
+      const on=viewport.classList.toggle('magnified');
+      magnify.setAttribute('aria-pressed',on);
+      magnify.textContent=on?'Fit table':'Zoom in';
+    };
+    let row=0,col=0;
+    function inspect(cell){
+      if(!cell.dataset.product||cell.classList.contains('inspect'))return;
+      const [a,b]=cell.dataset.product.split(',').map(Number);
+      row=cluster.order.indexOf(a);
+      col=cluster.order.indexOf(b);
+      svg.querySelector('.inspect')?.classList.remove('inspect');
+      cell.classList.add('inspect');
+      dialog.querySelector('.product-hint').innerHTML=m(a)+' · '+m(b)+' = '+m(G.times(a,b));
+    }
+    svg.addEventListener('pointermove',e=>inspect(e.target));
+    svg.addEventListener('click',e=>inspect(e.target));
+    viewport.onfocus=()=>inspect(svg.querySelector('.inspect')||svg.querySelector('[data-product]'));
+    viewport.onkeydown=e=>{
+      if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();
+      const step=(i,k)=>Math.max(0,Math.min(i+k,G.size-1));
+      const r=step(row,(e.key==='ArrowDown')-(e.key==='ArrowUp'));
+      const c=step(col,(e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+      const cell=svg.querySelector(`[data-product="${cluster.order[r]},${cluster.order[c]}"]`);
+      inspect(cell);
+      cell.scrollIntoView({block:'nearest',inline:'nearest'});
+    };
+  }
+
+  function cosets(group,style){
+    const [r,f]=group.rf, label=a=>math(group.word(a,style));
+    const pair=a=>'{'+label(r)+', '+label(a)+'}';
+    modal('What is a coset?',`<p>Start with a subgroup <i>H</i>. Multiply every member by the same group element <i>g</i>. The resulting set is a <b>coset</b>. The side where you write <i>g</i> gives the coset its name.</p>
+      <h3>Try it with the ${group.shape.toLowerCase()}</h3>
+      <p>Take <i>H</i> = {${label(0)}, ${label(f)}} and <i>g</i> = ${label(r)}.</p>
+      <p><b>Left coset</b> &nbsp; ${math('gH')} = ${label(r)}<i>H</i> = ${pair(group.times(r,f))}<br>
+      <b>Right coset</b> &nbsp; ${math('Hg')} = <i>H</i>${label(r)} = ${pair(group.times(f,r))}</p>
+      <p>${group.rect?'These sets agree for the rectangle. Try a triangle to see how they can differ.':'Notice the different reflections. Try switching sides in the table.'} The rows and columns are grouped by these sets.</p>`);
+  }
+  function explainBlocks(){
+    // Compare two actual blocks of the first mirror's table, including
+    // the exceptional case of the rectangle, where both are solid.
+    const H=[0,G.n],cluster=G.clusters(H,side);
+    const sample=(rows,cols)=>{
+      const cell=(a,result=false)=>`<span style="background:${result?tableColor(a,cluster,false):'#f0f4f4'}">${m(a)}</span>`;
+      return `<div class="sample-block"><span>·</span>${cols.map(a=>cell(a)).join('')}
+        ${rows.map(a=>cell(a)+cols.map(b=>cell(G.times(a,b),true)).join('')).join('')}</div>`;
+    };
+    const second=cluster.blocks[1];
+    modal('Why are some blocks solid?',`<p>Look at two blocks from the ${G.shape.toLowerCase()} table for <i>H</i> = {${m(0)}, ${m(G.n)}}. Each coset has its own color.</p>
+      <div class="sample-pair">${sample(H,H)}${side==='right'?sample(H,second):sample(second,H)}</div>
+      <p>The first block is solid because every product of two moves in <i>H</i> stays in <i>H</i>. ${G.rect?'The second is solid too. All four answers belong to the same coset.':'In the second block the answers fall into two different cosets. That gives two colors.'}</p>
+      <h3>When is every block solid?</h3>
+      <p>Switch between left and right cosets. If ${math('gH')} and ${math('Hg')} are the same set for every move <i>g</i>, the subgroup <i>H</i> is called <b>normal</b>. Then the two cosets you start with determine the coset of the answer.</p>
+      <p>These are exactly the tables with all blocks solid. You can replace each block with one colored square to get the table of a <b>quotient group</b>.</p>
+      <p>${families.filter(f=>f.length===1).length} of the ${G.subgroups.length} subgroups here are normal. Each is alone in its family.</p>`);
+  }
+  function learn(topic){
+    if(topic==='cosets')return cosets(G,notation);
+    if(topic==='family'){
+      const square=makeGroup(4);
+      const mirror=a=>Draw.subgroupIcon(square,square.subgroups.find(h=>h.gens.length===1&&h.gens[0]===a));
+      return modal('One of each kind',`<p>A <b>subgroup</b> is a set of moves that forms a group on its own. Its <b>order</b> is the number of moves, counting the identity.</p>
+      <h3>Try turning a square</h3>
+      <div class="mirror-demo" aria-hidden="true">${mirror(4)} → ${mirror(6)}<span></span>${mirror(5)}</div>
+      <p>A quarter-turn takes the vertical mirror to the horizontal mirror. Those two subgroups belong to one family. No symmetry of the square takes either mirror to a diagonal.</p>
+      <p>To compare two subgroups, look for a symmetry that lines up all their mirrors at once and check that they have the same rotations.</p>
+      <p>Mathematicians call each family a <b>conjugacy class of subgroups</b>. In symbols, its members are the subgroups <i>gHg</i><sup>−1</sup> as <i>g</i> runs through the group.</p>
+      <p>The ${G.shape.toLowerCase()} has <b>${G.subgroups.length} subgroups</b> in <b>${families.length} families</b>, including the identity subgroup <i>C</i>₁ and the whole group <i>G</i>.</p>`);
+    }
+    explainBlocks();
+  }
+
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    const d=button.dataset;
+    if(d.learn)return learn(d.learn);
+    if(d.table!==undefined)return enlarge(+d.table);
+    if(d.dismiss!==undefined){
+      root.querySelector('.investigate').hidden=true;
+      return;
+    }
+    if(d.family!==undefined){
+      const id=+d.family;
+      if(expanded.has(id))expanded.delete(id);else expanded.add(id);
+      drawCards();
+      root.querySelector('[data-family="'+id+'"]').focus({preventScroll:true});
+      return;
+    }
+    if(d.setting==='family'){all=!!+d.index;expanded.clear()}
+    if(d.setting==='side')side=+d.index?'left':'right';
+    if(d.setting==='color'){byElement=!!+d.index;if(byElement)highlight=false}
+    if(d.highlight!==undefined){
+      highlight=!highlight;
+      if(highlight)byElement=false;
+    }
+    const selected={family:+all,side:+(side==='left'),color:+byElement};
+    for(const b of root.querySelectorAll('[data-setting]'))b.setAttribute('aria-pressed',+b.dataset.index===selected[b.dataset.setting]);
+    root.querySelector('[data-highlight]').setAttribute('aria-pressed',highlight);
+    drawCards();
+  });
+  root.addEventListener('change',event=>{
+    if(event.target.id==='entries'){entries=event.target.checked;drawCards()}
+  });
+  return {show,cosets};
+}
 
 </script>
 <script>
@@ -1112,6 +1669,7 @@ const Draw = (()=>{
   const $ = sel=>document.querySelector(sel);
   const {math,letters,color}=Draw;
   const icons={
+    gallery:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
     collapse:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
     bulb:'<path d="M9 18h6m-5 3h4M8 15a5 5 0 0 0-1.5-3 7 7 0 1 1 11 0 5 5 0 0 0-1.5 3Z"/>',
@@ -1146,10 +1704,10 @@ const Draw = (()=>{
   const describe=a=>G.rect?['Identity','Half-turn','Horizontal flip','Vertical flip'][a]:
     !a?'Identity':a<G.n?'Rotate '+(Number((360*a/G.n).toFixed(2)))+'°':a===G.n?'Flip left to right':'Reflect across '+label(a);
   const shapes=[2,3,4,5,6,7,8].map(n=>makeGroup(n));
-  function selectShape(n) {
+  function selectShape(n,rtl=S?.rtl) {
     stop();
     const prev=S;
-    G=makeGroup(n,prev?.rtl);
+    G=makeGroup(n,rtl);
     S={view:prev?.view||'both',nodes:prev?.nodes||'both',tablePics:prev?.tablePics||false,axes:prev?.axes??true,
        rtl:G.rtl,steps:prev?.steps??false,current:0,moves:[],walk:[],saved:null,side:G.rtl?'left':'right',group:-1,cluster:null};
     const st=G.rect || prev?.preset==='st' && !prev.rect;
@@ -1160,6 +1718,7 @@ const Draw = (()=>{
     render();
   }
   function toolbar() {
+    $('#explore').href=$('#table-gallery').href='#gallery/'+G.name;
     $('#shapes').innerHTML=shapes.map(g=>{
       const n=g.n;
       return `<button data-n="${n}" ${pressed(n===G.n)} title="${g.shape}${n===2?' · Klein four-group':''}">${Draw.shapeIcon(n)}${g.name}</button>`;
@@ -1281,17 +1840,16 @@ const Draw = (()=>{
     const bar=$('#arrange');
     bar.hidden=!hasTable()&&!S.cluster;
     if(bar.hidden)return;
-    const subgroup=({gens})=>'⟨'+gens.map(label).join(', ')+'⟩';
-    const options=G.subgroups.map((h,i)=>`<option value="${i}" ${i===S.group?'selected':''}>${subgroup(h)} · ${h.members.length} elements${i===0&&!G.rect?' (rotations)':''}</option>`).join('');
+    const subgroup=({gens,members})=>!gens.length?'C₁':members.length===G.size?'G':'⟨'+gens.map(label).join(', ')+'⟩';
+    const options=G.subgroups.map((h,i)=>`<option value="${i}" ${i===S.group?'selected':''}>${subgroup(h)} · ${h.members.length} element${h.members.length===1?'':'s'}${i===0&&!G.rect?' (rotations)':''}</option>`).join('');
     bar.innerHTML=`<label>Arrange by subgroup <select id="subgroup"><option value="-1">None</option>${options}</select></label>
-      ${S.cluster?`<select id="side" aria-label="Subgroup position"><option value="right" ${S.side==='right'?'selected':''}>Subgroup on right (gH)</option><option value="left" ${S.side==='left'?'selected':''}>Subgroup on left (Hg)</option></select>`:''}
+      ${S.cluster?`<span class="coset-picker"><select id="side" aria-label="Coset arrangement"><option value="right" ${S.side==='right'?'selected':''}>Left cosets (gH)</option><option value="left" ${S.side==='left'?'selected':''}>Right cosets (Hg)</option></select><button data-action="cosets" aria-label="What is a coset?" title="What is a coset?">${icon('help',16)}</button></span>`:''}
+      ${S.cluster&&hasTable()?`<label class="check"><input type="checkbox" id="by-element" ${S.byElement?'checked':''}>Color by element</label>`:''}
       ${hasTable()?`<label class="check"><input type="checkbox" id="table-pics" ${S.tablePics?'checked':''}>Pictures</label>`:''}`;
   }
   function showTable() {
     const order=S.cluster?.order||G.elements, k=S.cluster?.blocks[0].length||G.size;
-    const cells=['#ffeb9e','#ffb4b5','#b0e5dc','#c3dafd','#e9c9ff','#ffcda8','#bae0a0','#fdbedf',
-      '#90dfeb','#f4eba0','#dabdaa','#adbffc','#fca98c','#bee8bb','#c4d7dc','#f1c6ec'];
-    const ground=a=>S.cluster?Draw.washes[S.cluster.index[a]]:cells[a];
+    const ground=a=>Draw.tableColor(a,S.cluster,S.byElement);
     const band=(a,b)=>`style="--band:${ground(a)}" class="${b%k===0&&b?'block':''}"`;
     const content=a=>S.tablePics?Draw.mini(G,a):m(a);
     const headings=order.map((a,i)=>`<th data-b="${a}" scope="col" ${band(a,i)}>${content(a)}</th>`).join('');
@@ -1436,6 +1994,7 @@ const Draw = (()=>{
 
   function modal(title,html,kind='') {
     if(running){stop();render()}
+    dialog.scrollTop=0;
     dialog.className=kind;
     dialog.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${title}</h2><button autofocus aria-label="Close" data-action="close">${icon('close',20)}</button></div>${html}`;
     dialog.showModal();
@@ -1531,6 +2090,7 @@ const Draw = (()=>{
       'In '+math(G.rtl?'fr':'rf')+', rotate one step counterclockwise and then flip left to right. The identity '+math('1')+' leaves the polygon unchanged. For the two reflections, '+math('s')+' = '+math('f')+' and '+math('t')+' = '+math('fr')+'.'}</p>
       <h3>Compare paths</h3><p>Choose Compare paths to mark your first endpoint A and start again at home. Follow a second path to B. Use the arrows beside A to switch paths and Replay to watch the active path.</p>
       <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Use Hide table to give the graph more space. Show table brings it back. Arrange by subgroup to group results by color in both.</p>
+      <p>Choose <b>Explore</b> to compare all the subgroup arrangements in the Cayley table gallery. Select a table to see which moves share each color.</p>
       <p>With the subgroup on the ${G.rtl?'left':'right'}, start anywhere and follow a move from the subgroup. On the other side, do the subgroup move first and then a fixed move.</p>`);
   }
 
@@ -1557,6 +2117,7 @@ const Draw = (()=>{
     expand:()=>expand($('#view')),
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
+    cosets:()=>gallery.cosets(G,S.notation),
     readingOptions,
     togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
     close:()=>dialog.close(),
@@ -1627,6 +2188,7 @@ const Draw = (()=>{
   document.addEventListener('change',e=>{
     const el=e.target;
     if(el.id==='subgroup') S.group=+el.value;
+    else if(el.id==='by-element') S.byElement=el.checked;
     else if(el.id==='side') S.side=el.value;
     else if(el.id==='table-pics') S.tablePics=el.checked;
     else if(el.id==='axes') S.axes=el.checked;
@@ -1693,6 +2255,11 @@ const Draw = (()=>{
       return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
     }).join('');
   }
+  const gallery=createTableGallery({shapes,icon,modal,openTable(shape,selection){
+    window.history.pushState({selection,rtl:shape.rtl},'','#'+shape.name);
+    route();
+    if($('#extra').getBoundingClientRect().top>innerHeight*.65)$('#extra').scrollIntoView({block:'start'});
+  }});
   function route(){
     const id=location.hash.slice(1).toLowerCase();
     const example=examples.find(ex=>ex.id===id);
@@ -1700,17 +2267,35 @@ const Draw = (()=>{
     stop();
     dialog.close();
     if($('.expanded'))expand($('.expanded'));
-    $('#landing').hidden=!!shape;
+    const wasGallery=!$('#gallery').hidden;
+    const galleryShape=id==='gallery'?shapes[2]:shapes.find(g=>id==='gallery/'+g.name.toLowerCase());
+    $('#gallery').hidden=$('#gallery-nav').hidden=!galleryShape;
+    $('#landing').hidden=$('#landing-gallery').hidden=!!(shape||galleryShape);
     $('#explorer').hidden=$('.tools').hidden=!shape;
-    document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
     showExample(example?.title,example?.prompt);
-    if(shape){
-      if(example)S=null;
-      selectShape(shape.n);
-      example?.start();
+    if(!shape)document.body.classList.remove('wide');
+    if(!galleryShape)$('#gallery').replaceChildren();
+    if(galleryShape){
+      document.title=galleryShape.name+' · Cayley table gallery · '+appTitle;
+      $('#to-explorer').href='#'+galleryShape.name;
+      gallery.show(galleryShape,S,wasGallery);
     }else{
-      S=null;
-      document.body.classList.remove('wide');
+      document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
+      if(shape){
+        const selection=window.history.state?.selection;
+        // A trip to the gallery need not erase the path on the switchboard.
+        const resume=wasGallery&&S&&G.n===shape.n;
+        if(!resume){
+          if(example)S=null;
+          selectShape(shape.n,window.history.state?.rtl);
+          example?.start();
+        }
+        if(selection){
+          Object.assign(S,selection);
+          if(!hasTable())S.view='both';
+        }
+        if(resume||selection)render();
+      }else S=null;
     }
     window.scrollTo(0,0);
   }

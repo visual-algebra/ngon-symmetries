@@ -9,6 +9,11 @@ const Draw = (()=>{
   const red='#ff0000', blue='#0000ff', green='#3cac13', purple='#d287ff', orange='#ff8000';
   const palette = [purple,orange,'#00b9ce','#ff419f','#8ab81b','#368fff','#00bd8a','#ad4dff','#eb5260','#21aac1','#f2a31d','#7581ff'];
   const washes=['#c0e5ff','#fcd1da','#b7efd2','#f7de99','#dcd0ff','#ffc99c','#a9ebe8','#ebc1f4'];
+  const elementColors=['#ffeb9e','#ffb4b5','#b0e5dc','#c3dafd','#e9c9ff','#ffcda8','#bae0a0','#fdbedf',
+    '#90dfeb','#f4eba0','#dabdaa','#adbffc','#fca98c','#bee8bb','#c4d7dc','#f1c6ec'];
+  // The identity subgroup can give as many as 16 singleton cosets.
+  washes.push('#9ad2bc','#f6b7b0','#bed1f6','#efe7a2','#ecbbd6','#c6e59f','#a6d9e4','#e6d4c2');
+  const tableColor=(a,cluster,byElement)=>cluster&&!byElement?washes[cluster.index[a]]:elementColors[a];
   const tints = n=> n===3 ? ['#94c2ff','#dbb2fc','#9aeda2'] : spectrum;
   function color(G,a) {
     if (G.rect) return ['#687883',green,blue,red][a];
@@ -48,7 +53,7 @@ const Draw = (()=>{
     const theta=pi*(a-G.n)/G.n, u=cos(theta),v=sin(theta),k=cos(pi*t)-1;
     return ([x,y])=>[x+k*(x*u+y*v)*u,y+k*(x*u+y*v)*v];
   }
-  function polygon(G,a,r,{move=0,t=0,mark=false,small=false,band=null,plain=false}={}) {
+  function polygon(G,a,r,{move=0,t=0,mark=false,small=false,band=null,plain=false,overlay=''}={}) {
     const home=corners(G.n,r), init=motion(G,a,1), step=motion(G,move,t);
     const pts=home.map(p=>step(init(p))), count=pts.length, fills=tints(G.n);
     const width = small ? max(.65,min(1.7,r*.051)) : 2.25;
@@ -63,10 +68,24 @@ const Draw = (()=>{
     });
     const outline=(stroke,w)=>`<polygon points="${list(pts)}" fill="none" stroke="${stroke}" stroke-linejoin="round" stroke-width="${w}"/>`;
     return (band?outline(band,width+max(11,r*.54)):'')+
-      (mark?outline(gold,width+max(8,r*.31)):'')+areas+outline(ink,width)+(plain?'':digits);
+      (mark?outline(gold,width+max(8,r*.31)):'')+areas+outline(ink,width)+overlay+(plain?'':digits);
   }
   function mini(G,a) {
     return `<svg viewBox="-26 -25 52 50" aria-hidden="true"><g transform="translate(0 ${G.n===3?5:0})">${polygon(G,a,G.n===4?29:23,{small:true})}</g></svg>`;
+  }
+  function subgroupIcon(G,h) {
+    const axes=h.members.filter(a=>a>=G.n).map(a=>{
+      const [x,y]=polar(-pi/2+pi*(a-G.n)/G.n,39);
+      return `<path d="M${-x} ${-y}L${x} ${y}" stroke="${color(G,a)}" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+    });
+    const rotation=h.gens.find(a=>a>0&&a<G.n);
+    const angle=pi*(rotation||0)/G.n;
+    const [x,y]=polar(angle,37);
+    const arrow=rotation?`<g fill="${color(G,1)}" transform="rotate(-30)">
+      <path d="M${x} ${y}A37 37 0 0 0 ${x} ${-y}" fill="none" stroke="${color(G,1)}" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M0 -6L-5 5H5Z" transform="translate(${x} ${-y}) rotate(${-angle*180/pi})"/></g>`:'';
+    return `<svg viewBox="-43 -43 86 86" class="subgroup-icon" aria-hidden="true">
+      ${polygon(G,0,G.n===4?33:28,{small:true,overlay:axes.join('')})}${arrow}</svg>`;
   }
   function stage(G,S) {
     const n=G.n, radius=G.rect?100:n===4?108:n===3?96:86;
@@ -328,5 +347,5 @@ const Draw = (()=>{
     }).join('');
     return `<svg viewBox="0 0 ${L.W} ${L.H}" aria-label="Cayley graph of ${G.name}"><g class="links">${edges(G,S,all)}</g>${shapes}</svg>`;
   }
-  return {shapeIcon,color,textColor,letters,math,polygon,stage,mini,layout,graph,motion,corners,washes};
+  return {shapeIcon,color,textColor,letters,math,polygon,stage,mini,layout,graph,motion,corners,washes,tableColor,subgroupIcon,text};
 })();

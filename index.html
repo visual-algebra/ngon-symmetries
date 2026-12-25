@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="algebra.js"></script>
   <script defer src="draw.js"></script>
+  <script defer src="gallery.js"></script>
   <script defer src="app.js"></script>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -72,8 +73,14 @@
         Visual Algebra
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
+      <a id="landing-gallery" class="gallery-link" href="#gallery/Sq" hidden><span data-icon="gallery"></span>Explore<span> Cayley tables</span></a>
+      <nav id="gallery-nav" hidden>
+        <a href="#"><span data-icon="home"></span>Home</a>
+        <a id="to-explorer" href="#Sq"><span data-icon="graph"></span>Explorer</a>
+      </nav>
       <div class="tools" hidden>
         <a id="home-link" href="#" aria-label="Home" title="Choose a shape"><span data-icon="home"></span>Home</a>
+        <a id="explore" href="#gallery/Sq" class="gallery-link" title="Explore the Cayley table gallery"><span data-icon="gallery"></span>Explore</a>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
@@ -96,6 +103,7 @@
         <nav id="starters" aria-label="Start with an example"></nav>
       </section>
     </div>
+    <div id="gallery" hidden></div>
     <div id="explorer" hidden>
     <div class="toolbar">
       <nav id="shapes" aria-label="Polygon"></nav>
@@ -147,6 +155,7 @@
       <section class="panel" id="extra" aria-label="Cayley table">
         <div class="view-head">
           <h3 class="panel-title"><span data-icon="grid"></span>Cayley table</h3>
+          <a id="table-gallery" href="#gallery/Sq" title="Explore all subgroup arrangements">Gallery</a>
           <div class="view-actions">
             <button class="expand" aria-label="Enlarge table" title="Enlarge table" data-action="expandTable"><span data-icon="expand"></span></button>
             <button class="dismiss" title="Hide table" aria-label="Hide table" data-hide="table"><span data-icon="close"></span></button>

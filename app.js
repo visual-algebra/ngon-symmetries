@@ -13,6 +13,7 @@
   const $ = sel=>document.querySelector(sel);
   const {math,letters,color}=Draw;
   const icons={
+    gallery:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
     collapse:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
     bulb:'<path d="M9 18h6m-5 3h4M8 15a5 5 0 0 0-1.5-3 7 7 0 1 1 11 0 5 5 0 0 0-1.5 3Z"/>',
@@ -47,10 +48,10 @@
   const describe=a=>G.rect?['Identity','Half-turn','Horizontal flip','Vertical flip'][a]:
     !a?'Identity':a<G.n?'Rotate '+(Number((360*a/G.n).toFixed(2)))+'°':a===G.n?'Flip left to right':'Reflect across '+label(a);
   const shapes=[2,3,4,5,6,7,8].map(n=>makeGroup(n));
-  function selectShape(n) {
+  function selectShape(n,rtl=S?.rtl) {
     stop();
     const prev=S;
-    G=makeGroup(n,prev?.rtl);
+    G=makeGroup(n,rtl);
     S={view:prev?.view||'both',nodes:prev?.nodes||'both',tablePics:prev?.tablePics||false,axes:prev?.axes??true,
        rtl:G.rtl,steps:prev?.steps??false,current:0,moves:[],walk:[],saved:null,side:G.rtl?'left':'right',group:-1,cluster:null};
     const st=G.rect || prev?.preset==='st' && !prev.rect;
@@ -61,6 +62,7 @@
     render();
   }
   function toolbar() {
+    $('#explore').href=$('#table-gallery').href='#gallery/'+G.name;
     $('#shapes').innerHTML=shapes.map(g=>{
       const n=g.n;
       return `<button data-n="${n}" ${pressed(n===G.n)} title="${g.shape}${n===2?' · Klein four-group':''}">${Draw.shapeIcon(n)}${g.name}</button>`;
@@ -182,17 +184,16 @@
     const bar=$('#arrange');
     bar.hidden=!hasTable()&&!S.cluster;
     if(bar.hidden)return;
-    const subgroup=({gens})=>'⟨'+gens.map(label).join(', ')+'⟩';
-    const options=G.subgroups.map((h,i)=>`<option value="${i}" ${i===S.group?'selected':''}>${subgroup(h)} · ${h.members.length} elements${i===0&&!G.rect?' (rotations)':''}</option>`).join('');
+    const subgroup=({gens,members})=>!gens.length?'C₁':members.length===G.size?'G':'⟨'+gens.map(label).join(', ')+'⟩';
+    const options=G.subgroups.map((h,i)=>`<option value="${i}" ${i===S.group?'selected':''}>${subgroup(h)} · ${h.members.length} element${h.members.length===1?'':'s'}${i===0&&!G.rect?' (rotations)':''}</option>`).join('');
     bar.innerHTML=`<label>Arrange by subgroup <select id="subgroup"><option value="-1">None</option>${options}</select></label>
-      ${S.cluster?`<select id="side" aria-label="Subgroup position"><option value="right" ${S.side==='right'?'selected':''}>Subgroup on right (gH)</option><option value="left" ${S.side==='left'?'selected':''}>Subgroup on left (Hg)</option></select>`:''}
+      ${S.cluster?`<span class="coset-picker"><select id="side" aria-label="Coset arrangement"><option value="right" ${S.side==='right'?'selected':''}>Left cosets (gH)</option><option value="left" ${S.side==='left'?'selected':''}>Right cosets (Hg)</option></select><button data-action="cosets" aria-label="What is a coset?" title="What is a coset?">${icon('help',16)}</button></span>`:''}
+      ${S.cluster&&hasTable()?`<label class="check"><input type="checkbox" id="by-element" ${S.byElement?'checked':''}>Color by element</label>`:''}
       ${hasTable()?`<label class="check"><input type="checkbox" id="table-pics" ${S.tablePics?'checked':''}>Pictures</label>`:''}`;
   }
   function showTable() {
     const order=S.cluster?.order||G.elements, k=S.cluster?.blocks[0].length||G.size;
-    const cells=['#ffeb9e','#ffb4b5','#b0e5dc','#c3dafd','#e9c9ff','#ffcda8','#bae0a0','#fdbedf',
-      '#90dfeb','#f4eba0','#dabdaa','#adbffc','#fca98c','#bee8bb','#c4d7dc','#f1c6ec'];
-    const ground=a=>S.cluster?Draw.washes[S.cluster.index[a]]:cells[a];
+    const ground=a=>Draw.tableColor(a,S.cluster,S.byElement);
     const band=(a,b)=>`style="--band:${ground(a)}" class="${b%k===0&&b?'block':''}"`;
     const content=a=>S.tablePics?Draw.mini(G,a):m(a);
     const headings=order.map((a,i)=>`<th data-b="${a}" scope="col" ${band(a,i)}>${content(a)}</th>`).join('');
@@ -337,6 +338,7 @@
 
   function modal(title,html,kind='') {
     if(running){stop();render()}
+    dialog.scrollTop=0;
     dialog.className=kind;
     dialog.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${title}</h2><button autofocus aria-label="Close" data-action="close">${icon('close',20)}</button></div>${html}`;
     dialog.showModal();
@@ -432,6 +434,7 @@
       'In '+math(G.rtl?'fr':'rf')+', rotate one step counterclockwise and then flip left to right. The identity '+math('1')+' leaves the polygon unchanged. For the two reflections, '+math('s')+' = '+math('f')+' and '+math('t')+' = '+math('fr')+'.'}</p>
       <h3>Compare paths</h3><p>Choose Compare paths to mark your first endpoint A and start again at home. Follow a second path to B. Use the arrows beside A to switch paths and Replay to watch the active path.</p>
       <h3>Look for patterns</h3><p>Each cell is the row times the column. Apply the ${G.rtl?'column':'row'} first. Gold marks the current ${G.rtl?'column':'row'}. Use Hide table to give the graph more space. Show table brings it back. Arrange by subgroup to group results by color in both.</p>
+      <p>Choose <b>Explore</b> to compare all the subgroup arrangements in the Cayley table gallery. Select a table to see which moves share each color.</p>
       <p>With the subgroup on the ${G.rtl?'left':'right'}, start anywhere and follow a move from the subgroup. On the other side, do the subgroup move first and then a fixed move.</p>`);
   }
 
@@ -458,6 +461,7 @@
     expand:()=>expand($('#view')),
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
+    cosets:()=>gallery.cosets(G,S.notation),
     readingOptions,
     togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
     close:()=>dialog.close(),
@@ -528,6 +532,7 @@
   document.addEventListener('change',e=>{
     const el=e.target;
     if(el.id==='subgroup') S.group=+el.value;
+    else if(el.id==='by-element') S.byElement=el.checked;
     else if(el.id==='side') S.side=el.value;
     else if(el.id==='table-pics') S.tablePics=el.checked;
     else if(el.id==='axes') S.axes=el.checked;
@@ -594,6 +599,11 @@
       return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
     }).join('');
   }
+  const gallery=createTableGallery({shapes,icon,modal,openTable(shape,selection){
+    window.history.pushState({selection,rtl:shape.rtl},'','#'+shape.name);
+    route();
+    if($('#extra').getBoundingClientRect().top>innerHeight*.65)$('#extra').scrollIntoView({block:'start'});
+  }});
   function route(){
     const id=location.hash.slice(1).toLowerCase();
     const example=examples.find(ex=>ex.id===id);
@@ -601,17 +611,35 @@
     stop();
     dialog.close();
     if($('.expanded'))expand($('.expanded'));
-    $('#landing').hidden=!!shape;
+    const wasGallery=!$('#gallery').hidden;
+    const galleryShape=id==='gallery'?shapes[2]:shapes.find(g=>id==='gallery/'+g.name.toLowerCase());
+    $('#gallery').hidden=$('#gallery-nav').hidden=!galleryShape;
+    $('#landing').hidden=$('#landing-gallery').hidden=!!(shape||galleryShape);
     $('#explorer').hidden=$('.tools').hidden=!shape;
-    document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
     showExample(example?.title,example?.prompt);
-    if(shape){
-      if(example)S=null;
-      selectShape(shape.n);
-      example?.start();
+    if(!shape)document.body.classList.remove('wide');
+    if(!galleryShape)$('#gallery').replaceChildren();
+    if(galleryShape){
+      document.title=galleryShape.name+' · Cayley table gallery · '+appTitle;
+      $('#to-explorer').href='#'+galleryShape.name;
+      gallery.show(galleryShape,S,wasGallery);
     }else{
-      S=null;
-      document.body.classList.remove('wide');
+      document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
+      if(shape){
+        const selection=window.history.state?.selection;
+        // A trip to the gallery need not erase the path on the switchboard.
+        const resume=wasGallery&&S&&G.n===shape.n;
+        if(!resume){
+          if(example)S=null;
+          selectShape(shape.n,window.history.state?.rtl);
+          example?.start();
+        }
+        if(selection){
+          Object.assign(S,selection);
+          if(!hasTable())S.view='both';
+        }
+        if(resume||selection)render();
+      }else S=null;
     }
     window.scrollTo(0,0);
   }

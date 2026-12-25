@@ -52,7 +52,7 @@ for(let n=2;n<=8;n++){
         }
       }
     }
-    const count=E.slice(1,n+1).filter(d=>n%d===0).reduce((a,d)=>a+1+d,0)-2;
+    const count=E.slice(1,n+1).filter(d=>n%d===0).reduce((a,d)=>a+1+d,0);
     assert.equal(G.subgroups.length,count);
   });
   if(n===2)continue;
@@ -103,6 +103,40 @@ for(let n=2;n<=8;n++) {
       const {theta}=nodes[a];
       near([Math.cos(theta),Math.sin(theta)],[Math.cos(-i*Math.PI/n),Math.sin(-i*Math.PI/n)]);
       a=G.mul(a,G.st[1-i%2]);
+    }
+  });
+}
+
+for(let n=2;n<=8;n++) for(const rtl of [false,true]){
+  const G=makeGroup(n,rtl);
+  test(G.name+' gallery, '+(rtl?'right-to-left':'left-to-right'),()=>{
+    const families=G.families(), E=G.elements;
+    const key=set=>[...set].sort((a,b)=>a-b).join(',');
+    assert.equal(families.length,[0,0,5,4,8,4,10,4,11][n]);
+    assert.deepEqual(families.flat().map(h=>h.id).sort((a,b)=>a-b),G.subgroups.map(h=>h.id));
+    assert.deepEqual(families[0][0].members,[0]);
+    assert.deepEqual(families.at(-1)[0].members,E);
+    for(const family of families){
+      const H=family[0].members;
+      // A conjugating element g satisfies Hg = gK.
+      const expected=G.subgroups.filter(k=>E.some(g=>
+        key(H.map(x=>G.times(x,g)))===key(k.members.map(y=>G.times(g,y)))));
+      assert.deepEqual(family,expected);
+      for(const h of family){
+        assert.equal(key(G.paths(h.gens).keys()),key(h.members));
+        const normal=E.every(g=>key(h.members.map(x=>G.times(x,g)))===key(h.members.map(x=>G.times(g,x))));
+        assert.equal(family.length===1,normal);
+        for(const side of ['left','right']){
+          const cluster=G.clusters(h.members,side);
+          const colors=E.map(a=>D.tableColor(a,cluster,false));
+          assert.ok(colors.every(Boolean));
+          assert.equal(new Set(colors).size,cluster.blocks.length);
+          assert.equal(new Set(E.map(a=>D.tableColor(a,cluster,true))).size,G.size);
+          const solid=cluster.blocks.every(rows=>cluster.blocks.every(cols=>
+            new Set(rows.flatMap(a=>cols.map(b=>colors[G.times(a,b)]))).size===1));
+          assert.equal(solid,normal,h.gens+' '+side);
+        }
+      }
     }
   });
 }

@@ -55,13 +55,35 @@ function makeGroup(n,rtl=false) {
   function add(gens) {
     const members = [...paths(gens).keys()];
     if (members.length===size) return;
-    subgroups.push({gens,members});
+    subgroups.push({id:subgroups.length,gens,members});
   }
   for (let d=1; d<=n; d++) if (n%d===0) {
     const rotations = d===n ? [] : [d];
     if (rotations.length) add(rotations);
     for (let k=0; k<d; k++) add([...rotations,n+k]);
   }
+  // Keep the original explorer indices stable and include the two endpoints.
+  add([]);
+  subgroups.push({id:subgroups.length,gens:rf,members:elements});
+  function families() {
+    const key = members => [...members].sort((a,b)=>a-b).join(',');
+    const remaining = new Map(subgroups.map(h=>[key(h.members),h]));
+    const result = [];
+    for (const h of remaining.values()) {
+      const family = [];
+      for (const g of elements) {
+        const k = key(h.members.map(x=>times(times(g,x),inverse(g))));
+        if (remaining.has(k)) {
+          family.push(remaining.get(k));
+          remaining.delete(k);
+        }
+      }
+      result.push(family.sort((a,b)=>a.id-b.id));
+    }
+    return result.sort(([a],[b])=>a.members.length-b.members.length);
+  }
+  // "side" is the position of H in the written product.
+  // H on the right gives left cosets gH, and H on the left gives Hg.
   function clusters(members,side) {
     const remaining = new Set(elements), blocks = [], index = [];
     for (const x of remaining) {
@@ -74,6 +96,6 @@ function makeGroup(n,rtl=false) {
     }
     return {blocks,index,order:blocks.flat()};
   }
-  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,clusters};
+  return {n,size,rect,rtl,times,name,shape,elements,mul,inverse,product,order,rf,st,paths,word,spelling,subgroups,families,clusters};
 }
 if (typeof module!=='undefined') module.exports = makeGroup;
