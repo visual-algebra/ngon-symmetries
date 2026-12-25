@@ -732,7 +732,9 @@ SOFTWARE.
 .atlas-options,.atlas-options>div,.atlas-options label,.atlas-flags,.graph-heading,.graph-stats,.atlas-keys,.gen-key,.graph-jump{display:flex;align-items:center}
 .atlas-options{margin-top:20px;gap:12px;justify-content:space-between}
 .atlas-options>div{flex-direction:column;align-items:flex-start;gap:6px;color:var(--soft);font-weight:500;font-size:13px}
-.atlas-options .segmented{max-width:none}
+.atlas-options .segmented{max-width:none;flex-wrap:wrap;white-space:normal}
+.atlas-options .segmented button{white-space:normal}
+.atlas-options{flex-wrap:wrap}
 .atlas-options .segmented button{padding-inline:14px}
 .atlas-options label{gap:6px}
 .atlas-flags{gap:12px;flex-wrap:wrap}
@@ -751,9 +753,9 @@ SOFTWARE.
 .graph-card [data-picture]{padding:4px 10px 9px;cursor:zoom-in}
 .atlas-drawing{display:block;width:100%;margin:auto}
 .atlas-vertex{cursor:pointer}
-.atlas-vertex circle{stroke:#243f4a;fill:white;stroke-width:2}
+.atlas-vertex circle{stroke:#243f4a;fill:#dfe1e3;stroke-width:2}
 .atlas-vertex.origin circle{fill:#fff2ba;stroke:#efb812;stroke-width:5}
-.atlas-vertex.away circle{fill:#edf1f4;stroke:#91a4ae}
+.atlas-vertex.away circle{fill:#f6f7f8;stroke:#a3afb6}
 .atlas-vertex.away text{fill:#657987}
 .atlas-vertex.is-tracked circle,.atlas-vertex:hover circle{stroke:#006c60;stroke-width:5;fill:#aef2df}
 .atlas-vertex.is-tracked text{fill:#0c3b34}
@@ -1884,7 +1886,7 @@ const Draw = (()=>{
       const dim=!S.routes.has(a)&&!current;
       const content=L.dots?
         `${band?`<circle r="${r+7}" fill="${band}"/>`:''}
-        <circle r="${r}" fill="${current?'#fff6cd':'#f8fafc'}" stroke="${current?gold:ink}" stroke-width="${current?6:1.8}"/>
+        <circle r="${r}" fill="${current?'#fff6cd':'#dfe1e3'}" stroke="${current?gold:ink}" stroke-width="${current?6:1.8}"/>
         ${text(word,0,0,S.notation==='st'?min(26,r*4.2/G.n):min(r*1.02,26))}`
         :polygon(G,a,r,{mark:current,small:true,band});
       const marker=S.saved && (a===S.saved.current || current)
@@ -2285,14 +2287,16 @@ const Atlas=(()=>{
     if(mode==='featured'){
       if(G.rect)list=[G.st,G.rf,[1,3],[1,2,3]];
       else{
-        list=[G.rf,G.st,[n,n+2],[1,2],[2,n],[n,n+1,n+2]];
+        list=[G.rf,G.st,[n,n+2],[1,n+1],[2,n],[n,n+1,n+2]];
         if(n===3)list[2]=[n+1,n+2];
-        if(n===6)list.push([2,3,n],[n,n+3],[n,n+2,n+3]);
-        if(n===8)list.push([4,n],[n,n+4],[n,n+1,n+4]);
+        if(n===6)list.push([2,3,n],[n,n+2,n+3]);
+        if(n===8)list.push([3,n],[n,n+1,n+4]);
         if(n===5||n===7)list.push([1,n+1],[2,n+1],[2,n+1,n+2]);
       }
     }else list=mode==='generating'?pairs.filter(pair=>G.paths(pair).size===G.size):pairs;
-    if(singles)list.push(...choices.map(x=>[x]));
+    if(mode==='featured')list=list.filter(gs=>G.paths(gs).size===G.size);
+    if(mode==='non')list=list.filter(gs=>G.paths(gs).size<G.size);
+    if(mode==='non'&&(singles||G.rect)||mode==='all'&&singles)list.push(...choices.map(x=>[x]));
     const seen=new Set();
     return list.filter(set=>{
       if(seen.has(key(set)))return false;
@@ -2448,7 +2452,7 @@ const Atlas=(()=>{
         .replace(/^([a-z]{2})\1{2,}([a-z]?)$/,(raw,pair,last)=>pair[0]===pair[1]?raw:'('+pair+')^'+Math.floor(letters.length/2)+last)
         .replace(/([a-z])\1+/g,s=>s[0]+'^'+s.length):base;
       const size=min(26,r*1.03,3.05*r/Draw.letters(label).length);
-      return `<g transform="translate(${x} ${y})" data-vertex="${a}" class="atlas-vertex${path?'':' away'}${a?'':' origin'}">
+      return `<g transform="translate(${x} ${y})" data-vertex="${a}" class="atlas-vertex${path?'':' away'}${!a&&!only&&L.components.length>1?' origin':''}">
         <title>${Draw.letters(base)}${path?words&&a?' = '+Draw.letters(label):'':' · Outside the home component'}</title>
         <circle r="${r}"/>${Draw.text(label,0,0,size)}</g>`;
     }).join('');
@@ -3331,7 +3335,7 @@ function presentationBall(M,names,rtl,walk,id,wide=false){
     }):Relations.reduce(word);
     const label=here?id:Relations.format(normal,names);
     return `<g transform="translate(${x} ${y})"><title>${label}</title>
-      <circle r="${r}" fill="${here?'#fff1b2':!i?'#b5f1dc':l>=3?'#8aa1a8':'#fff'}" stroke="${here?'#edb20f':!i?'#00776a':'#21404c'}" stroke-width="${here||!i?3:1.6}"/>
+      <circle r="${r}" fill="${here?'#fff1b2':!i?'#b5f1dc':l>=3?'#8aa1a8':'#dfe1e3'}" stroke="${here?'#edb20f':!i?'#00776a':'#21404c'}" stroke-width="${here||!i?3:1.6}"/>
       ${l<3&&r>=12?Draw.text(label,0,0,Math.min(22,3*r/label.length)):''}</g>`;
   }).join('');
   return `<svg viewBox="${wide?(simpleTree||cycles?'-48 -44 696 632':'-108 -98 816 740'):'0 0 600 544'}" class="word-ball" aria-label="Cayley graph near the current vertex">${edges}${tips}${points}</svg>`;
@@ -3591,7 +3595,7 @@ function showPresentations(ui,G,start,challenge=false){
     const nodes=[...points.values()].map(({x,y,label,key})=>{
       const home=key===String(first()),active=key===String(current);
       return `<g transform="translate(${x} ${y})">
-        <circle r="${radius}" fill="${home?'#fff0ac':active?'#b7f2de':'white'}" stroke="${home?'#efb300':active?'#006d60':'#25454b'}" stroke-width="${home||active?4:2}"/>
+        <circle r="${radius}" fill="${home?'#fff0ac':active?'#b7f2de':'#dfe1e3'}" stroke="${home?'#efb300':active?'#006d60':'#25454b'}" stroke-width="${home||active?4:2}"/>
         ${active?`<circle r="${radius+5}" fill="none" stroke="#007a68" stroke-width="2.5"/>`:''}
         ${Draw.text(label,0,0,Math.min(24,3.2*radius/label.length))}</g>`;
     }).join('');
@@ -4095,11 +4099,11 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
   const prompts={
     Rect:'Try all three pairs of moves. Why does each pair give a square?',
     Tri:'Look at the pairs of mirrors. Can any two different reflections generate the whole group?',
-    Sq:'Compare the two pairs of mirrors. How does the angle between them affect which vertices you can reach?',
+    Sq:'Compare a rotation and a flip with two flips. How do the paths change?',
     Pent:'Compare the two mirror pairs. Can you visit all ten vertices without using a rotation button?',
     Hex:'Find a set of three moves that reaches every vertex, even though no two of them do.',
     Hept:'Start with two mirrors. What changes if you move one mirror farther from the other?',
-    Oct:'Compare a quarter-turn and a flip with a half-turn and a flip. How many pieces do you see?'
+    Oct:'Compare a one-step turn with a three-step turn. How does the order of the vertices change?'
   };
   let G,notation,custom,list,pin=null;
   const settings={mode:'featured',fixed:false,words:false,singles:false,one:false};
@@ -4124,12 +4128,13 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     focusH=values==='subgroup'?G.subgroups[0]:null;
     pin=null;
     custom=gens;
+    if(custom)settings.mode=G.paths(custom).size===G.size?'featured':'non';
     const {mode,fixed,words,singles,one}=settings;
     const toggle=(id,checked,label)=>`<label class="check"><input type="checkbox" data-flag="${id}" ${checked?'checked':''}>${label}</label>`;
     const heading=shapeTitle(G,'graphs','Cayley graph gallery','Follow the same vertex across graphs. Select a graph to look closer.');
     root.innerHTML=(focusH?heading.replace(/(href="#graphs\/[A-Za-z]+)"/g,'$1/subgroup"'):heading)+graphNav(G,focusH?'subgroup':'sets')+
       `<div class="atlas-options">
-        <div>${pick('Generating sets',[['featured','Featured'],['generating','Generating pairs'],['all','All pairs']],mode)}
+        <div>${pick('Generating sets',[['featured','Featured'],['generating','Generating pairs'],['non','Non-generating sets']],mode)}
           <div class="atlas-flags">${toggle('singles',singles,'Include singles')}${toggle('one',one,'One of each kind')}
             <button class="learn" data-atlas-help aria-label="About generating sets and symmetry">${icon('help',17)}</button></div>
         </div>
@@ -4147,7 +4152,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       const options=root.querySelector('.atlas-options');
       options.firstElementChild.innerHTML=`<label>Choose a subgroup <select id="which-subgroup">${G.subgroups.map(h=>`<option value="${h.id}">${h.members.length===G.size?G.name:h.gens.length?'⟨'+h.gens.map(a=>letters(G.word(a,notation))).join(', ' )+'⟩':G.word(0)} · order ${h.members.length}</option>`).join('')}</select></label>`;
       options.firstElementChild.insertAdjacentHTML('beforeend','<label class="check"><input id="only-component" type="checkbox">Show subgroup alone</label>');
-      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> Compare the home component with the gray copies. Each graph uses a different minimal generating set for the subgroup.';
+      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> Compare the component containing the identity with the faded copies. Each graph uses a different minimal generating set for the subgroup.';
     }
     drawAtlas();
     if(custom)enlarge(0);
@@ -4162,6 +4167,13 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
   function drawAtlas(){
     const {mode,one,singles,words}=settings;
     list=focusH?Lessons.minimal(G,focusH):Atlas.sets(G,mode,singles,one);
+    if(!focusH){
+      root.querySelector('[data-flag="singles"]').parentElement.hidden=mode!=='non'||G.rect;
+      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> '+(mode==='non'?
+        G.rect?'Each single move reaches only two vertices. What happens if you add a second move?':
+        'Start at the identity. How many vertices can you reach? What do the other components have in common?':
+        mode==='generating'?'Compare the pairs. Which give the same graph shape?':prompts[G.name]);
+    }
     if(custom){
       const same=new Set((one?G.conjugates(custom):[custom]).map(Atlas.key));
       list=[custom,...list.filter(g=>!same.has(Atlas.key(g)))];
@@ -4171,9 +4183,9 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       if(only&&pin!==null&&!focusH.members.includes(pin)){pin=null;root.querySelector('#track').value=''}
     }
     root.querySelector('#atlas-total').textContent=list.length+(list.length===1?' graph · ':' graphs · ')+G.shape;
-    root.querySelector('.atlas-caption').innerHTML=words?
-      `Letters name the moves above each graph. Read ${G.rtl?'right to left':'left to right'} from the gold vertex. Gray vertices have no word in these moves.`:
-      'Gold marks home. Gray vertices are out of reach from home. An edge without an arrow works both ways.';
+    const split=!only&&list.some(gs=>G.paths(gs).size<G.size);
+    root.querySelector('.atlas-caption').textContent=(split?'Gold marks the identity. Faded vertices are out of reach from it. ':'')+
+      (words?`Read the letters ${G.rtl?'right to left':'left to right'} starting at the identity.`:'An edge without an arrow works both ways.');
     root.querySelector('#graph-cards').innerHTML=list.map((gens,i)=>
       `<article class="graph-card">${custom&&i===0?'<span class="custom-tag">Your selection</span>':''}
         <button class="graph-heading" data-enlarge="${i}" aria-haspopup="dialog" title="Enlarge graph">${legend(gens)}${icon('expand',17)}</button>
@@ -4242,8 +4254,8 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     if(d.hideHint!==undefined){target.closest('.activity-hint').hidden=true;return}
     if(!root.querySelector('#graph-cards'))return;
     if(d.atlasHelp!==undefined){
-      modal('Choosing generators',`<p>Start at the gold vertex. Each color gives a move. If you can reach every vertex, those moves <b>generate</b> the group. Each separate piece of the graph is a <b>component</b>.</p>
-        <p><b>All pairs</b> lists every pair of different moves except the identity, once in either order. <b>Generating pairs</b> keeps just the connected graphs. Add individual moves with <b>Include singles</b>.</p>
+      modal('Choosing generators',`<p>Start at the identity. Each color gives a move. If you can reach every vertex, those moves <b>generate</b> the group. Each separate piece of the graph is a <b>component</b>.</p>
+        <p><b>Featured</b> and <b>Generating pairs</b> show connected graphs. <b>Non-generating sets</b> shows pairs that reach only part of the group. Add individual moves with <b>Include singles</b>. In Rect every pair generates the group, so only singles appear there.</p>
         <p><b>One of each kind</b> keeps one set from each family. A single symmetry must carry the entire set to the other by conjugation. For example, turning the square a quarter-turn moves both mirrors in a pair together.</p>
         <p><b>Natural layouts</b> follow the moves. <b>Fixed positions</b> keep every element in the same place. Choose a vertex to track it in every graph.</p>`);
     }else if(d.choice){

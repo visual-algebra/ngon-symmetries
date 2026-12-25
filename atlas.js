@@ -9,14 +9,16 @@ const Atlas=(()=>{
     if(mode==='featured'){
       if(G.rect)list=[G.st,G.rf,[1,3],[1,2,3]];
       else{
-        list=[G.rf,G.st,[n,n+2],[1,2],[2,n],[n,n+1,n+2]];
+        list=[G.rf,G.st,[n,n+2],[1,n+1],[2,n],[n,n+1,n+2]];
         if(n===3)list[2]=[n+1,n+2];
-        if(n===6)list.push([2,3,n],[n,n+3],[n,n+2,n+3]);
-        if(n===8)list.push([4,n],[n,n+4],[n,n+1,n+4]);
+        if(n===6)list.push([2,3,n],[n,n+2,n+3]);
+        if(n===8)list.push([3,n],[n,n+1,n+4]);
         if(n===5||n===7)list.push([1,n+1],[2,n+1],[2,n+1,n+2]);
       }
     }else list=mode==='generating'?pairs.filter(pair=>G.paths(pair).size===G.size):pairs;
-    if(singles)list.push(...choices.map(x=>[x]));
+    if(mode==='featured')list=list.filter(gs=>G.paths(gs).size===G.size);
+    if(mode==='non')list=list.filter(gs=>G.paths(gs).size<G.size);
+    if(mode==='non'&&(singles||G.rect)||mode==='all'&&singles)list.push(...choices.map(x=>[x]));
     const seen=new Set();
     return list.filter(set=>{
       if(seen.has(key(set)))return false;
@@ -172,7 +174,7 @@ const Atlas=(()=>{
         .replace(/^([a-z]{2})\1{2,}([a-z]?)$/,(raw,pair,last)=>pair[0]===pair[1]?raw:'('+pair+')^'+Math.floor(letters.length/2)+last)
         .replace(/([a-z])\1+/g,s=>s[0]+'^'+s.length):base;
       const size=min(26,r*1.03,3.05*r/Draw.letters(label).length);
-      return `<g transform="translate(${x} ${y})" data-vertex="${a}" class="atlas-vertex${path?'':' away'}${a?'':' origin'}">
+      return `<g transform="translate(${x} ${y})" data-vertex="${a}" class="atlas-vertex${path?'':' away'}${!a&&!only&&L.components.length>1?' origin':''}">
         <title>${Draw.letters(base)}${path?words&&a?' = '+Draw.letters(label):'':' · Outside the home component'}</title>
         <circle r="${r}"/>${Draw.text(label,0,0,size)}</g>`;
     }).join('');

@@ -31,7 +31,7 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 
 [Compare graphs of Sq](https://visual-algebra.github.io/ngon-symmetries/#graphs/Sq) or choose **Explore** from any shape. Point to a vertex or select it to track the same element across the gallery. Select a graph heading or the space between its vertices for a larger view. Take the generators to **Explore subgroup** or **Open in explorer**.
 
-- **Featured** starts with a few contrasting choices. **Generating pairs** shows all pairs that reach the whole group. **All pairs** includes disconnected graphs. Pairs use two distinct nonidentity elements, in either order only once.
+- **Featured** starts with a few contrasting choices. **Generating pairs** shows all pairs that reach the whole group. **Non-generating sets** keeps disconnected examples separate. In these graphs gold marks the identity and unreachable vertices are faded. Pairs use two distinct nonidentity elements, in either order only once.
 - **Include singles** adds individual moves. **One of each kind** groups sets related by conjugation, applying the same symmetry to all their generators.
 - **Natural layouts** follow the chosen moves and separate components. **Fixed positions** keeps each element in place across all cards. **Generator words** uses letters from the key to give a shortest word for each reachable vertex.
 

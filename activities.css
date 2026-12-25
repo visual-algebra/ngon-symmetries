@@ -33,7 +33,9 @@
 .atlas-options,.atlas-options>div,.atlas-options label,.atlas-flags,.graph-heading,.graph-stats,.atlas-keys,.gen-key,.graph-jump{display:flex;align-items:center}
 .atlas-options{margin-top:20px;gap:12px;justify-content:space-between}
 .atlas-options>div{flex-direction:column;align-items:flex-start;gap:6px;color:var(--soft);font-weight:500;font-size:13px}
-.atlas-options .segmented{max-width:none}
+.atlas-options .segmented{max-width:none;flex-wrap:wrap;white-space:normal}
+.atlas-options .segmented button{white-space:normal}
+.atlas-options{flex-wrap:wrap}
 .atlas-options .segmented button{padding-inline:14px}
 .atlas-options label{gap:6px}
 .atlas-flags{gap:12px;flex-wrap:wrap}
@@ -52,9 +54,9 @@
 .graph-card [data-picture]{padding:4px 10px 9px;cursor:zoom-in}
 .atlas-drawing{display:block;width:100%;margin:auto}
 .atlas-vertex{cursor:pointer}
-.atlas-vertex circle{stroke:#243f4a;fill:white;stroke-width:2}
+.atlas-vertex circle{stroke:#243f4a;fill:#dfe1e3;stroke-width:2}
 .atlas-vertex.origin circle{fill:#fff2ba;stroke:#efb812;stroke-width:5}
-.atlas-vertex.away circle{fill:#edf1f4;stroke:#91a4ae}
+.atlas-vertex.away circle{fill:#f6f7f8;stroke:#a3afb6}
 .atlas-vertex.away text{fill:#657987}
 .atlas-vertex.is-tracked circle,.atlas-vertex:hover circle{stroke:#006c60;stroke-width:5;fill:#aef2df}
 .atlas-vertex.is-tracked text{fill:#0c3b34}

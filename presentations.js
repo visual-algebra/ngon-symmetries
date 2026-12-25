@@ -250,7 +250,7 @@ function showPresentations(ui,G,start,challenge=false){
     const nodes=[...points.values()].map(({x,y,label,key})=>{
       const home=key===String(first()),active=key===String(current);
       return `<g transform="translate(${x} ${y})">
-        <circle r="${radius}" fill="${home?'#fff0ac':active?'#b7f2de':'white'}" stroke="${home?'#efb300':active?'#006d60':'#25454b'}" stroke-width="${home||active?4:2}"/>
+        <circle r="${radius}" fill="${home?'#fff0ac':active?'#b7f2de':'#dfe1e3'}" stroke="${home?'#efb300':active?'#006d60':'#25454b'}" stroke-width="${home||active?4:2}"/>
         ${active?`<circle r="${radius+5}" fill="none" stroke="#007a68" stroke-width="2.5"/>`:''}
         ${Draw.text(label,0,0,Math.min(24,3.2*radius/label.length))}</g>`;
     }).join('');

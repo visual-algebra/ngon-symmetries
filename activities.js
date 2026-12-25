@@ -60,11 +60,11 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
   const prompts={
     Rect:'Try all three pairs of moves. Why does each pair give a square?',
     Tri:'Look at the pairs of mirrors. Can any two different reflections generate the whole group?',
-    Sq:'Compare the two pairs of mirrors. How does the angle between them affect which vertices you can reach?',
+    Sq:'Compare a rotation and a flip with two flips. How do the paths change?',
     Pent:'Compare the two mirror pairs. Can you visit all ten vertices without using a rotation button?',
     Hex:'Find a set of three moves that reaches every vertex, even though no two of them do.',
     Hept:'Start with two mirrors. What changes if you move one mirror farther from the other?',
-    Oct:'Compare a quarter-turn and a flip with a half-turn and a flip. How many pieces do you see?'
+    Oct:'Compare a one-step turn with a three-step turn. How does the order of the vertices change?'
   };
   let G,notation,custom,list,pin=null;
   const settings={mode:'featured',fixed:false,words:false,singles:false,one:false};
@@ -89,12 +89,13 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     focusH=values==='subgroup'?G.subgroups[0]:null;
     pin=null;
     custom=gens;
+    if(custom)settings.mode=G.paths(custom).size===G.size?'featured':'non';
     const {mode,fixed,words,singles,one}=settings;
     const toggle=(id,checked,label)=>`<label class="check"><input type="checkbox" data-flag="${id}" ${checked?'checked':''}>${label}</label>`;
     const heading=shapeTitle(G,'graphs','Cayley graph gallery','Follow the same vertex across graphs. Select a graph to look closer.');
     root.innerHTML=(focusH?heading.replace(/(href="#graphs\/[A-Za-z]+)"/g,'$1/subgroup"'):heading)+graphNav(G,focusH?'subgroup':'sets')+
       `<div class="atlas-options">
-        <div>${pick('Generating sets',[['featured','Featured'],['generating','Generating pairs'],['all','All pairs']],mode)}
+        <div>${pick('Generating sets',[['featured','Featured'],['generating','Generating pairs'],['non','Non-generating sets']],mode)}
           <div class="atlas-flags">${toggle('singles',singles,'Include singles')}${toggle('one',one,'One of each kind')}
             <button class="learn" data-atlas-help aria-label="About generating sets and symmetry">${icon('help',17)}</button></div>
         </div>
@@ -112,7 +113,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       const options=root.querySelector('.atlas-options');
       options.firstElementChild.innerHTML=`<label>Choose a subgroup <select id="which-subgroup">${G.subgroups.map(h=>`<option value="${h.id}">${h.members.length===G.size?G.name:h.gens.length?'⟨'+h.gens.map(a=>letters(G.word(a,notation))).join(', ' )+'⟩':G.word(0)} · order ${h.members.length}</option>`).join('')}</select></label>`;
       options.firstElementChild.insertAdjacentHTML('beforeend','<label class="check"><input id="only-component" type="checkbox">Show subgroup alone</label>');
-      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> Compare the home component with the gray copies. Each graph uses a different minimal generating set for the subgroup.';
+      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> Compare the component containing the identity with the faded copies. Each graph uses a different minimal generating set for the subgroup.';
     }
     drawAtlas();
     if(custom)enlarge(0);
@@ -127,6 +128,13 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
   function drawAtlas(){
     const {mode,one,singles,words}=settings;
     list=focusH?Lessons.minimal(G,focusH):Atlas.sets(G,mode,singles,one);
+    if(!focusH){
+      root.querySelector('[data-flag="singles"]').parentElement.hidden=mode!=='non'||G.rect;
+      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> '+(mode==='non'?
+        G.rect?'Each single move reaches only two vertices. What happens if you add a second move?':
+        'Start at the identity. How many vertices can you reach? What do the other components have in common?':
+        mode==='generating'?'Compare the pairs. Which give the same graph shape?':prompts[G.name]);
+    }
     if(custom){
       const same=new Set((one?G.conjugates(custom):[custom]).map(Atlas.key));
       list=[custom,...list.filter(g=>!same.has(Atlas.key(g)))];
@@ -136,9 +144,9 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       if(only&&pin!==null&&!focusH.members.includes(pin)){pin=null;root.querySelector('#track').value=''}
     }
     root.querySelector('#atlas-total').textContent=list.length+(list.length===1?' graph · ':' graphs · ')+G.shape;
-    root.querySelector('.atlas-caption').innerHTML=words?
-      `Letters name the moves above each graph. Read ${G.rtl?'right to left':'left to right'} from the gold vertex. Gray vertices have no word in these moves.`:
-      'Gold marks home. Gray vertices are out of reach from home. An edge without an arrow works both ways.';
+    const split=!only&&list.some(gs=>G.paths(gs).size<G.size);
+    root.querySelector('.atlas-caption').textContent=(split?'Gold marks the identity. Faded vertices are out of reach from it. ':'')+
+      (words?`Read the letters ${G.rtl?'right to left':'left to right'} starting at the identity.`:'An edge without an arrow works both ways.');
     root.querySelector('#graph-cards').innerHTML=list.map((gens,i)=>
       `<article class="graph-card">${custom&&i===0?'<span class="custom-tag">Your selection</span>':''}
         <button class="graph-heading" data-enlarge="${i}" aria-haspopup="dialog" title="Enlarge graph">${legend(gens)}${icon('expand',17)}</button>
@@ -207,8 +215,8 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     if(d.hideHint!==undefined){target.closest('.activity-hint').hidden=true;return}
     if(!root.querySelector('#graph-cards'))return;
     if(d.atlasHelp!==undefined){
-      modal('Choosing generators',`<p>Start at the gold vertex. Each color gives a move. If you can reach every vertex, those moves <b>generate</b> the group. Each separate piece of the graph is a <b>component</b>.</p>
-        <p><b>All pairs</b> lists every pair of different moves except the identity, once in either order. <b>Generating pairs</b> keeps just the connected graphs. Add individual moves with <b>Include singles</b>.</p>
+      modal('Choosing generators',`<p>Start at the identity. Each color gives a move. If you can reach every vertex, those moves <b>generate</b> the group. Each separate piece of the graph is a <b>component</b>.</p>
+        <p><b>Featured</b> and <b>Generating pairs</b> show connected graphs. <b>Non-generating sets</b> shows pairs that reach only part of the group. Add individual moves with <b>Include singles</b>. In Rect every pair generates the group, so only singles appear there.</p>
         <p><b>One of each kind</b> keeps one set from each family. A single symmetry must carry the entire set to the other by conjugation. For example, turning the square a quarter-turn moves both mirrors in a pair together.</p>
         <p><b>Natural layouts</b> follow the moves. <b>Fixed positions</b> keep every element in the same place. Choose a vertex to track it in every graph.</p>`);
     }else if(d.choice){

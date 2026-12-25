@@ -332,7 +332,7 @@ const Draw = (()=>{
       const dim=!S.routes.has(a)&&!current;
       const content=L.dots?
         `${band?`<circle r="${r+7}" fill="${band}"/>`:''}
-        <circle r="${r}" fill="${current?'#fff6cd':'#f8fafc'}" stroke="${current?gold:ink}" stroke-width="${current?6:1.8}"/>
+        <circle r="${r}" fill="${current?'#fff6cd':'#dfe1e3'}" stroke="${current?gold:ink}" stroke-width="${current?6:1.8}"/>
         ${text(word,0,0,S.notation==='st'?min(26,r*4.2/G.n):min(r*1.02,26))}`
         :polygon(G,a,r,{mark:current,small:true,band});
       const marker=S.saved && (a===S.saved.current || current)

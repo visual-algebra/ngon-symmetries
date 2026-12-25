@@ -13,14 +13,15 @@ for(let n=2;n<=8;n++)for(const rtl of [false,true]){
     assert.equal(all.length,(G.size-1)*(G.size-2)/2);
     assert.equal(Atlas.sets(G,'generating',false,false).length,[0,0,3,9,12,30,18,63,48][n]);
     assert.equal(Atlas.sets(G,'all',true,false).length,all.length+G.size-1);
-    for(const mode of ['featured','all','generating']){
+    for(const mode of ['featured','all','generating','non']){
       const list=Atlas.sets(G,mode,false,false);
       const reps=Atlas.sets(G,mode,false,true);
       assert.equal(new Set(list.map(Atlas.key)).size,list.length);
       for(const gens of list){
         assert.equal(gens.length,new Set(gens).size);
         assert.ok(gens.every(a=>a>=1&&a<G.size));
-        if(mode==='generating')assert.equal(G.paths(gens).size,G.size);
+        if(mode==='non')assert.ok(G.paths(gens).size<G.size);
+        if(mode==='generating'||mode==='featured')assert.equal(G.paths(gens).size,G.size);
         const family=reps.filter(r=>E.some(g=>Atlas.key(r.map(x=>G.mul(x,g)))===Atlas.key(gens.map(x=>G.mul(g,x)))));
         assert.equal(family.length,1);
       }
