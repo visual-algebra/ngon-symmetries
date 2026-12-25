@@ -111,10 +111,15 @@
     if(!active){el.innerHTML='';return}
     const {start,show,guess}=S.challenge, inv=G.inverse(start);
     const solved=guess===inv;
-    const equation=(G.rtl?m(inv)+' · '+m(start):m(start)+' · '+m(inv))+' = '+m(0);
+    const move=solved||show?inv:guess;
     if(show&&!solved)$('#board [data-move="'+inv+'"]').classList.add('answer');
-    const message=solved?'That’s the inverse! '+equation:show?'Try '+m(inv)+'. '+equation:
-      guess!=null?'That move gives '+m(G.mul(start,guess))+'. Try again.':'Which move takes '+m(start)+' home?';
+    const question='Which move takes '+m(start)+' home?';
+    const feedback=solved?'That’s right! '+(start===inv?m(start)+' is its own inverse.':'You’re home.'):
+      show?'Choose '+m(inv)+' to return home.':guess!=null?'You would reach '+m(G.mul(start,guess))+'. Try again.':question;
+    const factor=move==null?'<b>?</b>':m(move);
+    const product=G.rtl?[factor,m(start)]:[m(start),factor];
+    const result=move==null?0:G.mul(start,move);
+    const message=feedback+'<span class="inverse-equation">'+product.join(' · ')+' = '+m(result)+'</span>';
     el.innerHTML=`<span role="status">${message}</span>${!show&&!solved?'<button data-action="reveal">Show me</button>':''}
       <button data-action="inverse" aria-label="Close inverse prompt">${icon('close',15)}</button>`;
   }
@@ -349,8 +354,8 @@
   }
   function display() {
     modal('Display',`
-      ${hasGraph()?'<h3>Graph nodes</h3>'+choices('nodes',[['both','Polygons and words'],['pictures','Polygons only'],['dots','Circles with words']],S.nodes):''}
-      ${G.rect?'':'<h3>Element labels</h3>'+choices('notation',[['rf',math('r')+'<sup><i>i</i></sup>'+math('f')+'<sup><i>j</i></sup> &ensp; Rotation on the left'],['fr',math('f')+'<sup><i>j</i></sup>'+math('r')+'<sup><i>i</i></sup> &ensp; Reflection on the left'],['st','Words in '+math('s')+' and '+math('t')]],S.notation)}
+      ${hasGraph()?'<h3>Graph nodes</h3>'+choices('nodes',[['both','Polygons with element labels'],['pictures','Polygons only'],['dots','Element labels only']],S.nodes):''}
+      ${G.rect?'':'<h3>Element labels</h3>'+choices('notation',[['rf',math('r')+'<sup><i>i</i></sup>'+math('f')+'<sup><i>j</i></sup> &ensp; Rotation on the left'],['fr',math('f')+'<sup><i>j</i></sup>'+math('r')+'<sup><i>i</i></sup> &ensp; Reflection on the left'],['st','Labels using '+math('s')+' and '+math('t')]],S.notation)}
       <label class="check"><input id="axes" type="checkbox" ${S.axes?'checked':''}>Show reflection axes</label>
       <p>Read products ${G.rtl?'right to left':'left to right'}. Changing labels keeps the same motions.</p>
       <button class="primary" data-action="close">Done</button>`,'options');
@@ -463,6 +468,7 @@
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
     explore:()=>activities.menu(currentShape),
+    challenges:()=>activities.menu(currentShape,true),
     cosets:()=>gallery.cosets(G,S.notation),
     readingOptions,
     togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
@@ -630,7 +636,7 @@
     $('#gallery').hidden=!table;
     $('#gallery-nav').hidden=!activityShape;
     $('#activity').hidden=!activityShape||table;
-    $('#landing').hidden=$('#landing-gallery').hidden=!home;
+    $('#landing').hidden=$('#landing-menus').hidden=!home;
     $('#explorer').hidden=$('.tools').hidden=!shape;
     showExample(example?.title,example?.prompt);
     if(!shape)document.body.classList.remove('wide');

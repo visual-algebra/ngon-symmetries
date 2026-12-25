@@ -50,9 +50,10 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       return `<a href="#${page}${suffix}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span><span aria-hidden="true">→</span></a>`;
     }).join('');
   }
-  function menu(shape){
+  function menu(shape,challenges=false){
     const home=!document.querySelector('#landing').hidden;
-    modal('Explore',`<nav class="activity-menu" aria-label="Explore activities">${choices(home?shapes[1]:shape,false,home)}<h3>Challenges</h3>${choices(shape,true,home)}</nav>`,'activity-picker');
+    const title=challenges?'Challenges':'Explore';
+    modal(title,`<nav class="activity-menu" aria-label="${title}">${choices(home?shapes[1]:shape,challenges,home)}</nav>`,'activity-picker');
     dialog.querySelector('nav').onclick=e=>{if(e.target.closest('a'))dialog.close()};
   }
   const shared={root,dialog,icon,modal,previewTable,tableSVG,openGenerators,shapeTitle,hint,pick,generatorLabel,shapes};

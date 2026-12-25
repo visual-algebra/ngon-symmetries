@@ -23,7 +23,11 @@ const makeGroup=require('../algebra.js');
       }
     };
     await p.goto(pathToFileURL('index.html').href);
+    await click('#landing-menus [data-action="challenges"]');
+    assert.equal(await count('#dialog .activity-menu a'),4);
+    await close();
     await click('#landing-gallery');
+    assert.equal(await count('#dialog .activity-menu a'),5);
     await click('#dialog a[href="#graphs"]');
     await click('#catalog-items a[href="#graphs/Sq"]');
     await wait('.graph-card');

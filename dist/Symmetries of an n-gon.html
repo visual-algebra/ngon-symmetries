@@ -314,7 +314,10 @@ body.zoomed{overflow:hidden}
 #board.long-words .move{font-size:clamp(13px,calc((100cqw / var(--n) - 7px) * .303),20px)}
 .math sup+i{margin-left:-.16em}
 #inverse{display:flex;align-items:center;gap:4px;color:var(--forest);font-size:13px;background:var(--mint);padding:5px 8px;border-radius:7px;margin:5px 0}
-#inverse span:first-child{flex:1}
+#inverse>[role=status]{flex:1;min-width:0;line-height:1.5}
+#inverse .inverse-equation{display:block;margin-top:4px;font:19px/1.3 Book,serif;color:var(--ink)}
+#inverse .inverse-equation .math{font-size:inherit}
+#inverse .inverse-equation b{color:var(--forest)}
 #inverse .math{font-size:17px}
 #inverse button{padding:5px;color:var(--green)}
 #inverse [data-action=reveal]{background:white}
@@ -506,7 +509,6 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
 }
 @media(max-width:355px){
  .mast:has(.tools:not([hidden])) h1{font-size:15px}
- #explore{order:3}
  .tools #reading,.tools #visibility{flex-basis:30%;font-size:11px}
 }
 
@@ -1197,6 +1199,19 @@ SOFTWARE.
 .mast{flex-wrap:wrap;height:auto;min-height:64px}
 #presentation [data-lab="zoom"]{background:var(--mint);color:var(--forest);white-space:nowrap;padding:6px 9px}
 #presentation .sub-head,#presentation .sub-head>div{flex-wrap:wrap}
+.section-menus{display:flex;gap:3px;align-items:center}
+#landing-menus{margin-left:auto}
+.section-menus .gallery-link{font-size:13px;padding:8px}
+@media(max-width:1420px){.tools .section-menus .icon:first-child{display:none}.mast .tools{gap:3px}}
+@media(max-width:1180px){.tools .tint{font-size:0;gap:0;padding:6px}.mast .tools button{padding-inline:6px}}
+@media(max-width:980px){.section-menus .icon{display:none}.section-menus .gallery-link{padding:6px;font-size:12px}}
+@media(max-width:765px){.tools .section-menus{order:3}#gallery-nav{width:100%;flex-wrap:wrap;justify-content:center}.mast .tools #reading,.mast .tools #visibility{order:4;flex:1 1 42%}}
+@media(max-width:420px){#gallery-nav .icon{display:none}#gallery-nav{gap:1px}#gallery-nav a,#gallery-nav .gallery-link{padding:5px 3px;font-size:11px}.mast .tools .section-menus{margin-left:auto}}
+.mast .section-menus button.gallery-link{order:0;color:var(--forest)}
+@media(min-width:981px) and (max-width:1420px){.tools .section-menus #explore .icon:first-child{display:none}.tools .section-menus button:last-child .icon{display:inline-flex}}
+@media(min-width:981px) and (max-width:1500px){.mast:has(.tools:not([hidden])){gap:9px}.mast .tools{gap:3px}.mast .tools .tint{font-size:0;gap:0;padding:6px}}
+@media(max-width:1340px){.mast:has(.tools:not([hidden])) .brand{font-size:0;gap:0}}
+@media(max-width:765px){.tools .va-back,#home-link{order:2}.tools .section-menus{order:2}.mast .tools #reading,.mast .tools #visibility{flex-basis:48%}.mast:has(.tools:not([hidden])) h1{flex-basis:calc(100% - 120px)}}
 
 </style>
   <style>
@@ -1262,15 +1277,15 @@ SOFTWARE.
         Visual Algebra
       </a>
       <h1><a href="#" class="app-home" title="Home">Symmetries of an <i>n</i>-gon</a></h1>
-      <button id="landing-gallery" class="gallery-link" data-action="explore" aria-haspopup="dialog" hidden><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
+      <div class="section-menus" id="landing-menus" hidden><button id="landing-gallery" class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button><button class="gallery-link" data-action="challenges" aria-haspopup="dialog">Challenges<span data-icon="chevron"></span></button></div>
       <nav id="gallery-nav" hidden><button class="va-back" aria-label="Back" title="Back">← <span>Back</span></button>
         <a href="#"><span data-icon="home"></span>Home</a>
-        <button class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
+      <div class="section-menus"><button class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button><button class="gallery-link" data-action="challenges" aria-haspopup="dialog">Challenges<span data-icon="chevron"></span></button></div>
         <a id="to-explorer" href="#Sq"><span data-icon="graph"></span>Explorer</a>
       </nav>
       <div class="tools" hidden>
         <button class="va-back" aria-label="Back" title="Back">← <span>Back</span></button><a id="home-link" href="#" aria-label="Home" title="Choose a group"><span data-icon="home"></span>Home</a>
-        <button id="explore" class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
+      <div class="section-menus"><button id="explore" class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button><button class="gallery-link" data-action="challenges" aria-haspopup="dialog">Challenges<span data-icon="chevron"></span></button></div>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
@@ -4089,9 +4104,10 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       return `<a href="#${page}${suffix}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span><span aria-hidden="true">→</span></a>`;
     }).join('');
   }
-  function menu(shape){
+  function menu(shape,challenges=false){
     const home=!document.querySelector('#landing').hidden;
-    modal('Explore',`<nav class="activity-menu" aria-label="Explore activities">${choices(home?shapes[1]:shape,false,home)}<h3>Challenges</h3>${choices(shape,true,home)}</nav>`,'activity-picker');
+    const title=challenges?'Challenges':'Explore';
+    modal(title,`<nav class="activity-menu" aria-label="${title}">${choices(home?shapes[1]:shape,challenges,home)}</nav>`,'activity-picker');
     dialog.querySelector('nav').onclick=e=>{if(e.target.closest('a'))dialog.close()};
   }
   const shared={root,dialog,icon,modal,previewTable,tableSVG,openGenerators,shapeTitle,hint,pick,generatorLabel,shapes};
@@ -4387,10 +4403,15 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     if(!active){el.innerHTML='';return}
     const {start,show,guess}=S.challenge, inv=G.inverse(start);
     const solved=guess===inv;
-    const equation=(G.rtl?m(inv)+' · '+m(start):m(start)+' · '+m(inv))+' = '+m(0);
+    const move=solved||show?inv:guess;
     if(show&&!solved)$('#board [data-move="'+inv+'"]').classList.add('answer');
-    const message=solved?'That’s the inverse! '+equation:show?'Try '+m(inv)+'. '+equation:
-      guess!=null?'That move gives '+m(G.mul(start,guess))+'. Try again.':'Which move takes '+m(start)+' home?';
+    const question='Which move takes '+m(start)+' home?';
+    const feedback=solved?'That’s right! '+(start===inv?m(start)+' is its own inverse.':'You’re home.'):
+      show?'Choose '+m(inv)+' to return home.':guess!=null?'You would reach '+m(G.mul(start,guess))+'. Try again.':question;
+    const factor=move==null?'<b>?</b>':m(move);
+    const product=G.rtl?[factor,m(start)]:[m(start),factor];
+    const result=move==null?0:G.mul(start,move);
+    const message=feedback+'<span class="inverse-equation">'+product.join(' · ')+' = '+m(result)+'</span>';
     el.innerHTML=`<span role="status">${message}</span>${!show&&!solved?'<button data-action="reveal">Show me</button>':''}
       <button data-action="inverse" aria-label="Close inverse prompt">${icon('close',15)}</button>`;
   }
@@ -4625,8 +4646,8 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
   }
   function display() {
     modal('Display',`
-      ${hasGraph()?'<h3>Graph nodes</h3>'+choices('nodes',[['both','Polygons and words'],['pictures','Polygons only'],['dots','Circles with words']],S.nodes):''}
-      ${G.rect?'':'<h3>Element labels</h3>'+choices('notation',[['rf',math('r')+'<sup><i>i</i></sup>'+math('f')+'<sup><i>j</i></sup> &ensp; Rotation on the left'],['fr',math('f')+'<sup><i>j</i></sup>'+math('r')+'<sup><i>i</i></sup> &ensp; Reflection on the left'],['st','Words in '+math('s')+' and '+math('t')]],S.notation)}
+      ${hasGraph()?'<h3>Graph nodes</h3>'+choices('nodes',[['both','Polygons with element labels'],['pictures','Polygons only'],['dots','Element labels only']],S.nodes):''}
+      ${G.rect?'':'<h3>Element labels</h3>'+choices('notation',[['rf',math('r')+'<sup><i>i</i></sup>'+math('f')+'<sup><i>j</i></sup> &ensp; Rotation on the left'],['fr',math('f')+'<sup><i>j</i></sup>'+math('r')+'<sup><i>i</i></sup> &ensp; Reflection on the left'],['st','Labels using '+math('s')+' and '+math('t')]],S.notation)}
       <label class="check"><input id="axes" type="checkbox" ${S.axes?'checked':''}>Show reflection axes</label>
       <p>Read products ${G.rtl?'right to left':'left to right'}. Changing labels keeps the same motions.</p>
       <button class="primary" data-action="close">Done</button>`,'options');
@@ -4739,6 +4760,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     expandTable:()=>expand($('#extra')),
     ideas,help,display,custom,
     explore:()=>activities.menu(currentShape),
+    challenges:()=>activities.menu(currentShape,true),
     cosets:()=>gallery.cosets(G,S.notation),
     readingOptions,
     togglePanel:()=>changeView(S.view==='both'?'graph':'both'),
@@ -4906,7 +4928,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     $('#gallery').hidden=!table;
     $('#gallery-nav').hidden=!activityShape;
     $('#activity').hidden=!activityShape||table;
-    $('#landing').hidden=$('#landing-gallery').hidden=!home;
+    $('#landing').hidden=$('#landing-menus').hidden=!home;
     $('#explorer').hidden=$('.tools').hidden=!shape;
     showExample(example?.title,example?.prompt);
     if(!shape)document.body.classList.remove('wide');
