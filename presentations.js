@@ -1,6 +1,6 @@
 // Interactive presentations for an involution acting on a rotation,
 // and for a pair of involutions. Zero period denotes an infinite graph.
-function showPresentations(ui,G,start){
+function showPresentations(ui,G,start,challenge=false){
   const {root,shapeTitle,hint,icon,pick}=ui;
   const sup=i=>String(i).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
   const power=i=>!i?'':i===1?'r':'r'+sup(i);
@@ -28,16 +28,16 @@ function showPresentations(ui,G,start){
     const a=alternating(Math.abs(len),+(len<0));
     return G.rtl?[...a].reverse().join(''):a;
   };
-  root.innerHTML=shapeTitle(G,'presentations','Group presentations','Change a relation and see which paths still close.')+
-    hint(G.n===3?'Load the chapter example. Switch off r³ = 1 and try both flip rules. When does the triangle open into an infinite ladder?':
+  root.innerHTML=shapeTitle(G,challenge?'present':'presentations',(challenge?'Find a minimal presentation':'Group presentations')+' · '+G.name,G.shape+' · '+G.size+' symmetries. Each equation must hold in '+G.name+'.')+
+    hint(challenge?'Get exactly '+G.size+' elements. Every relation must be necessary. Try switching off one at a time.':G.n===3?'Load the chapter example. Switch off r³ = 1 and try both flip rules. When does the triangle open into an infinite ladder?':
       'Start with no relations. Add equations one at a time until the graph has exactly '+G.size+' vertices.')+
     `<div class="lesson-grid" id="presentation">
       <section class="panel lab-editor">
-        <div class="sub-head"><h3>Generators and relations</h3><div><button data-lab="help">${icon('help',17)}Help</button></div></div>
+        <div class="sub-head"><h3>${G.name} · ${G.shape}</h3><div><button data-lab="help">${icon('help',17)}Help</button></div></div>
         <div class="lesson-body">
           <div id="pair-choice"></div>
           <div class="equation-band" id="formula"></div>
-          <div class="lab-line"><button data-lab="example">${G.n===3?'Load chapter example':'Load example'}</button>
+          <div class="lab-line"><button data-lab="example" ${challenge?'hidden':''}>${G.n===3?'Load chapter example':'Load example'}</button>
             <button data-lab="empty">Start free</button><button data-lab="undo">Undo edit</button></div>
           <form id="relation-form">
             <label for="relation-text">Relation in ${G.name} <small>· target order ${G.size}</small></label>
@@ -50,7 +50,8 @@ function showPresentations(ui,G,start){
           <div id="outcome" aria-live="polite"></div>
           <div id="proof"></div>
           <div class="lesson-links"><a href="#words/${G.name}">Words and paths →</a>
-          ${G.n!==3?'<a href="#presentations/Tri">Try the triangle example →</a>':''}</div>
+          <a href="#${challenge?'presentations':'present'}/${G.name}">${challenge?'Explore presentations':'Try the challenge'} →</a>
+          ${!challenge&&G.n!==3?'<a href="#presentations/Tri">Try the triangle example →</a>':''}</div>
         </div>
       </section>
       <section class="panel">
@@ -108,7 +109,8 @@ function showPresentations(ui,G,start){
     const note=redundant>=0?'Remove '+pMath(readable(active()[redundant]))+' and the group stays the same. Test again after each removal.':
       unsure?'Some rules could not be decided.':flags.length?'Removing any single rule changes the group.':'There are no rules to remove.';
     const reason=slide?'The flip rule and f² = 1 force r³ = 1.':!flags.length?'With no relations you have the free group on two generators.':M.reason;
-    find('#outcome').innerHTML=`<strong>${conclusion}</strong> <span class="verdict">${minimum}</span>
+    const goal=!challenge?'':correct?(redundant>=0?'Right group! Remove a redundant rule.':unsure?'Right group! Minimality is still undecided.':'Solved! Every relation is necessary.'):count===null?'Order still undecided.':'Keep going. Aim for '+G.size+' elements.';
+    find('#outcome').innerHTML=`${goal?'<p class="presentation-goal">'+goal+'</p>':''}<strong>${conclusion}</strong> <span class="verdict">${minimum}</span>
       <p>${note}</p><p>${mirrors&&M.kind==='rotation'?reason.replace(/\br\b/g,'s').replace('The flip','The second flip'):reason}</p>`;
     find('#proof').innerHTML=slide?`<details ${proof?'open':''}><summary>Why does r³ = 1 follow?</summary>
        <div class="proof-line">${pMath(proofRows[proof][0])}</div>

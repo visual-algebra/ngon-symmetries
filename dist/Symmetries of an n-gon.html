@@ -1185,6 +1185,14 @@ SOFTWARE.
 #landing .activity-menu a>span:first-child{width:46px}
 #landing .activity-menu small{font-size:13px}
 #saved-rules summary{font-size:14px;color:var(--green);cursor:pointer}
+.va-back{color:var(--forest);padding:7px;gap:4px;font-size:18px;border-radius:8px}
+.va-back span{font-size:13px}
+.va-back:hover{background:var(--mint)}
+.presentation-goal{font-weight:700;color:var(--forest)}
+@media(max-width:1150px){.tools .va-back span{display:none}}
+@media(max-width:765px){.tools .va-back{order:3}}
+@media(max-width:510px){.va-back span{display:none}.mast .tools .va-back{padding-inline:2px}}
+.mast{flex-wrap:wrap;height:auto;min-height:64px}
 
 </style>
   <style>
@@ -1251,13 +1259,13 @@ SOFTWARE.
       </a>
       <h1><a href="#" class="app-home" title="Home">Symmetries of an <i>n</i>-gon</a></h1>
       <button id="landing-gallery" class="gallery-link" data-action="explore" aria-haspopup="dialog" hidden><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
-      <nav id="gallery-nav" hidden>
+      <nav id="gallery-nav" hidden><button class="va-back" aria-label="Back" title="Back">← <span>Back</span></button>
         <a href="#"><span data-icon="home"></span>Home</a>
         <button class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
         <a id="to-explorer" href="#Sq"><span data-icon="graph"></span>Explorer</a>
       </nav>
       <div class="tools" hidden>
-        <a id="home-link" href="#" aria-label="Home" title="Choose a group"><span data-icon="home"></span>Home</a>
+        <button class="va-back" aria-label="Back" title="Back">← <span>Back</span></button><a id="home-link" href="#" aria-label="Home" title="Choose a group"><span data-icon="home"></span>Home</a>
         <button id="explore" class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
@@ -2629,7 +2637,7 @@ function createSubgroups(ui){
   function choose(next,record=true){
     if(record)undo.push(gens);
     gens=next;
-    if(!challenge)window.history.replaceState(null,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
+    if(!challenge)window.history.replaceState(window.history.state,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
     refresh();
   }
   function lightLattice(subgroup){
@@ -3321,7 +3329,7 @@ function presentationBall(M,names,rtl,walk,id){
 <script>
 // Interactive presentations for an involution acting on a rotation,
 // and for a pair of involutions. Zero period denotes an infinite graph.
-function showPresentations(ui,G,start){
+function showPresentations(ui,G,start,challenge=false){
   const {root,shapeTitle,hint,icon,pick}=ui;
   const sup=i=>String(i).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
   const power=i=>!i?'':i===1?'r':'r'+sup(i);
@@ -3349,16 +3357,16 @@ function showPresentations(ui,G,start){
     const a=alternating(Math.abs(len),+(len<0));
     return G.rtl?[...a].reverse().join(''):a;
   };
-  root.innerHTML=shapeTitle(G,'presentations','Group presentations','Change a relation and see which paths still close.')+
-    hint(G.n===3?'Load the chapter example. Switch off r³ = 1 and try both flip rules. When does the triangle open into an infinite ladder?':
+  root.innerHTML=shapeTitle(G,challenge?'present':'presentations',(challenge?'Find a minimal presentation':'Group presentations')+' · '+G.name,G.shape+' · '+G.size+' symmetries. Each equation must hold in '+G.name+'.')+
+    hint(challenge?'Get exactly '+G.size+' elements. Every relation must be necessary. Try switching off one at a time.':G.n===3?'Load the chapter example. Switch off r³ = 1 and try both flip rules. When does the triangle open into an infinite ladder?':
       'Start with no relations. Add equations one at a time until the graph has exactly '+G.size+' vertices.')+
     `<div class="lesson-grid" id="presentation">
       <section class="panel lab-editor">
-        <div class="sub-head"><h3>Generators and relations</h3><div><button data-lab="help">${icon('help',17)}Help</button></div></div>
+        <div class="sub-head"><h3>${G.name} · ${G.shape}</h3><div><button data-lab="help">${icon('help',17)}Help</button></div></div>
         <div class="lesson-body">
           <div id="pair-choice"></div>
           <div class="equation-band" id="formula"></div>
-          <div class="lab-line"><button data-lab="example">${G.n===3?'Load chapter example':'Load example'}</button>
+          <div class="lab-line"><button data-lab="example" ${challenge?'hidden':''}>${G.n===3?'Load chapter example':'Load example'}</button>
             <button data-lab="empty">Start free</button><button data-lab="undo">Undo edit</button></div>
           <form id="relation-form">
             <label for="relation-text">Relation in ${G.name} <small>· target order ${G.size}</small></label>
@@ -3371,7 +3379,8 @@ function showPresentations(ui,G,start){
           <div id="outcome" aria-live="polite"></div>
           <div id="proof"></div>
           <div class="lesson-links"><a href="#words/${G.name}">Words and paths →</a>
-          ${G.n!==3?'<a href="#presentations/Tri">Try the triangle example →</a>':''}</div>
+          <a href="#${challenge?'presentations':'present'}/${G.name}">${challenge?'Explore presentations':'Try the challenge'} →</a>
+          ${!challenge&&G.n!==3?'<a href="#presentations/Tri">Try the triangle example →</a>':''}</div>
         </div>
       </section>
       <section class="panel">
@@ -3429,7 +3438,8 @@ function showPresentations(ui,G,start){
     const note=redundant>=0?'Remove '+pMath(readable(active()[redundant]))+' and the group stays the same. Test again after each removal.':
       unsure?'Some rules could not be decided.':flags.length?'Removing any single rule changes the group.':'There are no rules to remove.';
     const reason=slide?'The flip rule and f² = 1 force r³ = 1.':!flags.length?'With no relations you have the free group on two generators.':M.reason;
-    find('#outcome').innerHTML=`<strong>${conclusion}</strong> <span class="verdict">${minimum}</span>
+    const goal=!challenge?'':correct?(redundant>=0?'Right group! Remove a redundant rule.':unsure?'Right group! Minimality is still undecided.':'Solved! Every relation is necessary.'):count===null?'Order still undecided.':'Keep going. Aim for '+G.size+' elements.';
+    find('#outcome').innerHTML=`${goal?'<p class="presentation-goal">'+goal+'</p>':''}<strong>${conclusion}</strong> <span class="verdict">${minimum}</span>
       <p>${note}</p><p>${mirrors&&M.kind==='rotation'?reason.replace(/\br\b/g,'s').replace('The flip','The second flip'):reason}</p>`;
     find('#proof').innerHTML=slide?`<details ${proof?'open':''}><summary>Why does r³ = 1 follow?</summary>
        <div class="proof-line">${pMath(proofRows[proof][0])}</div>
@@ -4039,6 +4049,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     const target=pic('<g stroke="#096659" stroke-width="3" fill="#e5f6f0"><circle cx="33" cy="37" r="26"/><circle cx="33" cy="37" r="16" fill="white"/><circle cx="33" cy="37" r="6" fill="#ffda76"/><path d="M33 37L62 8M54 6V16H64" fill="none"/></g>');
     const collection=pic([0,1,2].map((a)=>`<rect x="${7+8*a}" y="${5+8*a}" width="39" height="43" rx="6" fill="${['#b6dcfa','#ffe495','#d2f3e2'][a]}" stroke="#2e6c64" stroke-width="2"/>`).join('')+'<path d="M32 43L40 51L54 33" stroke="#007262" stroke-width="4" fill="none"/>');
     const rows=challenges?[
+      ['present','Find a minimal presentation','Give enough relations to define the group. Can you remove any?',pres],
       ['find','Find generators','Can you reach exactly the target subgroup?',target],
       ['triple','Find a minimal set of size 3','Generate Hex with three moves, each essential.',triple],
       ['minimal','Find all minimal generating sets','Collect sets in which every move is needed.',collection]
@@ -4050,7 +4061,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
       ['presentations','Group presentations','Add relations to the free group and watch the graph change.',pres]
     ];
     return rows.map(([page,name,question,art])=>{
-      const choose=home&&challenges||page==='graphs';
+      const choose=home&&challenges||['graphs','presentations','present'].includes(page);
       const suffix=page==='triple'?'/Hex':choose?'':'/'+(home&&['gallery','subgroups'].includes(page)?'Sq':shape.name);
       return `<a href="#${page}${suffix}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span><span aria-hidden="true">→</span></a>`;
     }).join('');
@@ -4077,7 +4088,14 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
   function show(page,group,lab,gens,values,overview){
     G=makeGroup(group.n,lab?.rtl);
     notation=lab?.notation==='fr'||(G.rtl&&lab?.notation!=='rf')?'fr':'rf';
-    if(page==='presentations')return showPresentations(shared,G,values);
+    if(page==='presentations'||page==='present'){
+      const challenge=page==='present';
+      if(!overview)return showPresentations(shared,G,challenge?'':values,challenge);
+      root.innerHTML=`<div class="challenge-intro"><h2>${challenge?'Find a minimal presentation':'Group presentations'}</h2>
+        <p>Choose a group first. Each relation you enter must be true in that group.</p>
+        <nav aria-label="Choose a group">${shapes.map(g=>`<a href="#${page}/${g.name}">${Draw.mini(g,0)}<b>${g.name}</b>${g.shape}<small>${g.size} symmetries</small></a>`).join('')}</nav></div>`;
+      return;
+    }
     if(page==='words')return showWords(shared,G,values);
     if(page==='triple')return subgroups.show(G,notation,[],page);
     if(page==='find'||page==='minimal')return overview?challengeChooser(shared,page):subgroups.show(G,notation,[],page);
@@ -4848,7 +4866,7 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     const wasTable=!$('#gallery').hidden;
     const [page,groupName,values]=id.split('/');
     const titles={graphs:'Cayley graph gallery',gallery:'Cayley tables and quotients',subgroups:'Generating sets and subgroups',
-      words:'Words, paths, and relations',presentations:'Group presentations',find:'Find generators',triple:'Find a minimal set of size 3',minimal:'Find all minimal generating sets'};
+      words:'Words, paths, and relations',presentations:'Group presentations',present:'Find a minimal presentation',find:'Find generators',triple:'Find a minimal set of size 3',minimal:'Find all minimal generating sets'};
     const activityShape=page==='triple'?shapes.find(g=>g.n===6):Object.hasOwn(titles,page)?
       shapes.find(g=>g.name.toLowerCase()===(groupName||(['words','presentations'].includes(page)?'tri':'sq'))):null;
     currentShape=activityShape||shape||shapes[2];
@@ -4905,6 +4923,16 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     window.scrollTo(0,0);
   }
   buildLanding();
+  // Direct links have no previous screen inside the app.
+  const nav=window.history;
+  if(!nav.state)nav.replaceState({entry:true},'');
+  for(const b of document.querySelectorAll('.va-back'))b.onclick=()=>{
+    if(!nav.state?.entry)return nav.back();
+    const page=location.hash.split('/')[0];
+    const picker=['#presentations','#present','#find','#minimal'].includes(page)&&location.hash.includes('/');
+    nav.replaceState({entry:true},'',picker?page:'#');
+    route();
+  };
   route();
   window.addEventListener('hashchange',route);
   new ResizeObserver(()=>{if(S&&hasGraph()&&canvas.clientWidth)showGraph()}).observe(canvas);

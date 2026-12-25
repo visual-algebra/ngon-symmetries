@@ -166,3 +166,11 @@
 #landing .activity-menu a>span:first-child{width:46px}
 #landing .activity-menu small{font-size:13px}
 #saved-rules summary{font-size:14px;color:var(--green);cursor:pointer}
+.va-back{color:var(--forest);padding:7px;gap:4px;font-size:18px;border-radius:8px}
+.va-back span{font-size:13px}
+.va-back:hover{background:var(--mint)}
+.presentation-goal{font-weight:700;color:var(--forest)}
+@media(max-width:1150px){.tools .va-back span{display:none}}
+@media(max-width:765px){.tools .va-back{order:3}}
+@media(max-width:510px){.va-back span{display:none}.mast .tools .va-back{padding-inline:2px}}
+.mast{flex-wrap:wrap;height:auto;min-height:64px}

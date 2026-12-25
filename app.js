@@ -621,7 +621,7 @@
     const wasTable=!$('#gallery').hidden;
     const [page,groupName,values]=id.split('/');
     const titles={graphs:'Cayley graph gallery',gallery:'Cayley tables and quotients',subgroups:'Generating sets and subgroups',
-      words:'Words, paths, and relations',presentations:'Group presentations',find:'Find generators',triple:'Find a minimal set of size 3',minimal:'Find all minimal generating sets'};
+      words:'Words, paths, and relations',presentations:'Group presentations',present:'Find a minimal presentation',find:'Find generators',triple:'Find a minimal set of size 3',minimal:'Find all minimal generating sets'};
     const activityShape=page==='triple'?shapes.find(g=>g.n===6):Object.hasOwn(titles,page)?
       shapes.find(g=>g.name.toLowerCase()===(groupName||(['words','presentations'].includes(page)?'tri':'sq'))):null;
     currentShape=activityShape||shape||shapes[2];
@@ -678,6 +678,16 @@
     window.scrollTo(0,0);
   }
   buildLanding();
+  // Direct links have no previous screen inside the app.
+  const nav=window.history;
+  if(!nav.state)nav.replaceState({entry:true},'');
+  for(const b of document.querySelectorAll('.va-back'))b.onclick=()=>{
+    if(!nav.state?.entry)return nav.back();
+    const page=location.hash.split('/')[0];
+    const picker=['#presentations','#present','#find','#minimal'].includes(page)&&location.hash.includes('/');
+    nav.replaceState({entry:true},'',picker?page:'#');
+    route();
+  };
   route();
   window.addEventListener('hashchange',route);
   new ResizeObserver(()=>{if(S&&hasGraph()&&canvas.clientWidth)showGraph()}).observe(canvas);

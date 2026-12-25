@@ -170,7 +170,7 @@ function createSubgroups(ui){
   function choose(next,record=true){
     if(record)undo.push(gens);
     gens=next;
-    if(!challenge)window.history.replaceState(null,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
+    if(!challenge)window.history.replaceState(window.history.state,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
     refresh();
   }
   function lightLattice(subgroup){
