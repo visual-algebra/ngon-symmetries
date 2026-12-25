@@ -87,7 +87,8 @@ const Draw = (()=>{
     return `<svg viewBox="-43 -43 86 86" class="subgroup-icon" aria-hidden="true">
       ${polygon(G,0,G.n===4?33:28,{small:true,overlay:axes.join('')})}${arrow}</svg>`;
   }
-  function stage(G,S) {
+  function stage(G,S,selecting=false) {
+    const action=selecting?'data-axis-pick':'data-move';
     const n=G.n, radius=G.rect?100:n===4?108:n===3?96:86;
     const axisList=G.elements.slice(n).sort((a,b)=>Number(S.gens.includes(a))-Number(S.gens.includes(b)));
     const axes=axisList.map(a=>{
@@ -97,20 +98,20 @@ const Draw = (()=>{
       const word=G.word(a,S.notation), fg=color(G,a);
       const active = S.gens.includes(a);
       const size=S.notation==='st'&&n>=7?18:23;
-      return `<g data-move="${a}" class="axis ${active?'main-axis':''}" role="button" tabindex="0" aria-label="Reflect across ${letters(word)}">
+      return `<g ${action}="${a}" class="axis ${active?'main-axis':''}" role="button" tabindex="0" aria-label="Reflect across ${letters(word)}">
         <title>Reflect across ${letters(word)}</title>
         <path class="target" d="M${-x} ${-y}L${x} ${y}"/>
         <path class="dash" d="M${-x} ${-y}L${x} ${y}" stroke="${fg}" stroke-width="${active?2.5:2.1}" stroke-dasharray="7 6"/>
         <rect x="${lx-max(14,word.length*size*.23)}" y="${ly-14}" width="${max(28,word.length*size*.46)}" height="28" fill="transparent"/>
         ${text(word,lx,ly,size,textColor(G,a))}</g>`;
     }).join('');
-    const c=color(G,1), turn=`<g class="turn" data-move="1" tabindex="0" role="button" aria-label="Rotate counterclockwise">
+    const c=color(G,1), turn=`<g class="turn" ${action}="1" tabindex="0" role="button" aria-label="Rotate counterclockwise">
       <title>Rotate counterclockwise</title>
       <path class="target" d="M151 66 Q181 44 177 13"/>
       <path d="M151 66 Q181 44 177 13" fill="none" stroke="${c}" stroke-width="2.7" stroke-linecap="round"/>
       <path d="M174 5 L172 21 L184 17 Z" fill="${c}"/>${text('r',188,52,25,c)}</g>`;
     return `<svg viewBox="-211 -151 422 290" aria-label="Apply a symmetry to the ${G.shape.toLowerCase()}">
-      ${S.axes?axes:''}<g id="figure" data-radius="${radius}">${polygon(G,S.current,radius)}</g>
+      ${S.axes?axes:''}<g id="${selecting?'reference-figure':'figure'}" data-radius="${radius}">${polygon(G,S.current,radius)}</g>
       ${turn}</svg>`;
   }
   function layout(G,S,aspect) {

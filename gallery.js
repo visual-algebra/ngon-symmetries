@@ -18,21 +18,21 @@ function createTableGallery({shapes,icon,modal,openTable}) {
   const m=a=>math(word(a));
   const name=h=>h.members.length===1?'C₁':h.members.length===G.size?'G':
     '⟨'+h.gens.map(a=>letters(word(a))).join(', ')+'⟩';
-  const title=h=>h.members.length===1?'<i>C</i><sub>1</sub>':h.members.length===G.size?'<i>G</i>':
-    '⟨'+h.gens.map(m).join(', ')+'⟩';
-  function description(h) {
+  const title=(h,format=m,group=G)=>h.members.length===1?'<i>C</i><sub>1</sub>':h.members.length===group.size?'<i>G</i>':
+    '⟨'+h.gens.map(format).join(', ')+'⟩';
+  function description(h,group=G) {
     if(!h.gens.length)return 'Identity only';
-    if(h.members.length===G.size)return 'All symmetries';
-    const mirrors=h.members.filter(a=>a>=G.n);
+    if(h.members.length===group.size)return 'All symmetries';
+    const mirrors=h.members.filter(a=>a>=group.n);
     if(!mirrors.length){
       if(h.members.length===2)return 'Half-turn';
-      return h.members.length===G.n?'All rotations':'Rotations by multiples of '+360/h.members.length+'°';
+      return h.members.length===group.n?'All rotations':'Rotations by multiples of '+360/h.members.length+'°';
     }
     if(mirrors.length>1)return (mirrors.length===2?'Half-turn':'Rotations')+' and '+mirrors.length+' mirrors';
-    if(G.rect)return mirrors[0]===2?'Horizontal flip':'Vertical flip';
-    if(G.n%2)return 'Mirror through a vertex';
-    const reflect=Draw.motion(G,mirrors[0],1);
-    const fixesVertex=Draw.corners(G.n,1).some(p=>{
+    if(group.rect)return mirrors[0]===2?'Horizontal flip':'Vertical flip';
+    if(group.n%2)return 'Mirror through a vertex';
+    const reflect=Draw.motion(group,mirrors[0],1);
+    const fixesVertex=Draw.corners(group.n,1).some(p=>{
       const [x,y]=reflect(p);
       return Math.hypot(p[0]-x,p[1]-y)<1e-6;
     });
@@ -83,7 +83,8 @@ function createTableGallery({shapes,icon,modal,openTable}) {
   }
 
   // The same grid scales from a thumbnail to an enlarged table.
-  function grid(cluster,large=false) {
+  function grid(cluster,large=false,context={G,notation,byElement}) {
+    const {G,notation,byElement}=context;
     const {order,blocks}=cluster, k=blocks[0].length;
     const N=G.size+1,unit=40,w=N*unit;
     const font=G.rect?22:19;
@@ -95,7 +96,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       const fill=c===null?'#f0f4f4':tableColor(c,cluster,byElement);
       const x=j*unit,y=i*unit;
       cells+=`<rect x="${x}" y="${y}" width="40" height="40" fill="${fill}" fill-opacity="${header?1:.81}"${large&&!header?` data-product="${a},${b}"`:''}/>`;
-      if(header||large||entries)labels+=Draw.text(c===null?'·':word(c),x+20,y+20,font,header?'#102731':'#21343e');
+      if(header||large||entries)labels+=Draw.text(c===null?'·':G.word(c,notation),x+20,y+20,font,header?'#102731':'#21343e');
     }));
     for(let i=1;i<N;i++){
       const header=i===1,edge=(i-1)%k===0&&k>1;
@@ -114,7 +115,8 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     let note=family.length===1?'One of a kind':family.length+' of this kind';
     if(!all&&lead&&family.length>1){
       note=`<button data-family="${h.id}" aria-expanded="${open}">${open?'Show one':family.length===2?'Show both of this kind':'Show all '+family.length+' of this kind'}${icon('chevron',14)}</button>`;
-    }else if(solid)note=icon('check',16)+'Solid blocks';
+    }else if(!all&&!lead)note='Same kind as '+title(family[0]);
+    else if(solid)note=icon('check',16)+'Solid blocks';
     return `<article class="table-card${solid?' solid':''}">
       <button data-table="${h.id}" aria-haspopup="dialog" aria-label="Enlarge ${name(h)} · ${description(h)}${solid?' · Solid blocks':''}">
         <span class="card-top">${Draw.subgroupIcon(G,h)}
@@ -125,6 +127,10 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       <div class="family-size">${note}</div>
     </article>`;
   }
+  const phone=matchMedia('(max-width:620px)'),tablet=matchMedia('(max-width:950px)');
+  for(const query of [phone,tablet])query.addEventListener('change',()=>{
+    if(!root.hidden&&expanded.size&&!all)drawCards();
+  });
   function drawCards(){
     // A singleton conjugacy class means exactly that H is normal.
     const sections=new Map();
@@ -134,49 +140,78 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       const h=family[0],size=h.members.length;
       const key=size===1||size===G.size?'endpoints':size;
       if(!sections.has(key))sections.set(key,[]);
-      for(const item of all||expanded.has(h.id)?family:[h]){
-        sections.get(key).push(card(item,family));
+      sections.get(key).push(family);
+    }
+    // Finish the row before inserting a family so its neighbors stay put.
+    const columns=phone.matches?1:tablet.matches?2:3;
+    function extras(family,index){
+      const h=family[0];
+      if(all||family.length===1||!expanded.has(h.id))return '';
+      const count=family.length-1;
+      return `<section class="family-strip" style="--source-column:${index+1}" aria-labelledby="family-${h.id}">
+        <h4 id="family-${h.id}">${count===1?'One more table':count+' more tables'} of the same kind as ${title(h)}</h4>
+        <div class="card-grid">${family.slice(1).map(item=>card(item,family)).join('')}</div>
+      </section>`;
+    }
+    let html='',pending='';
+    for(const [size,group] of sections){
+      if(size==='endpoints')continue;
+      const label='Subgroups of order '+size;
+      const cards=group.flatMap(f=>all?f.map(h=>card(h,f)):[card(f[0],f)]);
+      const single=cards.length===1;
+      html+=`<section class="table-section${single?' single':''}"><h3>${label}</h3><div class="card-grid">`;
+      for(let i=0;i<cards.length;i+=columns){
+        html+=cards.slice(i,i+columns).join('');
+        if(!all){
+          const strip=group.slice(i,i+columns).map(extras).join('');
+          if(single&&columns>1)pending+=strip;
+          else html+=strip;
+        }
       }
+      html+='</div></section>';
     }
-    const section=(label,cards)=>`<section class="table-section${cards.length===1?' single':''}">
-      <h3>${label}</h3><div class="card-grid">${cards.join('')}</div>
-    </section>`;
-    let html='';
-    for(const [size,cards] of sections)if(size!=='endpoints'){
-      html+=section('Subgroups of order '+size,cards);
-    }
-    html+=section('The identity subgroup and the whole group',sections.get('endpoints'));
+    html+=pending+'<section class="table-section"><h3>The identity subgroup and the whole group</h3><div class="card-grid">'+
+      sections.get('endpoints').map(f=>card(f[0],f)).join('')+'</div></section>';
     root.querySelector('.gallery-results').innerHTML=html;
     visible=[...root.querySelectorAll('[data-table]')].map(el=>G.subgroups[+el.dataset.table]);
     root.querySelector('.shown-count').textContent=visible.length+' of '+G.subgroups.length;
   }
-  function enlarge(id){
+  // A standalone table keeps its own context, independent of the gallery.
+  function preview(group,style,h){
+    enlarge(h.id,{G:group,notation:style,side:group.rtl?'left':'right',byElement:false,visible:[h]});
+  }
+  function enlarge(id,context={G,notation,side,byElement,visible}){
+    const {G,notation,side,byElement,visible}=context;
+    const m=a=>math(G.word(a,notation));
     const h=G.subgroups[id], pos=visible.indexOf(h),cluster=G.clusters(h.members,side);
-    const heading=`<span class="group-name">${title(h)}</span> <span>${G.name} · ${description(h)}</span>`;
+    const heading=`<span class="group-name">${title(h,m,G)}</span> <span>${G.name} · ${description(h,G)}</span>`;
     const total=visible.length;
+    const local=total===1;
+    const action=local?'':`<button class="primary" data-open-table="${h.id}">Open in explorer →</button>`;
+    const paging=local?'':`<div class="detail-nav">
+        <button data-step="-1">← Previous</button>
+        <span>${pos+1} of ${total}</span>
+        <button data-step="1">Next →</button>
+      </div>`;
     modal(heading,`<div class="table-detail">
         <div class="detail-grid">
-          <div class="grid-window" tabindex="0" role="group" aria-label="Multiplication table. Use arrow keys to inspect products.">${grid(cluster,true)}</div>
+          <div class="grid-window" tabindex="0" role="group" aria-label="Multiplication table. Use arrow keys to inspect products.">${grid(cluster,true,context)}</div>
           <div class="readout"><div class="product-hint" aria-live="polite">Choose a cell to see its product.</div>
           <button data-magnify aria-pressed="false">Zoom in</button></div>
         </div>
-        <div class="detail-key"><button class="primary" data-open-table="${h.id}">Open in explorer →</button>
-          <h3>${side==='right'?'Left cosets '+math('gH'):'Right cosets '+math('Hg')}</h3>
-          <p>Each set gives a group of rows and columns. ${byElement?'Each element has its own color.':'Each set has its own color.'}</p>
+        <div class="detail-key">${action}
+          <h3>${local?'Groups of moves':side==='right'?'Left cosets '+math('gH'):'Right cosets '+math('Hg')}</h3>
+          <p>${local?'The first color shows your subgroup. Each color groups the moves you can reach from one another using your generators.':'Each set gives a group of rows and columns. '+(byElement?'Each element has its own color.':'Each set has its own color.')}</p>
           <div class="coset-key">${cluster.blocks.map((block,i)=>`<div>
             <b>${!i?math('H'):side==='right'?m(block[0])+'H':'H'+m(block[0])}</b>
             <span style="${byElement?'':'background:'+Draw.washes[i]}">${block.map(a=>`<span style="${byElement?'background:'+tableColor(a,cluster,true):''}">${m(a)}</span>`).join('')}</span>
           </div>`).join('')}</div>
         </div>
       </div>
-      <div class="detail-nav">
-        <button data-step="-1">← Previous</button>
-        <span>${pos+1} of ${total}</span>
-        <button data-step="1">Next →</button>
-      </div>`,'table-zoom');
+      ${paging}`,'table-zoom');
     const dialog=document.querySelector('#dialog');
     dialog.scrollTop=0;
-    dialog.querySelector('[data-open-table]').onclick=()=>openTable(G,{group:id,side,byElement});
+    if(!local)dialog.querySelector('[data-open-table]').onclick=()=>openTable(G,{group:id,side,byElement});
     for(const button of dialog.querySelectorAll('[data-step]'))button.onclick=()=>{
       const delta=+button.dataset.step;
       enlarge(visible[(pos+delta+total)%total].id);
@@ -273,7 +308,14 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       const id=+d.family;
       if(expanded.has(id))expanded.delete(id);else expanded.add(id);
       drawCards();
-      root.querySelector('[data-family="'+id+'"]').focus({preventScroll:true});
+      const source=root.querySelector('[data-family="'+id+'"]');
+      source.focus({preventScroll:true});
+      const heading=root.querySelector('#family-'+id);
+      if(heading){
+        // Reveal enough of the new table to show where the family continues.
+        const delta=heading.getBoundingClientRect().top+Math.min(240,innerHeight*.45)-innerHeight;
+        if(delta>0)window.scrollBy(0,delta);
+      }
       return;
     }
     if(d.setting==='family'){all=!!+d.index;expanded.clear()}
@@ -291,5 +333,5 @@ function createTableGallery({shapes,icon,modal,openTable}) {
   root.addEventListener('change',event=>{
     if(event.target.id==='entries'){entries=event.target.checked;drawCards()}
   });
-  return {show,cosets};
+  return {show,cosets,preview};
 }

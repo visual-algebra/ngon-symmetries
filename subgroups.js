@@ -4,7 +4,7 @@ function latticeDrawing(G,notation,geometry){
   const {n,subgroups}=G;
   const orders=[...new Set(subgroups.map(h=>h.members.length))].sort((a,b)=>b-a);
   const w=n===8?792:n>=6?750:600;
-  const pitch=Math.max(geometry?134:98,390/(orders.length-1));
+  const pitch=Math.max(geometry?168:142,476/(orders.length-1));
   const height=pitch*(orders.length-1)+112;
   const rowY=row=>58+row*pitch;
   const points=[];
@@ -69,8 +69,8 @@ function latticeDrawing(G,notation,geometry){
     const width=whole?88:!h.gens.length?58:h.gens.length===2?114:small?73:84;
     const size=geometry?88:42,base=geometry?24:0;
     const picture=geometry?Draw.subgroupIcon(G,h).replace('<svg ','<svg x="-28" y="-43" width="56" height="56" '):'';
-    const text=whole?`<text text-anchor="middle" y="${base+7}" font-size="21" font-weight="650">${label}</text>`:
-      Draw.text(label,0,base,small?21:23);
+    const text=whole?`<text text-anchor="middle" y="${base+7}" font-size="25" font-weight="650">${label}</text>`:
+      Draw.text(label,0,base,small?25:27);
     return `<g data-h="${h.id}" transform="translate(${x} ${y})" role="button" tabindex="0"
       aria-label="${Draw.letters(label)}, order ${h.members.length}">
       <rect x="${-width/2}" y="${-size/2}" width="${width}" height="${size}" rx="${geometry?12:20}"/>
@@ -82,7 +82,7 @@ function latticeDrawing(G,notation,geometry){
     <g class="containments">${lines}</g>${nodes}</svg>`;
 }
 
-function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,pick}){
+function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,shapeTitle,hint,pick,generatorLabel}){
   const {math,letters}=Draw;
   const tasks={
     Rect:'Pick any two different flips. Can you make the half-turn? What changes if you select it too?',
@@ -101,13 +101,14 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
   const panel=()=>root.querySelector('#generator-panel');
   function show(group,style,initial){
     G=group;notation=style;gens=initial;undo=[];
-    root.innerHTML=shapeTitle(G,'subgroups','Explore subgroups','Choose moves to see what they generate, or select a subgroup on the lattice.')+
+    root.innerHTML=shapeTitle(G,'subgroups','Explore subgroups','Select moves or click the axes. Follow the edges from home to see what you can reach.')+
       hint(tasks[G.name])+`<div class="sub-layout">
       <section class="panel" id="generator-panel">
         <div class="sub-head"><h3>Choose generators</h3>
           <div><button data-undo>${icon('undo',15)}Undo</button><button data-clear>${icon('reset',15)}Clear</button></div>
         </div>
         <div class="sub-body">
+          <div id="axis-reference"></div>
           <div class="sub-options">${pick('Generation mode',[['instant','Instant'],['steps','Step by step']],stepping?'steps':'instant')}
           <button class="learn" data-how aria-label="How generation works">${icon('help',18)}</button></div>
           <div id="generator-grid" data-count="${G.n}" style="--columns:${G.n}" role="group" aria-label="Generators">
@@ -117,12 +118,18 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
           <div class="sub-key"><span>Selected</span><span>Generated</span><span>Not reached</span></div>
           <div class="generated-summary" aria-live="polite"></div>
           <div id="growth"></div>
-          <div id="derivation"></div>
           <button data-redundancy>Can I remove a generator? ${icon('chevron',15)}</button>
           <div id="removal" role="status"></div>
         </div>
-        <nav class="sub-links"><a id="show-generated-graph">${icon('graph',16)}View Cayley graph</a>
-          <a id="show-generated-table">${icon('grid',16)}View Cayley table</a>
+      </section>
+      <section id="live-panel" class="panel">
+        <div class="sub-head"><h3>Cayley graph</h3><div>
+          <button data-zoom-live aria-label="Enlarge Cayley graph" title="Enlarge Cayley graph">${icon('expand')}</button></div>
+        </div>
+        <div id="live-graph"></div>
+        <div id="derivation"></div>
+        <nav class="sub-links"><button id="show-generated-graph" data-zoom-live aria-haspopup="dialog">${icon('graph',16)}Enlarge graph</button>
+          <button id="show-generated-table" data-preview-table aria-haspopup="dialog">${icon('grid',16)}View Cayley table</button>
           <button data-open-generated>Open in explorer →</button></nav>
       </section>
       <section id="lat-panel" class="panel">
@@ -134,6 +141,7 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
         <div class="lat-key"><span>Generated subgroup</span><span>Contained subgroup</span></div>
       </section></div>`;
     root.querySelector('.lat-window').innerHTML=latticeDrawing(G,notation,geometry);
+    root.querySelector('#axis-reference').innerHTML=Draw.stage(G,{gens,axes:true,current:0,notation},true);
     connect();
     refresh();
   }
@@ -145,8 +153,6 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
     panel().querySelector('[data-undo]').disabled=!undo.length;
     panel().querySelector('[data-clear]').disabled=!gens.length;
     panel().querySelector('[data-redundancy]').disabled=!gens.length;
-    panel().querySelector('#show-generated-graph').href='#graphs/'+G.name+'/'+(gens.join(',')||'-');
-    panel().querySelector('#show-generated-table').href='#gallery/'+G.name+'/'+H.id;
     paint();
   }
   function choose(next,record=true){
@@ -177,10 +183,39 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
       b.setAttribute('aria-label',letters(word(a))+', '+status);
     }
   }
+  function liveGraph(preview){
+    const moves=preview?preview.gens:gens;
+    const paths=preview?G.paths(moves):routes;
+    const seen=a=>paths.has(a)&&(preview||!stepping||paths.get(a).length<=step);
+    for(const axis of root.querySelectorAll('[data-axis-pick]')){
+      const active=moves.includes(+axis.dataset.axisPick);
+      axis.classList.toggle('main-axis',active);
+      axis.setAttribute('aria-pressed',active);
+    }
+    const graph=root.querySelector('#live-graph');
+    const legend=moves.length?generatorLabel(G,moves,notation):'Choose a move to add its edges.';
+    graph.innerHTML=Atlas.svg(G,moves,{fixed:true,notation})+
+      `<div class="atlas-keys">${legend}</div>`;
+    for(const node of graph.querySelectorAll('[data-vertex]')){
+      const a=+node.dataset.vertex;
+      node.classList.toggle('away',!seen(a));
+      node.classList.toggle('new-step',!!(!preview&&stepping&&step&&paths.get(a)?.length===step));
+    }
+    for(const edge of graph.querySelectorAll('[data-link]')){
+      const [a,b]=edge.dataset.link.split(' ').map(Number);
+      edge.classList.toggle('remote',!seen(a)||!seen(b));
+    }
+  }
   function derivation(a){
-    const box=panel().querySelector('#derivation');
+    const diagram=root.querySelector('#live-graph');
+    diagram.querySelectorAll('.on-route').forEach(el=>el.classList.remove('on-route'));
+    for(const node of root.querySelectorAll('#live-graph [data-vertex]')){
+      node.classList.toggle('is-tracked',+node.dataset.vertex===a);
+    }
+    for(const axis of root.querySelectorAll('[data-axis-pick]'))axis.classList.toggle('linked',+axis.dataset.axisPick===a);
+    const box=root.querySelector('#derivation');
     if(a===undefined){
-      box.innerHTML='Point to a move or focus it to see a shortest word.';
+      box.innerHTML='Point to a move to trace a shortest path from home.';
       return;
     }
     const path=routes.get(a);
@@ -190,7 +225,11 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
     const factors=G.rtl?[...path].reverse():path;
     let state=0;
     const frames=[Draw.mini(G,0),...path.map(g=>{
+      const from=state;
       state=G.mul(state,g);
+      // Involutions have just one SVG edge, shared by both directions.
+      const ends=G.order(g)===2&&from>state?[state,from]:[from,state];
+      diagram.querySelector('[data-link="'+ends.join(' ')+' '+g+'"]').classList.add('on-route');
       return `<span>${m(g)}<br>→</span>${Draw.mini(G,state)}`;
     })];
     box.innerHTML=`<div class="word-result">${m(a)} ${path.length===1?'is a selected generator.':' = '+factors.map(m).join(' · ')} </div>
@@ -198,7 +237,7 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
   }
   function paint(preview){
     const el=panel();
-    lightBoard(preview);lightLattice(preview||H);
+    lightBoard(preview);lightLattice(preview||H);liveGraph(preview);
     const size=preview?.members.length??routes.size;
     el.querySelector('.generated-summary').innerHTML=`<span>${preview?'Preview ':' '}${groupLabel(preview?preview.gens:gens)}</span>
       <strong>${size} of ${G.size} elements</strong>`;
@@ -213,7 +252,7 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
         <button data-next-step ${step>waves?'disabled':''}>Next step →</button></div>
         <div>${step===0?'Start with the identity '+m(0)+'.':!added.length?'No new moves. The subgroup is complete.':'New at this step &nbsp;'+added.map(m).join(',  ')}</div>`;
     }
-    if(preview)el.querySelector('#derivation').innerHTML='<div>Members &nbsp; '+preview.members.map(m).join(',  ')+'</div>';
+    if(preview)root.querySelector('#derivation').innerHTML='<div>Members &nbsp; '+preview.members.map(m).join(',  ')+'</div>';
     else derivation();
     el.querySelector('[data-redundancy]').setAttribute('aria-expanded',!!redundant);
     el.querySelector('#removal').innerHTML=!redundant?'':redundant.length?
@@ -240,11 +279,11 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
   function connect(){
     const win=root.querySelector('.lat-window');
     latticeEvents(win,false);
-    const grid=root.querySelector('#generator-grid');
+    const grid=root.querySelector('.sub-layout');
     for(const event of ['pointerover','pointerout','focusin','focusout'])grid.addEventListener(event,e=>{
-      const b=e.target.closest('[data-pick]');
+      const b=e.target.closest('[data-pick],[data-axis-pick],[data-vertex]');
       if(!b||b.contains(e.relatedTarget))return;
-      derivation(event==='pointerover'||event==='focusin'?+b.dataset.pick:undefined);
+      derivation(event==='pointerover'||event==='focusin'?+(b.dataset.pick??b.dataset.axisPick??b.dataset.vertex):undefined);
     });
     root.querySelector('#geometry').onchange=e=>{
       geometry=e.target.checked;
@@ -253,6 +292,12 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
     };
   }
   root.addEventListener('click',e=>{
+    const target=e.target.closest('[data-axis-pick],[data-vertex]');
+    if(target&&panel()){
+      const a=target.dataset.axisPick??target.dataset.vertex;
+      panel().querySelector('[data-pick="'+a+'"]').click();
+      return;
+    }
     const button=e.target.closest('button');
     if(!button||!panel())return;
     const d=button.dataset;
@@ -280,6 +325,10 @@ function createSubgroups({root,dialog,icon,modal,openGenerators,shapeTitle,hint,
     else if(d.how!==undefined)modal('How generation works',`<p>The selected moves are your <b>generators</b>. You can use them as often as you like, in any order. All the moves you can make this way form a <b>subgroup</b>.</p>
       <p>Start at the identity. At each step, try one more generator from every move you just reached. When there is nothing new, you have found the whole subgroup.</p>
       <p>Gold on the lattice shows the final subgroup even as you work through the steps. Read products ${G.rtl?'right to left':'left to right'}.</p>`);
+    else if(d.previewTable!==undefined)previewTable(G,notation,H);
+    else if(d.zoomLive!==undefined){
+      modal('Cayley graph · '+G.name,'<div class="live-zoom">'+root.querySelector('#live-graph').innerHTML+'</div>','graph-zoom');
+    }
     else if(d.zoomLattice!==undefined){
       modal('Subgroup lattice · '+G.name,`<div class="lat-window">${root.querySelector('.lat-window').innerHTML}</div><p>Select a node to use its generators.</p>`,'lat-zoom');
       latticeEvents(dialog.querySelector('.lat-window'),true);

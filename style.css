@@ -386,23 +386,17 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
 #landing a{border-top:1px solid var(--line);padding:8px 6px;color:var(--forest);gap:16px;font-size:16px}
 #landing svg{width:54px;flex:none}
 #landing small{display:block;color:var(--soft);font-size:14px;font-weight:400;line-height:1.5}
-#landing span:first-of-type{flex:1}
+#directory span:first-of-type{flex:1}
 #landing span:last-child{font:22px Georgia,serif}
 #directory b{width:3em;font:19px Book,serif}
-#starters svg{width:76px}
-#starters a{font-size:18px}
-#starters small{margin-top:5px}
-#starters i{font:17px Letter,serif}
 @media(max-width:1120px){
  #home-link{font-size:0;gap:0}
  #landing section{padding:16px 16px 8px}
  #landing a{gap:10px}
- #starters svg{width:55px}
 }
 @media(max-width:840px){
  #landing{grid-template-columns:1fr;margin:16px auto;max-width:580px}
  #landing h2{font-size:23px}
- #starters a{padding-block:16px}
  .mast{flex-wrap:wrap;height:auto;padding-block:10px}
 }
 @media(max-width:765px){
@@ -643,3 +637,6 @@ dialog.table-zoom{width:min(950px,96vw);max-height:95svh}
  .gallery-setting .segmented button>.math{display:none}
  .card-top{gap:5px}
 }
+
+h1 .app-home{display:inline;font:inherit;letter-spacing:inherit;color:inherit;background:none;padding:0;margin:0;border:0;white-space:inherit;text-decoration:none;cursor:pointer}
+h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em}

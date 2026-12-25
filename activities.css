@@ -6,9 +6,6 @@
 .activity-menu a>span:nth-child(2){flex:1}
 .activity-menu small{display:block;font-size:13px;line-height:1.45;font-weight:400;color:var(--soft);margin-top:4px}
 .activity-picker a{padding:14px 6px;border-top:1px solid var(--line)}
-#home-activities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px auto 0;max-width:1120px;gap:16px}
-#home-activities a{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;gap:10px}
-#home-activities a:hover,.activity-menu a:hover{background:#effaf7;border-color:#82b8ad}
 #gallery-nav .gallery-link{background:white}
 #gallery-nav .gallery-link:hover{background:var(--mint)}
 #view .view-head{gap:6px}
@@ -130,9 +127,9 @@
 .containments .within path{stroke:#21957e;stroke-width:3.5}
 .containments path.bridge{stroke:white;stroke-width:6}
 .lat-svg [data-h]{cursor:pointer;outline:none}
-.lat-svg [data-h] rect{fill:#fff;stroke:#849da8;stroke-width:1.8}
+.lat-svg [data-h] rect{stroke:none;fill:white}
 .lat-svg [data-h] .subgroup-icon{width:56px;height:56px}
-.lat-svg .within rect{fill:#daf5e9;stroke:#249780}
+.lat-svg [data-h].within text{fill:#00705f}
 .lat-svg [data-h][aria-pressed=true] rect{fill:#fff4c0;stroke:#edb20f;stroke-width:4.5}
 .lat-svg [data-h]:hover rect,.lat-svg [data-h]:focus-visible rect,.lat-svg [data-h].preview rect{stroke:#007a70;stroke-width:4}
 .lat-key{border-top:1px solid var(--line);padding:17px 12px}
@@ -169,21 +166,12 @@
  .atlas-options .segmented button{padding-inline:11px}
  #graph-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .graph-stats{font-size:12px;padding-inline:12px}
- #home-activities{gap:9px}
- #home-activities a{flex-direction:column;text-align:center;font-size:0}
- #home-activities a>span:nth-child(2){font-size:15px}
 }
 @media(max-width:890px){
  .sub-layout{grid-template-columns:minmax(0,1fr)}
  #generator-grid{grid-template-columns:repeat(var(--columns),minmax(0,1fr))!important}
  .lat-svg{max-height:none}
  #lat-panel .lat-svg{min-width:0!important}
-}
-@media(max-width:840px){
- #home-activities{max-width:580px;margin-top:12px}
- #home-activities a{padding:10px;gap:6px}
- #home-activities a>span:nth-child(2){font-size:13px}
- #home-activities small{display:none}
 }
 @media(max-width:768px){
  #activity{padding-block:14px}
@@ -226,8 +214,6 @@
  .sub-key,.lat-key{gap:8px;font-size:11px}
  .sub-options .segmented button{padding-inline:9px}
  .sub-head button{font-size:12px}
- #home-activities a{padding-inline:5px}
- #home-activities a>span:nth-child(2){font-size:12px}
  #gallery-nav .icon:last-child{display:none}
  .graph-jump button,.graph-jump a{padding:8px;font-size:12px}
  .atlas-options .segmented button{padding-inline:5px}
@@ -241,3 +227,68 @@
  .sub-key,.lat-key{gap:5px;font-size:10.5px}
  .step-tools{font-size:12px}
 }
+#landing .activity-menu a{font-size:18px;padding-block:16px}
+#landing .activity-menu small{margin-top:4px}
+#landing .activity-menu svg{width:100%}
+@media(max-width:480px){
+ #landing .activity-menu a{font-size:16px}
+ #landing .activity-menu a>span:first-child{width:43px}
+}
+.family-strip{grid-column:1/-1;background:#e5f4f0;border:1px solid #9bcdc0;padding:14px;border-radius:14px;min-width:0}
+.family-strip h4{font-size:15px;margin:0 0 12px;color:var(--forest)}
+.family-strip h4 .math{font-size:19px}
+.family-strip .family-size{min-height:32px;color:var(--forest)}
+.table-card:has([data-family][aria-expanded=true]){border-color:#299780;box-shadow:0 0 0 1px #299780}
+.family-size:has([aria-expanded=true]){background:#e5f4f0;border-radius:0 0 13px 13px}
+.family-strip .table-card:only-child{grid-column:var(--source-column)}
+/* Keep the reference, generators, graph and lattice visible together. */
+#activity:has(#live-panel){max-width:1580px}
+.sub-layout{grid-template-columns:minmax(355px,30fr) minmax(325px,29fr) minmax(0,41fr);gap:12px}
+.sub-layout .sub-head{padding:9px 12px;gap:4px}
+.sub-layout .sub-head h3{font-size:17px}
+.sub-layout .sub-head button{padding:5px;font-size:13px}
+.sub-layout .sub-body{padding:6px 12px}
+#axis-reference svg{display:block;width:100%;max-height:215px;margin:auto}
+#axis-reference .main-axis .dash,#axis-reference .axis:hover .dash{stroke-width:4}
+#axis-reference .axis:not(.main-axis) .dash{opacity:.6}
+#axis-reference .main-axis text{font-weight:bold}
+#live-graph{margin:auto 0 0;padding:12px 6px 0}
+#live-graph .atlas-keys,.live-zoom .atlas-keys{justify-content:center;min-height:40px;font-size:18px;text-align:center}
+#live-graph .atlas-drawing{max-height:405px}
+#live-panel .sub-links{padding-inline:5px;gap:5px}
+#live-panel #derivation{padding-inline:10px;min-height:118px;border-top:1px solid var(--line)}
+#live-panel .sub-links a,#live-panel .sub-links button{padding:7px;font-size:12px}
+#live-panel .word-film svg{width:34px}
+#live-graph .remote,.live-zoom .remote{opacity:.26}
+#live-graph .new-step circle,.live-zoom .new-step circle{fill:#aef2df;stroke:var(--green);stroke-width:4}
+.live-zoom .atlas-vertex{cursor:default}
+#generator-grid{gap:4px}
+#generator-grid button{min-height:62px}
+#generator-grid .math{font-size:18px}
+.sub-key{font-size:11px;gap:8px}
+.lat-svg [data-h][aria-pressed=true] text{fill:var(--ink)}
+.lat-svg .orders,.lat-svg .orders text:first-child{font-size:21px}
+.lat-key span:last-child:before{background:#00705f;border-color:#00705f}
+@media(max-width:1120px){
+ .sub-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lat-panel{grid-column:1/-1}
+ #lat-panel .lat-svg{max-width:820px;min-width:0!important}
+}
+@media(min-width:1121px){
+ #lat-panel .lat-svg{min-width:0!important;max-height:none}
+ #generator-grid[data-count="8"] .math{font-size:16px}
+}
+@media(max-width:770px){
+ .sub-layout{grid-template-columns:minmax(0,1fr)}
+ #axis-reference svg{max-height:175px}
+ #live-graph{margin:0}
+ .sub-layout .sub-head h3{font-size:15px}
+}
+
+#live-graph:has(.on-route) [data-link]:not(.on-route){opacity:.14}
+#live-graph .on-route path{stroke-width:6}
+#live-graph [data-link]{pointer-events:none}
+
+#live-panel .sub-links{padding:10px;gap:7px}
+#live-panel .sub-links button:not([data-open-generated]){background:var(--mint);color:var(--forest);font-size:13px}
+#live-panel [data-open-generated]{flex-basis:100%;font-size:13px}

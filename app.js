@@ -596,13 +596,9 @@
     $('#directory').innerHTML=shapes.map(g=>
       `<a href="#${g.name}">${Draw.mini(g,0)}<span>${g.shape}<small>${g.size} symmetries</small></span><b>${g.name}</b>${arrow}</a>`
     ).join('');
-    $('#starters').innerHTML=examples.map(ex=>{
-      const g=shapes.find(g=>g.n===ex.n);
-      return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
-    }).join('');
   }
   let currentShape=shapes[2];
-  const activities=createActivities({shapes,icon,modal,openGenerators(shape,gens){
+  const activities=createActivities({shapes,icon,modal,previewTable:(...args)=>gallery.preview(...args),openGenerators(shape,gens){
     window.history.pushState({custom:gens,rtl:shape.rtl},'','#'+shape.name);
     route();
     if($('#view').getBoundingClientRect().top>innerHeight*.65)$('#view').scrollIntoView({block:'start'});
@@ -631,7 +627,7 @@
     $('#gallery').hidden=!table;
     $('#gallery-nav').hidden=!activityShape;
     $('#activity').hidden=!activityShape||table;
-    $('#landing').hidden=$('#home-activities').hidden=$('#landing-gallery').hidden=!home;
+    $('#landing').hidden=$('#landing-gallery').hidden=!home;
     $('#explorer').hidden=$('.tools').hidden=!shape;
     showExample(example?.title,example?.prompt);
     if(!shape)document.body.classList.remove('wide');

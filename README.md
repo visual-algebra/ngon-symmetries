@@ -6,7 +6,7 @@ Open `index.html` in a browser. The app works locally without a server. For a fi
 
 ## Getting started
 
-Start with one of the three examples or choose a shape. Use Home to return to the directory. Each choice has its own link, such as [Tri](https://visual-algebra.github.io/ngon-symmetries/#Tri) or [Does order matter?](https://visual-algebra.github.io/ngon-symmetries/#order).
+Choose a shape or open one of the three activities under **Explore**. The original example links still work. Use Home to return to the directory. Each choice has its own link, such as [Tri](https://visual-algebra.github.io/ngon-symmetries/#Tri) or [Does order matter?](https://visual-algebra.github.io/ngon-symmetries/#order).
 
 Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a move to the current configuration. The gold outline shows the result. Click a dashed axis for a single reflection, or click the curved arrow for a counterclockwise rotation.
 
@@ -31,7 +31,7 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 
 [Try the hexagon](https://visual-algebra.github.io/ngon-symmetries/#subgroups/Hex/2,3,6). Can you remove any one of the three selected moves and still reach all twelve elements?
 
-- Choose any combination of nonidentity moves. The identity is always reached. **Instant** shows everything you can reach, while **Step by step** adds the elements you can reach with one more move. Point to a move or focus it with the keyboard to see a shortest word.
+- Choose moves with the numbered polygons, the reflection axes or the graph vertices. Each generator adds its edges to the graph. Point to a reachable move to trace a shortest path from home. The identity is always reached. **Instant** shows everything you can reach, while **Step by step** adds the elements you can reach with one more move. Point to a move or focus it with the keyboard to see a shortest word.
 - Gold marks the generated subgroup on the lattice. Green marks the smaller subgroups it contains. **Order** counts the elements in a subgroup. Point to a node to preview its members, or select it to load generators. **Geometry** adds the rotations and mirrors to each node.
 - Use **Can I remove a generator?** to check which choices you could drop individually. The URL records the selection for sharing. Open its graph, view the table arranged by that subgroup or try the moves in the explorer.
 

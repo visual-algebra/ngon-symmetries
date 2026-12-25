@@ -26,8 +26,12 @@ const makeGroup=require('../algebra.js');
     await click('#landing-gallery');await click('#dialog .activity-menu a[href^="#gallery/"]');
     await p.waitForSelector('[data-table]');
     assert.equal(await cards(),8);
+    const positions=()=>p.locator('.gallery-results .table-section:first-child [data-table]').evaluateAll(nodes=>nodes.slice(0,3).map(n=>[n.dataset.table,n.offsetLeft,n.offsetTop]));
+    const before=await positions();
     await click('[data-family]');
     assert.equal(await cards(),9);
+    assert.equal(await count('.family-strip [data-table]'),1);
+    assert.deepEqual(await positions(),before);
     await click('[data-family]');
     assert.equal(await cards(),8);
     for(const [key,phrase] of [['family','conjugacy class'],['cosets','Left coset'],['normal','quotient group']]){

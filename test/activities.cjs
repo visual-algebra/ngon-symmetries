@@ -75,6 +75,8 @@ const makeGroup=require('../algebra.js');
       await click('#activity '+link);
       await wait('#activity [aria-current]'+link);
       assert.equal(await count('[data-pick]'),2*n);
+      assert.equal(await count('#axis-reference .axis'),n);
+      assert.equal(await count('#live-graph [data-vertex]'),2*n);
       assert.equal(await count('#lat-panel [data-h]'),G.subgroups.length);
       assert.equal(await count('#lat-panel [data-under]'),G.covers().length);
       assert.equal(await count('.reached'),1);
@@ -83,11 +85,18 @@ const makeGroup=require('../algebra.js');
       await click('#geometry');
     }
     await click('[data-pick="2"]');
-    await click('[data-pick="6"]');
+    await p.focus('[data-axis-pick="6"]');
+    await p.keyboard.press('Enter');
+    assert.equal(await count('#live-graph [data-link]'),18);
+    assert.equal(await count('#live-graph .away'),6);
+    await click('[data-zoom-live]');
+    assert.equal(await count('.live-zoom [data-vertex]'),12);
+    await close();
     assert.deepEqual(await selected(),[2,6]);
     assert.equal(await count('.reached'),6);
     await p.hover('[data-pick="10"]');
     assert.equal(await count('#derivation .word-film svg'),3);
+    assert.equal(await count('#live-graph .on-route'),2);
     await p.hover('[data-pick="1"]');
     assert.match(await p.innerText('#derivation'),/out of reach/);
     const top=async()=>(await p.locator('#lat-panel [data-h="15"]').boundingBox()).y;
@@ -103,6 +112,7 @@ const makeGroup=require('../algebra.js');
     for(const size of [3,6,6]){
       await click('[data-next-step]');
       assert.equal(await count('.reached'),size);
+      assert.equal(await count('#live-graph .atlas-vertex:not(.away)'),size);
     }
     assert.match(await p.innerText('#growth'),/complete/);
     await mode('instant');
@@ -118,22 +128,31 @@ const makeGroup=require('../algebra.js');
     await click('[data-zoom-lattice]');
     await click('#dialog [data-h="2"]');
     assert.deepEqual(await selected(),[2,6]);
-    await click('#show-generated-graph');
-    await wait('#dialog.graph-zoom');
-    assert.equal(await count('#dialog [data-link]'),18);
-    assert.equal(await count('#dialog .away'),6);
-    await click('.graph-jump a');
-    await wait('#generator-grid');
-    assert.deepEqual(await selected(),[2,6]);
-    await click('#show-generated-table');
-    await wait('#dialog.table-zoom');
-    await click('[data-open-table="2"]');
-    assert.equal(await p.inputValue('#subgroup'),'2');
-    await p.goBack();
-    await wait('#dialog.table-zoom');
-    await p.goBack();
-    await wait('#generator-grid');
-    assert.deepEqual(await selected(),[2,6]);
+    await mode('steps');
+    await click('[data-next-step]');
+    const startUrl=p.url();
+    for(const view of ['graph','table']){
+      const trigger='#show-generated-'+view;
+      await p.locator(trigger).scrollIntoViewIfNeeded();
+      const scroll=await p.evaluate(()=>scrollY);
+      await click(trigger);
+      await wait('#dialog.'+view+'-zoom');
+      assert.equal(p.url(),startUrl);
+      assert.equal(await count('#dialog .detail-nav'),0);
+      if(view==='graph'){
+        assert.equal(await count('#dialog [data-link]'),18);
+        assert.equal(await count('#dialog .away'),9);
+      }else{
+        assert.equal(await count('#dialog [data-product]'),144);
+        await click('[data-product="2,6"]');
+        assert.match(await p.innerText('.product-hint'),/=/);
+      }
+      await close();
+      assert.equal(await p.evaluate(()=>scrollY),scroll);
+      assert.deepEqual(await selected(),[2,6]);
+      assert.equal(await count('.reached'),3);
+    }
+    await mode('instant');
     await click('[data-open-generated]');
     await wait('#legend [data-toggle="2"]');
     assert.equal(await p.innerText('#legend .count strong'),'6');
@@ -158,6 +177,12 @@ const makeGroup=require('../algebra.js');
     await click('#show-generated-graph');
     await wait('#dialog.graph-zoom');
     assert.equal(await count('#dialog .atlas-vertex'),12);
+    await close();
+    await click('[data-clear]');
+    await click('[data-pick="6"]');
+    await click('#show-generated-table');
+    await wait('#dialog.table-zoom');
+    assert.match(await p.innerText('#dialog-title'),/Mirror/);
     assert.deepEqual(errors,[]);
     console.log('Graph comparisons, subgroup lattices, generation, links, reading order, mobile widths and standalone passed.');
   }finally{await browser.close()}

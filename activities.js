@@ -1,4 +1,4 @@
-function createActivities({shapes,icon,modal,openGenerators}){
+function createActivities({shapes,icon,modal,previewTable,openGenerators}){
   const root=document.querySelector('#activity'),dialog=document.querySelector('#dialog');
   const {math,letters}=Draw;
   const shapeTitle=(G,page,title,subtitle)=>`<div class="gallery-top">
@@ -31,14 +31,14 @@ function createActivities({shapes,icon,modal,openGenerators}){
       ['graphs','Cayley graph gallery','How does the picture change when you change generators?',pic(graphPreview)],
       ['gallery','Cayley table gallery','What patterns appear when you rearrange the same products?',pic(cells)],
       ['subgroups','Explore subgroups','Which symmetries can you make from the ones you choose?',diamond]
-    ].map(([page,name,question,art])=>`<a href="#${page}/${shape.name}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span>→</a>`).join('');
+    ].map(([page,name,question,art])=>`<a href="#${page}/${shape.name}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span><span aria-hidden="true">→</span></a>`).join('');
   }
   function menu(shape){
     modal('Explore',`<nav class="activity-menu" aria-label="Explore activities">${choices(shape)}</nav>`,'activity-picker');
     // An anchor to the current activity doesn't fire a hashchange event.
     dialog.querySelector('nav').onclick=e=>{if(e.target.closest('a'))dialog.close()};
   }
-  const shared={root,dialog,icon,modal,openGenerators,shapeTitle,hint,pick,generatorLabel};
+  const shared={root,dialog,icon,modal,previewTable,openGenerators,shapeTitle,hint,pick,generatorLabel};
   const subgroups=createSubgroups(shared);
   const prompts={
     Rect:'Try all three pairs of moves. Why does each pair give a square?',
@@ -137,11 +137,11 @@ function createActivities({shapes,icon,modal,openGenerators}){
     };
   }
   root.addEventListener('pointerover',e=>{
-    const v=e.target.closest('[data-vertex]');
+    const v=e.target.closest('#graph-cards [data-vertex]');
     if(v&&e.pointerType!=='touch'&&!v.contains(e.relatedTarget))track(+v.dataset.vertex);
   });
   root.addEventListener('pointerout',e=>{
-    const v=e.target.closest('[data-vertex]');
+    const v=e.target.closest('#graph-cards [data-vertex]');
     if(v&&!v.contains(e.relatedTarget))track(pin);
   });
   root.addEventListener('change',e=>{

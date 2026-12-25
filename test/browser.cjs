@@ -32,17 +32,17 @@ const makeGroup=require('../algebra.js');
       await p.evaluate(()=>document.fonts.ready);
       assert.equal(await count('#directory a:visible'),7);
       for(const [id,n,a] of [['order',3,0],['flips',2,2],['rotation',6,0]]){
-        await click('#starters [href="#'+id+'"]');
+        assert.equal(await count('#landing #home-activities a:visible'),3);
+        await p.goto(pathToFileURL(path).href+'#'+id);
         await p.waitForSelector('.node');
         await state(a);
         assert.equal(await count('.node'),2*n);
-        const question=await txt('#starters [href="#'+id+'"] small');
-        assert.ok((await txt('#va-example')).includes(question));
+        assert.match(await txt('#va-example'),/\?/);
         await click('#va-example button');
         await state(a);
         assert.equal(await count('#va-example:visible'),0);
         if(id==='rotation')assert.equal(await count('[data-preset="st"][aria-pressed=true]'),1);
-        await click('#home-link');
+        await click('h1 .app-home');
         await p.waitForSelector('#landing');
       }
       await click('#directory [href="#Tri"]');
