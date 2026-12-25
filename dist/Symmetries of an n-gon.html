@@ -407,6 +407,45 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
   #board.long-words:has(.move:nth-child(15)) .move{font-size:17px;height:35px}
 }
 
+/* Shape directory and starting examples */
+#home-link{color:var(--forest);padding:7px;gap:5px;border-radius:8px}
+#home-link:hover,#landing a:hover{background:var(--mint)}
+#landing{max-width:1120px;margin:26px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#landing section{background:white;border:1px solid var(--line);border-radius:14px;padding:20px 24px 10px;display:flex;flex-direction:column}
+#landing h2{font:normal 26px Georgia,serif;margin-bottom:14px}
+#landing nav{display:grid;grid-auto-rows:1fr;flex:1}
+#landing a{border-top:1px solid var(--line);padding:8px 6px;color:var(--forest);gap:16px;font-size:16px}
+#landing svg{width:54px;flex:none}
+#landing small{display:block;color:var(--soft);font-size:14px;font-weight:400;line-height:1.5}
+#landing span:first-of-type{flex:1}
+#landing span:last-child{font:22px Georgia,serif}
+#directory b{width:3em;font:19px Book,serif}
+#starters svg{width:76px}
+#starters a{font-size:18px}
+#starters small{margin-top:5px}
+#starters i{font:17px Letter,serif}
+@media(max-width:1120px){
+ #home-link{font-size:0;gap:0}
+ #landing section{padding:16px 16px 8px}
+ #landing a{gap:10px}
+ #starters svg{width:55px}
+}
+@media(max-width:840px){
+ #landing{grid-template-columns:1fr;margin:16px auto;max-width:580px}
+ #landing h2{font-size:23px}
+ #starters a{padding-block:16px}
+ .mast{flex-wrap:wrap;height:auto;padding-block:10px}
+}
+@media(max-width:765px){
+ #home-link{order:3;font-size:13px;gap:5px}
+ #reading,#visibility{flex:1 0 auto}
+}
+@media(max-width:410px){
+ #home-link{font-size:0;gap:0}
+ #landing a{padding-inline:0}
+ #reading,#visibility{padding-inline:4px}
+}
+
 </style>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -471,7 +510,8 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
         Visual Algebra
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
-      <div class="tools">
+      <div class="tools" hidden>
+        <a id="home-link" href="#" aria-label="Home" title="Choose a shape"><span data-icon="home"></span>Home</a>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
@@ -480,6 +520,17 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
     </div>
   </header>
   <main class="wrap">
+    <div id="landing" hidden>
+      <section>
+        <h2>Choose a shape</h2>
+        <nav id="directory" aria-label="Choose a shape"></nav>
+      </section>
+      <section>
+        <h2>Start with an example</h2>
+        <nav id="starters" aria-label="Start with an example"></nav>
+      </section>
+    </div>
+    <div id="explorer" hidden>
     <div class="toolbar">
       <nav id="shapes" aria-label="Polygon"></nav>
       <div class="generator-picker">
@@ -541,6 +592,7 @@ th.current-col{outline:3px solid #f4be1e;outline-offset:-3px}
           <div class="table-hint"></div>
         </div>
       </section>
+    </div>
     </div>
     <div id="live" class="sr-only" role="status"></div>
     <noscript>Please enable JavaScript to explore the diagrams.</noscript>
@@ -1066,6 +1118,7 @@ const Draw = (()=>{
   const setOf=(gens,notation=S.notation)=>'<span class="math">⟨'+gens.map(a=>`<span style="color:${color(G,a)}">${math(G.word(a,notation))}</span>`).join(', ')+'⟩</span>';
   const describe=a=>G.rect?['Identity','Half-turn','Horizontal flip','Vertical flip'][a]:
     !a?'Identity':a<G.n?'Rotate '+(Number((360*a/G.n).toFixed(2)))+'°':a===G.n?'Flip left to right':'Reflect across '+label(a);
+  const shapes=[2,3,4,5,6,7,8].map(n=>makeGroup(n));
   function selectShape(n) {
     stop();
     const prev=S;
@@ -1080,8 +1133,8 @@ const Draw = (()=>{
     render();
   }
   function toolbar() {
-    $('#shapes').innerHTML=[2,3,4,5,6,7,8].map(n=>{
-      const g=makeGroup(n);
+    $('#shapes').innerHTML=shapes.map(g=>{
+      const n=g.n;
       return `<button data-n="${n}" ${pressed(n===G.n)} title="${g.shape}${n===2?' · Klein four-group':''}">${Draw.shapeIcon(n)}${g.name}</button>`;
     }).join('');
     const presets=G.rect?[['st',setOf(G.st),'Two flips'],['all',setOf([...G.st,1]),'Two flips and a half-turn']]:
@@ -1508,7 +1561,10 @@ const Draw = (()=>{
     if(!el)return;
     const d=el.dataset;
     if(d.action)actions[d.action]();
-    else if(d.n && +d.n!==G.n) selectShape(+d.n);
+    else if(d.n && +d.n!==G.n) {
+      window.history.pushState(null,'','#'+shapes.find(g=>g.n===+d.n).name);
+      route();
+    }
     else if(d.preset)choosePreset(d.preset);
     else if(d.hide){
       changeView(d.hide==='table'?'graph':'table');
@@ -1585,8 +1641,55 @@ const Draw = (()=>{
     }
   }
   for(const name of ['mouseover','mouseout','focusin','focusout'])document.addEventListener(name,e=>linkHover(e,name==='mouseover'||name==='focusin'));
-  selectShape(3);
-  new ResizeObserver(()=>{if(hasGraph())showGraph()}).observe(canvas);
+  const appTitle=document.title;
+  const examples=[
+    {id:'order',n:3,title:'Does order matter?',
+      prompt:'Path A turns the triangle, then flips it. For path B, press <i>f</i> then <i>r</i>. Do the paths end together?',
+      start(){
+        S.saved={current:G.product(G.rf),moves:G.rf.map(g=>makeMove(g))};
+        reset();
+      }},
+    {id:'flips',n:2,title:'Two flips, one turn',
+      prompt:'The rectangle has already flipped across one axis. Press <i>v</i> to flip across the other. Which single turn gives the same result?',
+      start(){reset([makeMove(2)])}},
+    {id:'rotation',n:6,title:'Around the hexagon',
+      prompt:'Press <i>s</i> then <i>t</i>. Watch vertex 1. How many times must you repeat this pair to get back home?',
+      start(){choosePreset('st')}}
+  ];
+  function buildLanding(){
+    const arrow='<span aria-hidden="true">→</span>';
+    $('#directory').innerHTML=shapes.map(g=>
+      `<a href="#${g.name}">${Draw.mini(g,0)}<span>${g.shape}<small>${g.size} symmetries</small></span><b>${g.name}</b>${arrow}</a>`
+    ).join('');
+    $('#starters').innerHTML=examples.map(ex=>{
+      const g=shapes.find(g=>g.n===ex.n);
+      return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
+    }).join('');
+  }
+  function route(){
+    const id=location.hash.slice(1).toLowerCase();
+    const example=examples.find(ex=>ex.id===id);
+    const shape=shapes.find(g=>g.name.toLowerCase()===id || g.n===example?.n);
+    stop();
+    dialog.close();
+    if($('.expanded'))expand($('.expanded'));
+    $('#landing').hidden=!!shape;
+    $('#explorer').hidden=$('.tools').hidden=!shape;
+    document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
+    if(shape){
+      if(example)S=null;
+      selectShape(shape.n);
+      example?.start();
+    }else{
+      S=null;
+      document.body.classList.remove('wide');
+    }
+    window.scrollTo(0,0);
+  }
+  buildLanding();
+  route();
+  window.addEventListener('hashchange',route);
+  new ResizeObserver(()=>{if(S&&hasGraph()&&canvas.clientWidth)showGraph()}).observe(canvas);
 })();
 
 </script>

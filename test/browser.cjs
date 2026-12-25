@@ -30,6 +30,22 @@ const makeGroup=require('../algebra.js');
     async function open(path){
       await p.goto(pathToFileURL(path).href);
       await p.evaluate(()=>document.fonts.ready);
+      assert.equal(await count('#directory a:visible'),7);
+      for(const [id,n,a] of [['order',3,0],['flips',2,2],['rotation',6,0]]){
+        await click('#starters [href="#'+id+'"]');
+        await p.waitForSelector('.node');
+        await state(a);
+        assert.equal(await count('.node'),2*n);
+        if(id==='rotation')assert.equal(await count('[data-preset="st"][aria-pressed=true]'),1);
+        await click('#home-link');
+        await p.waitForSelector('#landing');
+      }
+      await click('#directory [href="#Tri"]');
+      await p.waitForSelector('.node');
+      await p.goBack();
+      await p.waitForSelector('#landing');
+      await p.goForward();
+      await p.waitForSelector('.node');
       await state(0);
       assert.equal(await count('.node'),6);
     }

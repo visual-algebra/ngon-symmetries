@@ -36,6 +36,7 @@
   const setOf=(gens,notation=S.notation)=>'<span class="math">⟨'+gens.map(a=>`<span style="color:${color(G,a)}">${math(G.word(a,notation))}</span>`).join(', ')+'⟩</span>';
   const describe=a=>G.rect?['Identity','Half-turn','Horizontal flip','Vertical flip'][a]:
     !a?'Identity':a<G.n?'Rotate '+(Number((360*a/G.n).toFixed(2)))+'°':a===G.n?'Flip left to right':'Reflect across '+label(a);
+  const shapes=[2,3,4,5,6,7,8].map(n=>makeGroup(n));
   function selectShape(n) {
     stop();
     const prev=S;
@@ -50,8 +51,8 @@
     render();
   }
   function toolbar() {
-    $('#shapes').innerHTML=[2,3,4,5,6,7,8].map(n=>{
-      const g=makeGroup(n);
+    $('#shapes').innerHTML=shapes.map(g=>{
+      const n=g.n;
       return `<button data-n="${n}" ${pressed(n===G.n)} title="${g.shape}${n===2?' · Klein four-group':''}">${Draw.shapeIcon(n)}${g.name}</button>`;
     }).join('');
     const presets=G.rect?[['st',setOf(G.st),'Two flips'],['all',setOf([...G.st,1]),'Two flips and a half-turn']]:
@@ -478,7 +479,10 @@
     if(!el)return;
     const d=el.dataset;
     if(d.action)actions[d.action]();
-    else if(d.n && +d.n!==G.n) selectShape(+d.n);
+    else if(d.n && +d.n!==G.n) {
+      window.history.pushState(null,'','#'+shapes.find(g=>g.n===+d.n).name);
+      route();
+    }
     else if(d.preset)choosePreset(d.preset);
     else if(d.hide){
       changeView(d.hide==='table'?'graph':'table');
@@ -555,6 +559,53 @@
     }
   }
   for(const name of ['mouseover','mouseout','focusin','focusout'])document.addEventListener(name,e=>linkHover(e,name==='mouseover'||name==='focusin'));
-  selectShape(3);
-  new ResizeObserver(()=>{if(hasGraph())showGraph()}).observe(canvas);
+  const appTitle=document.title;
+  const examples=[
+    {id:'order',n:3,title:'Does order matter?',
+      prompt:'Path A turns the triangle, then flips it. For path B, press <i>f</i> then <i>r</i>. Do the paths end together?',
+      start(){
+        S.saved={current:G.product(G.rf),moves:G.rf.map(g=>makeMove(g))};
+        reset();
+      }},
+    {id:'flips',n:2,title:'Two flips, one turn',
+      prompt:'The rectangle has already flipped across one axis. Press <i>v</i> to flip across the other. Which single turn gives the same result?',
+      start(){reset([makeMove(2)])}},
+    {id:'rotation',n:6,title:'Around the hexagon',
+      prompt:'Press <i>s</i> then <i>t</i>. Watch vertex 1. How many times must you repeat this pair to get back home?',
+      start(){choosePreset('st')}}
+  ];
+  function buildLanding(){
+    const arrow='<span aria-hidden="true">→</span>';
+    $('#directory').innerHTML=shapes.map(g=>
+      `<a href="#${g.name}">${Draw.mini(g,0)}<span>${g.shape}<small>${g.size} symmetries</small></span><b>${g.name}</b>${arrow}</a>`
+    ).join('');
+    $('#starters').innerHTML=examples.map(ex=>{
+      const g=shapes.find(g=>g.n===ex.n);
+      return `<a href="#${ex.id}">${Draw.mini(g,0)}<span>${ex.title}<small>${ex.prompt}</small></span>${arrow}</a>`;
+    }).join('');
+  }
+  function route(){
+    const id=location.hash.slice(1).toLowerCase();
+    const example=examples.find(ex=>ex.id===id);
+    const shape=shapes.find(g=>g.name.toLowerCase()===id || g.n===example?.n);
+    stop();
+    dialog.close();
+    if($('.expanded'))expand($('.expanded'));
+    $('#landing').hidden=!!shape;
+    $('#explorer').hidden=$('.tools').hidden=!shape;
+    document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
+    if(shape){
+      if(example)S=null;
+      selectShape(shape.n);
+      example?.start();
+    }else{
+      S=null;
+      document.body.classList.remove('wide');
+    }
+    window.scrollTo(0,0);
+  }
+  buildLanding();
+  route();
+  window.addEventListener('hashchange',route);
+  new ResizeObserver(()=>{if(S&&hasGraph()&&canvas.clientWidth)showGraph()}).observe(canvas);
 })();

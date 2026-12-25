@@ -72,7 +72,8 @@
         Visual Algebra
       </a>
       <h1>Symmetries of an <i>n</i>-gon</h1>
-      <div class="tools">
+      <div class="tools" hidden>
+        <a id="home-link" href="#" aria-label="Home" title="Choose a shape"><span data-icon="home"></span>Home</a>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
         <button data-action="ideas" class="tint" aria-label="Things to try"><span data-icon="bulb"></span>Things to try</button>
@@ -81,6 +82,17 @@
     </div>
   </header>
   <main class="wrap">
+    <div id="landing" hidden>
+      <section>
+        <h2>Choose a shape</h2>
+        <nav id="directory" aria-label="Choose a shape"></nav>
+      </section>
+      <section>
+        <h2>Start with an example</h2>
+        <nav id="starters" aria-label="Start with an example"></nav>
+      </section>
+    </div>
+    <div id="explorer" hidden>
     <div class="toolbar">
       <nav id="shapes" aria-label="Polygon"></nav>
       <div class="generator-picker">
@@ -142,6 +154,7 @@
           <div class="table-hint"></div>
         </div>
       </section>
+    </div>
     </div>
     <div id="live" class="sr-only" role="status"></div>
     <noscript>Please enable JavaScript to explore the diagrams.</noscript>
