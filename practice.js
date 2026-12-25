@@ -1,7 +1,7 @@
 function challengeChooser(ui,page){
   const all=page==='minimal';
   ui.root.innerHTML=`<div class="challenge-intro"><h2>${all?'Find all minimal generating sets':'Find generators'}</h2>
-    <p>${all?'Collect every set that generates the whole group and needs every move in the set.':'Choose a group. Then try to reach exactly the symmetries in the target.'}</p>
+    <p>${all?'Collect every set that generates the whole group and needs every move in the set.':'Choose a group, then add symmetries until you generate exactly the target subgroup.'}</p>
     <nav aria-label="Choose a group">${ui.shapes.map(g=>{
       const count=Notebook.read(page+'.'+g.name).length;
       return `<a href="#${page}/${g.name}">${Draw.mini(g,0)}<b>${g.name}</b>${g.shape}<small>${count?count+(all?' found':' solved'):g.size+' symmetries'}</small></a>`;
@@ -36,7 +36,17 @@ function startChallenge({root,dialog,modal},G,page,notation,reset){
     const advanced=difficulty==='advanced';
     find('#goal').innerHTML=triple?'Generate Hex with exactly 3 necessary moves':all?found.size+' of '+solutions().length+' found':
       (target===full?'Generate '+G.name:'Reach exactly '+set([...target.members].sort((a,b)=>a-b)))+(advanced?' with the fewest generators':'');
-    for(const node of root.querySelectorAll('#lat-panel [data-h]'))node.classList.toggle('goal-node',+node.dataset.h===target.id);
+    // Keep the usual lattice labels. Only the target's own generators
+    // would give away a solution to a proper-subgroup challenge.
+    const solved=result.exact&&(!advanced||gens.length===solutions()[0].length);
+    for(const node of root.querySelectorAll('#lat-panel [data-h]')){
+      const goal=+node.dataset.h===target.id;
+      const mask=goal&&target!==full&&!solved&&!found.has(key());
+      node.classList.toggle('goal-node',goal);
+      node.classList.toggle('hide-generators',mask);
+      node.dataset.name??=node.getAttribute('aria-label');
+      node.setAttribute('aria-label',(goal?'Target subgroup, ':'')+(mask?'order '+target.members.length:node.dataset.name));
+    }
     if(result.extra.length)msg(m(result.extra[0])+' is outside the target. Try removing a move.');
     else if(!result.exact)msg(result.count+' of '+target.members.length+' target elements reached.');
     else if(triple&&gens.length!==3)msg('You reached Hex with '+gens.length+' moves. Try a set of size 3.');

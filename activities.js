@@ -33,16 +33,16 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     const target=pic('<g stroke="#096659" stroke-width="3" fill="#e5f6f0"><circle cx="33" cy="37" r="26"/><circle cx="33" cy="37" r="16" fill="white"/><circle cx="33" cy="37" r="6" fill="#ffda76"/><path d="M33 37L62 8M54 6V16H64" fill="none"/></g>');
     const collection=pic([0,1,2].map((a)=>`<rect x="${7+8*a}" y="${5+8*a}" width="39" height="43" rx="6" fill="${['#b6dcfa','#ffe495','#d2f3e2'][a]}" stroke="#2e6c64" stroke-width="2"/>`).join('')+'<path d="M32 43L40 51L54 33" stroke="#007262" stroke-width="4" fill="none"/>');
     const rows=challenges?[
-      ['present','Find a minimal presentation','Give enough relations to define the group. Can you remove any?',pres],
-      ['find','Find generators','Can you reach exactly the target subgroup?',target],
+      ['present','Find a minimal presentation','Can you define the group so that every relation is essential?',pres],
+      ['find','Find generators','Add symmetries until you generate exactly the target subgroup.',target],
       ['triple','Find a minimal set of size 3','Generate Hex with three moves, each essential.',triple],
       ['minimal','Find all minimal generating sets','Collect sets in which every move is needed.',collection]
     ]:[
       ['graphs','Cayley graph gallery','Compare all seven groups or change the generators.',pic(graphPreview)],
-      ['subgroups','Generating sets and subgroups','Which moves can you reach from home?',diamond],
-      ['gallery','Cayley tables and quotients','When can you collapse every block into one square?',pic(cells)],
-      ['words','Words, paths, and relations','Can two paths have the same endpoint?',words],
-      ['presentations','Group presentations','Add relations to the free group and watch the graph change.',pres]
+      ['subgroups','Generating sets and subgroups','Which symmetries can you generate with the moves you choose?',diamond],
+      ['gallery','Cayley tables and quotients','Cluster the table by subgroup. When do the blocks form a smaller Cayley table?',pic(cells)],
+      ['words','Words, paths, and relations','Which pairs of paths have the same endpoint?',words],
+      ['presentations','Group presentations','Start with the free group’s Cayley graph. Add relations and watch vertices merge.',pres]
     ];
     return rows.map(([page,name,question,art])=>{
       const choose=home&&challenges||['graphs','presentations','present'].includes(page);

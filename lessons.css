@@ -123,7 +123,10 @@
 #feedback{margin-top:4px;color:var(--soft);font-size:14px}
 #feedback.correct{color:var(--forest);font-weight:600}
 #progress .lab-line{justify-content:space-between}
-.lat-svg [data-h].goal-node rect{stroke:#2870bd;stroke-dasharray:7 4;stroke-width:4}
+.lat-key .target-key:before{border:2px dashed #2870bd;background:white}
+.lat-svg .target-question,.lat-svg .hide-generators>text.math{display:none}
+.lat-svg .hide-generators>.target-question{display:inline;fill:#205e9f}
+.lat-svg [data-h][role=img]:hover:not(.goal-node,.generated-node) rect{stroke:none}
 #challenge~.sub-layout .lat-svg [data-h]{cursor:default}
 .my-graphs{margin:0}
 .my-graphs .math{font-size:20px}
