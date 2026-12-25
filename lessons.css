@@ -243,3 +243,26 @@
   .motion-guide{gap:4px}
   .motion-guide .shape-result{padding-top:4px}
 }
+
+/* Keep the graph visible beside the worked examples and earlier steps. */
+#flip-comparison,#history{border-top:1px solid var(--line);padding-top:11px}
+#flip-comparison summary,#history summary{font-size:14px;cursor:pointer;color:var(--green);font-weight:650}
+#flip-cases p,#edit-steps p{margin:7px 0}
+#flip-cases .math{font-size:17px}
+#flip-cases .proof-line .math{font-size:21px}
+#flip-cases details{margin-top:9px}
+#flip-cases a{color:var(--green);text-decoration:underline;font-size:14px}
+.flip-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:5px;text-align:center;font-size:13px}
+.flip-grid button,#edit-steps button{background:#eff6f5;color:var(--forest);border-radius:7px}
+.flip-grid button{justify-content:center;font:20px Book,serif;padding:6px}
+.flip-grid button[aria-pressed=true]{background:var(--green);color:white}
+.flip-grid button[aria-pressed=false]:hover,#edit-steps button:hover{background:#d5ede9}
+#variant:empty{display:none}
+#edit-steps{max-height:345px;overflow:auto}
+#edit-steps button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 12px;margin-top:5px;font-size:13px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#edit-steps button[aria-current]{box-shadow:inset 3px 0 var(--green);opacity:1;cursor:default;background:#daf0e9}
+.step-rules{grid-column:1/-1}
+.step-rules .math{white-space:normal;font-size:17px}
+@media(min-width:981px) and (min-height:800px){
+  #presentation:has(#history[open],#flip-comparison[open])>.panel:last-child{position:sticky;top:6px}
+}

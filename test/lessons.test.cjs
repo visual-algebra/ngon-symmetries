@@ -83,3 +83,13 @@ test('Parser rejects false and malformed relations before editing',()=>{
   assert.deepEqual(R.parse('(rf)^{-2}',['r','f']),[-2,-1,-2,-1]);
   assert.ok(read(G,'rf=fr⁻¹').rows);
 });
+for(let n=3;n<=8;n++)test('Compare the flip rules for n = '+n,()=>{
+  const G=makeGroup(n);
+  for(const k of [n-1,-1]){
+    const rules=['f²=1','rf=fr^'+k];
+    const {model}=analyse(G,rules);
+    assert.equal(model.size,k<0?Infinity:2*n*(n-2));
+    assert.equal(model.trivial(Array(n).fill(1)),k>0&&n===3);
+    assert.equal(analyse(G,[...rules,'r^'+n+'=1']).model.size,2*n);
+  }
+});

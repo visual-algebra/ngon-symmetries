@@ -8,7 +8,8 @@ function showPresentations(ui,G,start,challenge=false){
   const id=G.rect?'e':'1';
   const names=['s','t'],drafts=[];
   const alternating=(len,j=0)=>Array.from({length:len},(_,i)=>names[(i+j)%2]).join('');
-  const initialK=G.n===3?2:-1;
+  const comparing=start==='compare'&&!G.rect&&!challenge;
+  const initialK=comparing||G.n===3?G.n-1:-1;
   let wide=false;
   let mirrors=start==='st',k=initialK,walk=[],proof=0,model;
   const twoFlips=()=>mirrors||result.model.kind==='mirrors';
@@ -47,6 +48,10 @@ function showPresentations(ui,G,start,challenge=false){
           <div class="equation-band" id="formula"></div>
           <div class="lab-line"><button data-lab="example" ${challenge?'hidden':''}>${G.n===3?'Load chapter example':'Load example'}</button>
             <button data-lab="empty">Start free</button><button data-lab="undo">Undo edit</button></div>
+          <details id="flip-comparison" ${comparing?'open':''}>
+            <summary>Compare flip rules</summary>
+            <div id="flip-cases"></div>
+          </details>
           <form id="relation-form">
             <label for="relation-text">Relation in ${G.name} <small>· target order ${G.size}</small></label>
             <div><input id="relation-text" maxlength="200" spellcheck="false" autocorrect="off" autocomplete="off"><button id="submit-relation" class="accent">Add relation</button></div>
@@ -54,9 +59,10 @@ function showPresentations(ui,G,start,challenge=false){
           </form>
           <div id="saved-rules"></div>
           <div id="rules"></div>
-          <div class="lab-line"><span id="history"></span><span id="variant"></span></div>
+          <div id="variant" class="lab-line"></div>
           <div id="outcome" aria-live="polite"></div>
           <div id="proof"></div>
+          <details id="history"><summary></summary><div id="edit-steps"></div></details>
           <div class="lesson-links"><a href="#words/${G.name}">Words and paths →</a>
           <a href="#${challenge?'presentations':'present'}/${G.name}">${challenge?'Explore presentations':'Try the challenge'} →</a>
           ${!challenge&&G.n!==3?'<a href="#presentations/Tri">Try the triangle example →</a>':''}</div>
@@ -113,15 +119,75 @@ function showPresentations(ui,G,start,challenge=false){
     ['r'+sup(G.n)+'=1','f²=1',change()];
   const parsed=text=>Relations.check(G,gen(),alphabet(),text);
   const load=()=>defaults().map(t=>parsed(t).rows[0]);
-  let rows=start==='example'?load():[],prior=[],editing=-1,result,trace=[],standard=false;
+  let rows=start==='example'||comparing?load():[],prior=[],editing=-1,result,standard=false;
+  let edit=rows.length?'Example':'Free group';
   const active=()=>rows.filter(row=>!row.off);
   const field=find('#relation-text');
   const status=find('#relation-note');
   const sizeText=n=>n===null?'?':n===Infinity?'∞':String(n);
-  function modify(next){
-    prior.push({rows,k});
-    rows=next;editing=-1;field.value='';status.textContent='';
+  function snapshot(){
+    return {rows,k,edit,order:sizeText(result.model.size)};
+  }
+  function modify(next,description,nextK=k){
+    prior.push(snapshot());
+    rows=next;k=nextK;edit=description;editing=-1;field.value='';status.textContent='';
     controls();
+  }
+  function showHistory(){
+    const history=find('#history');
+    history.hidden=!prior.length;
+    history.querySelector('summary').textContent='Edit history · '+(prior.length+1)+' steps';
+    if(!history.open){find('#edit-steps').replaceChildren();return}
+    const steps=[...prior,snapshot()];
+    find('#edit-steps').innerHTML='<p>Select a step to restore its relations and graph. Undo edit takes you back.</p>'+
+      steps.map(({rows,order,edit},i)=>{
+        const rules=rows.filter(r=>!r.off).map(readable);
+        const current=i===steps.length-1;
+        return `<button data-restore="${i}" ${current?'aria-current="step" disabled':''}>
+          <span>${i+1}. ${edit}</span><b>Order ${order}</b>
+          <span class="step-rules">${rules.length?pMath(rules.join(',  ')):'No active relations'}</span></button>`;
+      }).reverse().join('');
+  }
+  find('#history').ontoggle=showHistory;
+  const period=power(G.n)+' = 1';
+  const flipRule=m=>'rf = f'+power(m);
+  function caseRules(m,include){
+    const rules=[period,'f² = 1',flipRule(m)].map(text=>parsed(text).rows[0]);
+    rules[0].off=!include;
+    return rules;
+  }
+  function compareRules(){
+    const box=find('#flip-comparison');
+    box.hidden=mirrors||challenge||G.rect;
+    if(box.hidden)return;
+    const n=G.n,m=n-1,d=m*m-1;
+    const selected=active().map(key).sort().join('|');
+    const cell=(exponent,include)=>{
+      const example=caseRules(exponent,include).filter(row=>!row.off);
+      const current=selected===example.map(key).sort().join('|');
+      const order=sizeText(Relations.analyse(example).model.size);
+      return `<button data-case="${exponent}" data-period="${+include}" aria-pressed="${current}"
+        aria-label="${flipRule(exponent)}, ${include?'with':'without'} ${period}, order ${order}">${order}</button>`;
+    };
+    const open=find('#flip-why')?.open;
+    find('#flip-cases').innerHTML=`<p>Keep ${pMath('f² = 1')}. Choose an order to load those relations and see the graph.</p>
+      <div class="flip-grid">
+        <strong>Flip rule</strong><span>With<br>${pMath(period)}</span><span>Without<br>${pMath(period)}</span>
+        ${[m,-1].map(j=>pMath(flipRule(j))+cell(j,true)+cell(j,false)).join('')}
+      </div>
+      <details id="flip-why" ${open?'open':''}><summary>Why do the orders differ?</summary>
+        <p>With ${pMath(period)}, the powers ${pMath(power(m))} and ${pMath('r⁻¹')} agree. Now drop ${pMath(period)}.</p>
+        <p>The first rule gives ${pMath('frf = '+power(m))}. Flipping twice takes us back to ${pMath('r')}.</p>
+        <div class="proof-line">${pMath('r = f'+power(m)+'f = ('+power(m)+')'+sup(m)+' = '+power(m*m))}</div>
+        <p>Cancel one turn to get ${pMath(power(d)+' = 1')}. ${n===3?'That recovers the missing rule!':'This allows '+d+' different turns. In particular, '+pMath(power(n))+' need not be the identity.'}</p>
+        <p>With the inverse rule, flipping twice gives ${pMath('r = (r⁻¹)⁻¹ = r')}. The ladder can extend forever.</p>
+        <details><summary>Why exactly ${2*d} elements?</summary>
+          <p>Move every flip to the right and cancel pairs of flips. That leaves at most ${d} turns and ${d} turns followed by a flip.</p>
+          <p>To see that all ${2*d} are possible, number two rows of ${d} positions starting at 0. Wrap around each row. Let ${pMath('r')} advance one place on top and ${m} places below. Let ${pMath('f')} switch rows at the same number. These moves satisfy both rules because ${m} × ${m} = ${d} + 1. From the top left, the words reach all ${2*d} positions.</p>
+        </details>
+        <p>For an ${pMath('n')}-gon, the first rule forces ${pMath('n(n − 2)')} turns to bring you home. Only for the triangle does that recover the original turn relation.</p>
+        <a href="#presentations/${n===3?'Sq':'Tri'}/compare">Compare with the ${n===3?'square':'triangle'} →</a>
+      </details>`;
   }
   function explain(){
     const {model:M,status:flags}=result;
@@ -137,7 +203,10 @@ function showPresentations(ui,G,start,challenge=false){
     const conclusion=group?group+' · '+name:name;
     const note=redundant>=0?'Remove '+pMath(readable(active()[redundant]))+' and the group stays the same. Test again after each removal.':
       unsure?'Some rules could not be decided.':flags.length?'Removing any single rule changes the group.':'There are no rules to remove.';
-    const reason=slide?'The flip rule and f² = 1 force r³ = 1. Switch off r³ = 1 and try the other flip rule.':!flags.length?'With no relations you have the free group on two generators.':M.reason;
+    const flipExplanation=M.kind==='rotation'&&M.k===-1&&M.d?
+      'The flip reverses each turn. Flipping twice gives the original turn, so the other rules must determine how many turns bring you home.':
+      M.reason?.replace(/r\^(-?\d+)/g,(_,n)=>power(+n));
+    const reason=slide?'The flip rule and f² = 1 force r³ = 1. Switch off r³ = 1 and try the other flip rule.':!flags.length?'With no relations you have the free group on two generators.':flipExplanation;
     const goal=!challenge?'':correct?(redundant>=0?'Right group! Remove a redundant rule.':unsure?'Right group! Minimality is still undecided.':'Solved! Every relation is necessary.'):count===null?'Order still undecided.':'Keep going. Aim for '+G.size+' elements.';
     find('#outcome').innerHTML=`${goal?'<p class="presentation-goal">'+goal+'</p>':''}<strong>${conclusion}</strong> <span class="verdict">${minimum}</span>
       <p>${note}</p><p>${mirrors&&M.kind==='rotation'?reason.replace(/\br\b/g,'s').replace('The flip','The second flip'):reason}</p>`;
@@ -155,11 +224,9 @@ function showPresentations(ui,G,start,challenge=false){
     const M=result.model;
     // Only use a polygon graph when its order proves the surjection is an isomorphism.
     standard=M.size===G.size||(['rotation','mirrors'].includes(M.kind)&&M.d<=10&&
-      (M.kind==='mirrors'||M.k===-1||M.k===2&&M.d===3));
+      (M.kind==='mirrors'||M.k===-1||M.k===2&&M.d===3||M.k===3&&M.d===8));
     if(!mirrors)names.splice(0,2,'r','f');else names.splice(0,2,'s','t');
-    model=twoFlips()?Lessons.mirrorModel(M.size===G.size?G.n:M.d):Lessons.rotationModel(M.size===G.size?G.n:M.d,-1);
-    const state=sizeText(M.size);
-    trace.length=prior.length;trace.push(state);
+    model=twoFlips()?Lessons.mirrorModel(M.size===G.size?G.n:M.d):Lessons.rotationModel(M.size===G.size?G.n:M.d,M.size===G.size?-1:M.k??-1);
     find('#pair-choice').innerHTML=pick('Generators',[['rf','r, f · Rotation and flip'],['st','s, t · Two flips']],mirrors?'st':'rf');
     find('#formula').innerHTML=pMath('⟨ '+alphabet().join(', ')+'  |  '+active().map(readable).join(',  ')+' ⟩');
     const saved=Notebook.read(['relations',G.name,mirrors?'st':'rf'].join('.')).filter(eq=>{
@@ -176,12 +243,14 @@ function showPresentations(ui,G,start,challenge=false){
         <button data-delete-rule="${i}" aria-label="Delete ${readable(row)}" title="Delete relation">${icon('close',16)}</button></div>`;
     }).join('');
     find('#order-result').textContent=M.size===null?'Target only':M.size===Infinity?'Infinite · part shown':M.size+' vertices';
-    find('#history').textContent='Order   '+trace.slice(-12).join(' → ');
+    showHistory();compareRules();
     find('[data-lab="undo"]').disabled=!prior.length;
     find('[data-lab="empty"]').disabled=!rows.length;
     find('#submit-relation').textContent='Add relation';
     field.placeholder=mirrors?'('+names.join('')+')^'+G.n+'='+id:'('+alphabet().join('')+')^2=1';
-    find('#variant').innerHTML=mirrors||!rows.some(r=>readable(r)===change())?'':`<button data-lab="swap">Try ${pMath(k===-1?'rf = f'+power(G.n-1):'rf = fr⁻¹')}</button>`;
+    const present=[G.n-1,-1].filter(m=>active().some(r=>readable(r)===flipRule(m)));
+    const swap=present.includes(k)?k:present[0];
+    find('#variant').innerHTML=mirrors||swap===undefined?'':`<button data-lab="swap" data-current="${swap}">Try ${pMath(flipRule(swap===-1?G.n-1:-1))}</button>`;
     explain();paint();
     projection.transition(before,M,active());
   }
@@ -204,7 +273,7 @@ function showPresentations(ui,G,start,challenge=false){
         }else next.splice(insert+i,0,r);
       });
       if(next.length>16)throw Error('Keep up to 16 rules. Delete a rule to make room.');
-      modify(next);field.focus();
+      modify(next,editing>=0?'Edited relation':added.length>1?'Added relations':'Added '+readable(added[0]));field.focus();
     }catch(err){status.textContent=err.message}
   }
   function graph(preview){
@@ -221,6 +290,7 @@ function showPresentations(ui,G,start,challenge=false){
       const [i,j]=key;
       return printed(Array(Math.abs(i)).fill(i<0?-1:1).concat(j?[2]:[]));
     };
+    const innerStep=preview||pair?-1:model.move([0,1],'r')[0];
     const word=(...args)=>preview?fmt(signed(pair?args[0]:args)):diagramWord(...args);
     const mod=i=>d?(i+d)%d:i;
     const at=(key,x,y,label)=>points.set(String(key),{x,y,label,key:String(key),w:signed(key),index:points.size});
@@ -269,7 +339,7 @@ function showPresentations(ui,G,start,challenge=false){
         for(let j=0;j<2;j++){
           const R=j?(d>6?99:88):170;
           at([i,j],300+R*Math.cos(angle),207+R*Math.sin(angle),word(i,j));
-          const step=mod(j?-1:1);
+          const step=mod(j?innerStep:1);
           connect([i,j],[mod(i+step),j],red,true,step===1?-R:step===d-1?R:0);
         }
         connect([i,0],[i,1],blue);
@@ -391,13 +461,27 @@ function showPresentations(ui,G,start,challenge=false){
     }
     if(e.target.dataset.rule===undefined)return;
     const i=+e.target.dataset.rule;
-    modify(rows.map((r,j)=>i===j?{...r,off:!r.off}:r));
+    modify(rows.map((r,j)=>i===j?{...r,off:!r.off}:r),(rows[i].off?'Enabled ':'Disabled ')+readable(rows[i]));
     find('[data-rule="'+i+'"]').focus({preventScroll:true});
   };
   lab.onclick=e=>{
     const b=e.target.closest('button');
     if(!b||b.type==='submit'&&b.form)return;
     const {choice,lab:action,walk:letter,editRule,deleteRule}=b.dataset;
+    if(b.dataset.restore!==undefined){
+      const i=+b.dataset.restore,saved=prior[i];
+      if(saved)modify(saved.rows,'Restored step '+(i+1),saved.k);
+      find('#history').open=false;
+      find('#formula').scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(b.dataset.case!==undefined){
+      if(b.getAttribute('aria-pressed')==='true')return;
+      const m=+b.dataset.case,include=!!+b.dataset.period;
+      modify(caseRules(m,include),flipRule(m)+(include?' with ':' without ')+period,m);
+      find('[data-case][aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
     if(b.dataset.useRule){
       field.value=b.dataset.useRule;field.focus();return;
     }
@@ -413,17 +497,17 @@ function showPresentations(ui,G,start,challenge=false){
     if(action==='zoom'){wide=!wide;paint();return}
     if(choice){
       if(mirrors===(choice==='st'))return;
-      drafts[+mirrors]={rows,prior,k,trace};
+      drafts[+mirrors]={rows,prior,k,edit};
       mirrors=choice==='st';
-      ({rows,prior,k,trace}=drafts[+mirrors]||{rows:[],prior:[],k:initialK,trace:[]});
+      ({rows,prior,k,edit}=drafts[+mirrors]||{rows:[],prior:[],k:initialK,edit:'Free group'});
       editing=-1;field.value='';status.textContent='';controls();
     }else if(action==='example'||action==='empty'){
-      modify(action==='example'?load():[]);
+      modify(action==='example'?load():[],action==='example'?'Loaded example':'Started free');
     }else if(action==='undo'){
-      ({rows,k}=prior.pop());editing=-1;field.value='';status.textContent='';controls();
+      ({rows,k,edit}=prior.pop());editing=-1;field.value='';status.textContent='';controls();
     }else if(action==='swap'){
-      const nextK=k===-1?G.n-1:-1;
-      const pos=rows.findIndex(r=>readable(r)===change());
+      const current=+b.dataset.current,nextK=current===-1?G.n-1:-1;
+      const pos=rows.findIndex(r=>readable(r)===flipRule(current));
       const relation=parsed('rf=f'+power(nextK)).rows[0];
       const next=rows.slice();
       const other=rows.findIndex(r=>key(r)===key(relation));
@@ -432,12 +516,12 @@ function showPresentations(ui,G,start,challenge=false){
         if(pos!==-1)next.splice(pos,1);
       }else if(pos!==-1)next[pos]=relation;
       else next.push(relation);
-      prior.push({rows,k});rows=next;k=nextK;editing=-1;field.value='';status.textContent='';controls();
+      modify(next,'Switched to '+flipRule(nextK),nextK);
     }else if(editRule!==undefined){
       editing=+editRule;field.value=readable(rows[editing]);
       find('#submit-relation').textContent='Save edit';field.focus();field.select();
       status.textContent='Editing one rule. Press Escape to cancel.';
-    }else if(deleteRule!==undefined)modify(rows.filter((_,i)=>i!==+deleteRule));
+    }else if(deleteRule!==undefined)modify(rows.filter((_,i)=>i!==+deleteRule),'Removed '+readable(rows[+deleteRule]));
     else if(action==='next'||action==='previous'){
       proof=action==='next'?(proof+1)%proofRows.length:proof-1;
       explain();find('#proof details').open=true;

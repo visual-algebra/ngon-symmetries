@@ -64,6 +64,10 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 
 Try the [Chapter 1 example](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri/example). With f² = 1 and rf = fr², switch off r³ = 1. Why are there still six vertices? Open the proof, then try rf = fr⁻¹ with the order relation still switched off. Follow the resulting infinite ladder.
 
+Open **Edit history** to revisit the active relations and order at each step for your current generator pair. Choosing a step restores it as a new edit, so you can undo the restoration.
+
+[Compare flip rules in Tri](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri/compare) and [try Sq](https://visual-algebra.github.io/ngon-symmetries/#presentations/Sq/compare). Keep f² = 1 and choose a cell to see its graph. Without the turn relation, the positive exponent n − 1 gives 2n(n − 2) elements for n ≥ 3. The inverse exponent gives the infinite dihedral group.
+
 [Try the colored free group](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri/colors). **Color by symmetry** shows the element represented by each word in your chosen group. Turn on **Show original words** to see why different paths can lead to the same color. Select a color to follow it through a collapse. **Preview collapse** maps the visible vertices to the chosen group without editing your relations. Use **Back to my graph** to resume your walk.
 
 **Animate collapse** starts on unless the browser requests reduced motion. When adding a relation provably identifies visible vertices, they move to their common destination. Vertices outside the new neighborhood fade out. **Replay** repeats the last merge.
@@ -98,6 +102,7 @@ Rect is the Klein four-group. Its identity is e. The horizontal flip h swaps lef
 - `app.js` handles the controls, animations, path comparisons, and tables.
 - `node portable.cjs` rebuilds the standalone HTML after editing.
 - `node --test test/*.test.cjs` checks the algebra, geometry, generator sets, graph components and subgroup inclusions.
+- `node test/flip-rules.cjs` checks the flip comparison, intermediate orders, history restoration and Undo.
 - `node test/projection.cjs` checks the colored graph, quotient maps, collapse animation and polygon reference in both reading orders.
 - `node test/lessons.cjs` checks presentations, paths, galleries, quotients and saved challenges in Chrome using Playwright. Use `PUBLIC_URL` to run this suite against a published build.
 - `node test/activities.cjs` checks graph comparisons, subgroup generation, the lattice and navigation between activities in Chrome using Playwright.
