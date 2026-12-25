@@ -61,10 +61,12 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       expanded.add(family[0].id);
     }
     root.innerHTML=`<div class="gallery-top">
-      <div><h2 tabindex="-1">Cayley table gallery</h2>
+      <div><h2 tabindex="-1">Cayley tables and quotients</h2>
       <p>Same products, different arrangements. ${G.rtl?'Read products right to left.':'Select a table to look closer.'}</p></div>
       <nav aria-label="Gallery shape">${shapes.map(g=>`<a href="#gallery/${g.name}" title="${g.shape}" ${g.n===G.n?'aria-current="page"':''}>${Draw.shapeIcon(g.n)}${g.name}</a>`).join('')}</nav>
       </div>
+      <nav class="lesson-nav" aria-label="Table comparison"><a href="#gallery">All groups</a>
+        <a href="#gallery/${G.name}" aria-current="page">Arrange by subgroup</a></nav>
       <div class="gallery-options">
         ${toggle('family','Subgroups',+all,['One of each kind','All subgroups'])}
         ${toggle('side','Arrange by',+(side==='left'),['Left cosets '+math('gH'),'Right cosets '+math('Hg')])}
@@ -96,7 +98,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       const fill=c===null?'#f0f4f4':tableColor(c,cluster,byElement);
       const x=j*unit,y=i*unit;
       cells+=`<rect x="${x}" y="${y}" width="40" height="40" fill="${fill}" fill-opacity="${header?1:.81}"${large&&!header?` data-product="${a},${b}"`:''}/>`;
-      if(header||large||entries)labels+=Draw.text(c===null?'·':G.word(c,notation),x+20,y+20,font,header?'#102731':'#21343e');
+      if(header||large||(context.entries??entries))labels+=Draw.text(c===null?'·':G.word(c,notation),x+20,y+20,font,header?'#102731':'#21343e');
     }));
     for(let i=1;i<N;i++){
       const header=i===1,edge=(i-1)%k===0&&k>1;
@@ -187,6 +189,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
     const heading=`<span class="group-name">${title(h,m,G)}</span> <span>${G.name} · ${description(h,G)}</span>`;
     const total=visible.length;
     const local=total===1;
+    const quotient=local?null:Lessons.quotient(G,cluster);
     const action=local?'':`<button class="primary" data-open-table="${h.id}">Open in explorer →</button>`;
     const paging=local?'':`<div class="detail-nav">
         <button data-step="-1">← Previous</button>
@@ -200,6 +203,7 @@ function createTableGallery({shapes,icon,modal,openTable}) {
           <button data-magnify aria-pressed="false">Zoom in</button></div>
         </div>
         <div class="detail-key">${action}
+          ${local?'':quotient?'<button class="quotient-toggle" aria-pressed="false">Collapse blocks</button>':'<p>Some blocks contain more than one coset. They cannot collapse to a single answer.</p>'}
           <h3>${local?'Groups of moves':side==='right'?'Left cosets '+math('gH'):'Right cosets '+math('Hg')}</h3>
           <p>${local?'The first color shows your subgroup. Each color groups the moves you can reach from one another using your generators.':'Each set gives a group of rows and columns. '+(byElement?'Each element has its own color.':'Each set has its own color.')}</p>
           <div class="coset-key">${cluster.blocks.map((block,i)=>`<div>
@@ -225,6 +229,30 @@ function createTableGallery({shapes,icon,modal,openTable}) {
       magnify.setAttribute('aria-pressed',on);
       magnify.textContent=on?'Fit table':'Zoom in';
     };
+    if(quotient){
+      const toggle=dialog.querySelector('.quotient-toggle');
+      const box=document.createElement('div');
+      box.hidden=true;box.className='quotient-view';
+      const N=quotient.length+1;
+      const cells=[];
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+        const k=i&&j?quotient[i-1][j-1]:Math.max(i,j)-1;
+        const x=j*40,y=i*40;
+        const w=k<0?'·':k===0?'H':side==='right'?G.word(cluster.blocks[k][0],notation)+'H':'H'+G.word(cluster.blocks[k][0],notation);
+        cells.push(`<rect x="${x}" y="${y}" width="39" height="39" fill="${k<0?'#eff4f3':Draw.washes[k]}"/>${Draw.text(w,x+20,y+20,17)}`);
+      }
+      box.innerHTML=`<h3>${G.name}/H · order ${N-1}</h3><svg class="color-grid" viewBox="0 0 ${N*40} ${N*40}">${cells.join('')}</svg>
+        <p>Each color represents one coset. Every block has a single answer, so the cosets form a group.</p>`;
+      const detail=dialog.querySelector('.detail-grid');
+      detail.after(box);
+      toggle.onclick=()=>{
+        detail.hidden=!detail.hidden;
+        box.hidden=!detail.hidden;
+        toggle.setAttribute('aria-pressed',detail.hidden);
+        toggle.textContent=detail.hidden?'Show original table':'Collapse blocks';
+        if(innerWidth<740)(detail.hidden?box:detail).scrollIntoView({block:'nearest'});
+      };
+    }
     let row=0,col=0;
     function inspect(cell){
       if(!cell.dataset.product||cell.classList.contains('inspect'))return;
@@ -333,5 +361,6 @@ function createTableGallery({shapes,icon,modal,openTable}) {
   root.addEventListener('change',event=>{
     if(event.target.id==='entries'){entries=event.target.checked;drawCards()}
   });
-  return {show,cosets,preview};
+  const plain=(G,notation,entries)=>grid(G.clusters([0],'right'),false,{G,notation,entries,byElement:true});
+  return {show,cosets,preview,plain};
 }

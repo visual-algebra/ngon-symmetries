@@ -1,4 +1,4 @@
-function createActivities({shapes,icon,modal,previewTable,openGenerators}){
+function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerators}){
   const root=document.querySelector('#activity'),dialog=document.querySelector('#dialog');
   const {math,letters}=Draw;
   const shapeTitle=(G,page,title,subtitle)=>`<div class="gallery-top">
@@ -20,25 +20,41 @@ function createActivities({shapes,icon,modal,previewTable,openGenerators}){
     });
     return parts.length?parts.join(''):'No generators';
   }
-  function choices(shape){
+  function choices(shape,challenges=false,home=false){
     const graphPreview=`<g stroke-width="2.6" fill="none"><path stroke="#e44a3f" d="M35 6L64 35 35 64 6 35Z M35 21L49 35 35 49 21 35Z"/><path stroke="#156699" d="M35 6V21M64 35H49M35 64V49M6 35H21"/></g>`+
       [[35,6],[64,35],[35,64],[6,35],[35,21],[49,35],[35,49],[21,35]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" stroke="${i===1?'#e7af18':'#22434b'}" stroke-width="2" fill="${i===1?'#ffe988':'white'}"/>`).join('');
     const swatch=['#91c8ee','#f9bbcb','#96dfbc','#f6d078'];
     const cells=Array.from({length:16},(_,i)=>`<rect x="${5+i%4*15}" y="${5+Math.floor(i/4)*15}" width="14" height="14" fill="${swatch[(i%4)^Math.floor(i/4)]}"/>`).join('');
     const pic=content=>`<svg viewBox="0 0 70 70" aria-hidden="true">${content}</svg>`;
     const diamond=pic(`<path d="M35 9L9 35L35 61L61 35ZM35 9V61" stroke="#648389" stroke-width="2" fill="none"/>${[[35,9],[9,35],[35,35],[61,35],[35,61]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" stroke="${i===2?'#e7af18':'#096559'}" stroke-width="2" fill="${i===2?'#ffe988':'#e3f5ef'}"/>`).join('')}`);
-    return [
-      ['graphs','Cayley graph gallery','How does the picture change when you change generators?',pic(graphPreview)],
-      ['gallery','Cayley table gallery','What patterns appear when you rearrange the same products?',pic(cells)],
-      ['subgroups','Explore subgroups','Which symmetries can you make from the ones you choose?',diamond]
-    ].map(([page,name,question,art])=>`<a href="#${page}/${shape.name}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span><span aria-hidden="true">→</span></a>`).join('');
+    const words=pic('<path d="M8 54V16H60" fill="none" stroke="#df302a" stroke-width="3"/><path d="M8 54H60V16" fill="none" stroke="#244cf1" stroke-width="3"/><g stroke="#17525a" stroke-width="2" fill="#fff"><circle cx="8" cy="54" r="6" fill="#ffe889"/><circle cx="8" cy="16" r="6"/><circle cx="60" cy="54" r="6"/><circle cx="60" cy="16" r="6" fill="#9ef1cd"/></g>');
+    const pres=pic('<g font-family="Georgia" font-size="28" text-anchor="middle"><text x="34" y="45" fill="#20454b">⟨  |  ⟩</text><text x="21" y="42" font-size="21" font-style="italic" fill="#c13424">r</text><text x="49" y="42" font-size="21" font-style="italic" fill="#154cff">f</text></g>');
+    const triple=pic('<g stroke="#08665c" stroke-width="2"><circle cx="34" cy="16" r="13" fill="#a7d7fa"/><circle cx="17" cy="47" r="13" fill="#ffdf84"/><circle cx="51" cy="47" r="13" fill="#c8f0dc"/></g><g text-anchor="middle" font-family="Georgia" font-size="17" fill="#23414a"><text x="34" y="22">1</text><text x="17" y="53">2</text><text x="51" y="53">3</text></g>');
+    const target=pic('<g stroke="#096659" stroke-width="3" fill="#e5f6f0"><circle cx="33" cy="37" r="26"/><circle cx="33" cy="37" r="16" fill="white"/><circle cx="33" cy="37" r="6" fill="#ffda76"/><path d="M33 37L62 8M54 6V16H64" fill="none"/></g>');
+    const collection=pic([0,1,2].map((a)=>`<rect x="${7+8*a}" y="${5+8*a}" width="39" height="43" rx="6" fill="${['#b6dcfa','#ffe495','#d2f3e2'][a]}" stroke="#2e6c64" stroke-width="2"/>`).join('')+'<path d="M32 43L40 51L54 33" stroke="#007262" stroke-width="4" fill="none"/>');
+    const rows=challenges?[
+      ['find','Find generators','Can you reach exactly the target subgroup?',target],
+      ['triple','Find a minimal set of size 3','Generate Hex with three moves, each essential.',triple],
+      ['minimal','Find all minimal generating sets','Collect sets in which every move is needed.',collection]
+    ]:[
+      ['graphs','Cayley graph gallery','Compare all seven groups or change the generators.',pic(graphPreview)],
+      ['subgroups','Generating sets and subgroups','Which moves can you reach from home?',diamond],
+      ['gallery','Cayley tables and quotients','When can you collapse every block into one square?',pic(cells)],
+      ['words','Words, paths, and relations','Can two paths have the same endpoint?',words],
+      ['presentations','Group presentations','Add relations to the free group and watch the graph change.',pres]
+    ];
+    return rows.map(([page,name,question,art])=>{
+      const choose=home&&challenges||page==='graphs';
+      const suffix=page==='triple'?'/Hex':choose?'':'/'+(home&&['gallery','subgroups'].includes(page)?'Sq':shape.name);
+      return `<a href="#${page}${suffix}"><span aria-hidden="true">${art}</span><span>${name}<small>${question}</small></span><span aria-hidden="true">→</span></a>`;
+    }).join('');
   }
   function menu(shape){
-    modal('Explore',`<nav class="activity-menu" aria-label="Explore activities">${choices(shape)}</nav>`,'activity-picker');
-    // An anchor to the current activity doesn't fire a hashchange event.
+    const home=!document.querySelector('#landing').hidden;
+    modal('Explore',`<nav class="activity-menu" aria-label="Explore activities">${choices(home?shapes[1]:shape,false,home)}<h3>Challenges</h3>${choices(shape,true,home)}</nav>`,'activity-picker');
     dialog.querySelector('nav').onclick=e=>{if(e.target.closest('a'))dialog.close()};
   }
-  const shared={root,dialog,icon,modal,previewTable,openGenerators,shapeTitle,hint,pick,generatorLabel};
+  const shared={root,dialog,icon,modal,previewTable,tableSVG,openGenerators,shapeTitle,hint,pick,generatorLabel,shapes};
   const subgroups=createSubgroups(shared);
   const prompts={
     Rect:'Try all three pairs of moves. Why does each pair give a square?',
@@ -51,15 +67,24 @@ function createActivities({shapes,icon,modal,previewTable,openGenerators}){
   };
   let G,notation,custom,list,pin=null;
   const settings={mode:'featured',fixed:false,words:false,singles:false,one:false};
-  function show(page,group,lab,gens){
+  let focusH,only;
+  function show(page,group,lab,gens,values,overview){
     G=makeGroup(group.n,lab?.rtl);
     notation=lab?.notation==='fr'||(G.rtl&&lab?.notation!=='rf')?'fr':'rf';
+    if(page==='presentations')return showPresentations(shared,G,values);
+    if(page==='words')return showWords(shared,G,values);
+    if(page==='triple')return subgroups.show(G,notation,[],page);
+    if(page==='find'||page==='minimal')return overview?challengeChooser(shared,page):subgroups.show(G,notation,[],page);
     if(page==='subgroups')return subgroups.show(G,notation,gens||[]);
+    if(overview)return showCatalog(shared,page,lab);
+    only=false;
+    focusH=values==='subgroup'?G.subgroups[0]:null;
     pin=null;
     custom=gens;
     const {mode,fixed,words,singles,one}=settings;
     const toggle=(id,checked,label)=>`<label class="check"><input type="checkbox" data-flag="${id}" ${checked?'checked':''}>${label}</label>`;
-    root.innerHTML=shapeTitle(G,'graphs','Cayley graph gallery','Follow the same vertex across graphs. Select a graph to look closer.')+
+    const heading=shapeTitle(G,'graphs','Cayley graph gallery','Follow the same vertex across graphs. Select a graph to look closer.');
+    root.innerHTML=(focusH?heading.replace(/(href="#graphs\/[A-Za-z]+)"/g,'$1/subgroup"'):heading)+graphNav(G,focusH?'subgroup':'sets')+
       `<div class="atlas-options">
         <div>${pick('Generating sets',[['featured','Featured'],['generating','Generating pairs'],['all','All pairs']],mode)}
           <div class="atlas-flags">${toggle('singles',singles,'Include singles')}${toggle('one',one,'One of each kind')}
@@ -75,23 +100,34 @@ function createActivities({shapes,icon,modal,previewTable,openGenerators}){
       ${hint(prompts[G.name])}
       <p class="atlas-caption"></p>
       <div id="graph-cards"></div>`;
+    if(focusH){
+      const options=root.querySelector('.atlas-options');
+      options.firstElementChild.innerHTML=`<label>Choose a subgroup <select id="which-subgroup">${G.subgroups.map(h=>`<option value="${h.id}">${h.members.length===G.size?G.name:h.gens.length?'⟨'+h.gens.map(a=>letters(G.word(a,notation))).join(', ' )+'⟩':G.word(0)} · order ${h.members.length}</option>`).join('')}</select></label>`;
+      options.firstElementChild.insertAdjacentHTML('beforeend','<label class="check"><input id="only-component" type="checkbox">Show subgroup alone</label>');
+      root.querySelector('.activity-hint span').innerHTML='<strong>Try this</strong> Compare the home component with the gray copies. Each graph uses a different minimal generating set for the subgroup.';
+    }
     drawAtlas();
     if(custom)enlarge(0);
   }
   function graphProps(gens){
     const size=G.paths(gens).size,k=G.size/size;
+    if(only)return `<div class="graph-stats"><span class="connected">Order ${size}</span><span>Subgroup alone</span></div>`;
     return `<div class="graph-stats"><span class="${k===1?'connected':'split'}">${size} of ${G.size} reachable</span><span>${k===1?'Connected':k+' components'}</span></div>`;
   }
-  const drawing=gens=>Atlas.svg(G,gens,{...settings,notation});
+  const drawing=gens=>Atlas.svg(G,gens,{...settings,notation,only});
   const legend=gens=>`<span class="atlas-keys">${generatorLabel(G,gens,notation,settings.words)}</span>`;
   function drawAtlas(){
     const {mode,one,singles,words}=settings;
-    list=Atlas.sets(G,mode,singles,one);
+    list=focusH?Lessons.minimal(G,focusH):Atlas.sets(G,mode,singles,one);
     if(custom){
       const same=new Set((one?G.conjugates(custom):[custom]).map(Atlas.key));
       list=[custom,...list.filter(g=>!same.has(Atlas.key(g)))];
     }
-    root.querySelector('#atlas-total').textContent=list.length+' graphs · '+G.shape;
+    if(focusH){
+      for(const option of root.querySelectorAll('#track option'))option.disabled=only&&option.value!==''&&!focusH.members.includes(+option.value);
+      if(only&&pin!==null&&!focusH.members.includes(pin)){pin=null;root.querySelector('#track').value=''}
+    }
+    root.querySelector('#atlas-total').textContent=list.length+(list.length===1?' graph · ':' graphs · ')+G.shape;
     root.querySelector('.atlas-caption').innerHTML=words?
       `Letters name the moves above each graph. Read ${G.rtl?'right to left':'left to right'} from the gold vertex. Gray vertices have no word in these moves.`:
       'Gold marks home. Gray vertices are out of reach from home. An edge without an arrow works both ways.';
@@ -127,7 +163,7 @@ function createActivities({shapes,icon,modal,previewTable,openGenerators}){
       dialog.querySelector('[data-skip="'+delta+'"]').focus({preventScroll:true});
     };
     const diagram=dialog.querySelector('.atlas-drawing');
-    if(pin!==null)diagram.querySelector('[data-vertex="'+pin+'"]').classList.add('is-tracked');
+    if(pin!==null)diagram.querySelector('[data-vertex="'+pin+'"]')?.classList.add('is-tracked');
     diagram.onclick=e=>{
       const vertex=e.target.closest('[data-vertex]');
       if(!vertex)return;
@@ -145,6 +181,8 @@ function createActivities({shapes,icon,modal,previewTable,openGenerators}){
     if(v&&!v.contains(e.relatedTarget))track(pin);
   });
   root.addEventListener('change',e=>{
+    if(e.target.id==='only-component'){only=e.target.checked;drawAtlas()}
+    if(e.target.id==='which-subgroup'){focusH=G.subgroups[+e.target.value];drawAtlas()}
     if(e.target.id==='track'){
       pin=e.target.value===''?null:+e.target.value;
       track(pin);

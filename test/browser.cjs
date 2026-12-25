@@ -32,7 +32,7 @@ const makeGroup=require('../algebra.js');
       await p.evaluate(()=>document.fonts.ready);
       assert.equal(await count('#directory a:visible'),7);
       for(const [id,n,a] of [['order',3,0],['flips',2,2],['rotation',6,0]]){
-        assert.equal(await count('#landing #home-activities a:visible'),3);
+        assert.equal(await count('#landing #home-activities a:visible'),5);
         await p.goto(pathToFileURL(path).href+'#'+id);
         await p.waitForSelector('.node');
         await state(a);

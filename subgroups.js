@@ -1,6 +1,6 @@
 // Nodes in a row have the same order. Keep mirrors which share a
 // half-turn subgroup together, and leave a lane for long inclusion edges.
-function latticeDrawing(G,notation,geometry){
+function latticeDrawing(G,notation,geometry,playing=false){
   const {n,subgroups}=G;
   const orders=[...new Set(subgroups.map(h=>h.members.length))].sort((a,b)=>b-a);
   const w=n===8?792:n>=6?750:600;
@@ -64,14 +64,14 @@ function latticeDrawing(G,notation,geometry){
   const lines=links.map(({hi,path})=>`<g data-under="${hi.id}"><path class="bridge" d="${path}"/><path d="${path}"/></g>`).join('');
   const nodes=[...subgroups].sort((a,b)=>points[a.id].row-points[b.id].row||points[a.id].x-points[b.id].x).map(h=>{
     const {x,y}=points[h.id],whole=h.members.length===G.size;
-    const label=whole?G.name:!h.gens.length?G.word(0):'⟨'+h.gens.map(a=>G.word(a,notation)).join(', ')+'⟩';
+    const label=whole?G.name:!h.gens.length?G.word(0):playing?'H'+(h.id+1):'⟨'+h.gens.map(a=>G.word(a,notation)).join(', ')+'⟩';
     const small=n>=6&&h.members.length===2;
     const width=whole?88:!h.gens.length?58:h.gens.length===2?114:small?73:84;
     const size=geometry?88:42,base=geometry?24:0;
     const picture=geometry?Draw.subgroupIcon(G,h).replace('<svg ','<svg x="-28" y="-43" width="56" height="56" '):'';
     const text=whole?`<text text-anchor="middle" y="${base+7}" font-size="25" font-weight="650">${label}</text>`:
       Draw.text(label,0,base,small?25:27);
-    return `<g data-h="${h.id}" transform="translate(${x} ${y})" role="button" tabindex="0"
+    return `<g data-h="${h.id}" transform="translate(${x} ${y})" ${playing?'role="img"':'role="button" tabindex="0"'}
       aria-label="${Draw.letters(label)}, order ${h.members.length}">
       <rect x="${-width/2}" y="${-size/2}" width="${width}" height="${size}" rx="${geometry?12:20}"/>
       ${picture}${text}</g>`;
@@ -82,7 +82,9 @@ function latticeDrawing(G,notation,geometry){
     <g class="containments">${lines}</g>${nodes}</svg>`;
 }
 
-function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,shapeTitle,hint,pick,generatorLabel}){
+function createSubgroups(ui){
+  const {root,dialog,icon,modal,previewTable,openGenerators,shapeTitle,hint,pick,generatorLabel}=ui;
+  let challenge;
   const {math,letters}=Draw;
   const tasks={
     Rect:'Pick any two different flips. Can you make the half-turn? What changes if you select it too?',
@@ -99,10 +101,13 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
   const m=a=>math(word(a));
   const groupLabel=items=>items.length?'⟨'+items.map(m).join(', ')+'⟩':m(0);
   const panel=()=>root.querySelector('#generator-panel');
-  function show(group,style,initial){
+  function show(group,style,initial,page='subgroups'){
+    challenge=null;
     G=group;notation=style;gens=initial;undo=[];
-    root.innerHTML=shapeTitle(G,'subgroups','Explore subgroups','Select moves or click the axes. Follow the edges from home to see what you can reach.')+
-      hint(tasks[G.name])+`<div class="sub-layout">
+    const playing=page!=='subgroups';
+    const title=page==='triple'?'Find a minimal set of size 3':playing?page==='find'?'Find generators':'Find all minimal generating sets':'Generating sets and subgroups';
+    root.innerHTML=shapeTitle(G,page,title,playing?page==='find'?'The dashed outline marks the target. Choose generators to reach it.':'A minimal set generates the group and stops doing so if you remove any one move.':'Select moves or click the axes. Follow the edges from home to see what you can reach.')+
+      (playing?'<section class="panel" id="challenge"></section>':hint(tasks[G.name]))+`<div class="sub-layout">
       <section class="panel" id="generator-panel">
         <div class="sub-head"><h3>Choose generators</h3>
           <div><button data-undo>${icon('undo',15)}Undo</button><button data-clear>${icon('reset',15)}Clear</button></div>
@@ -139,9 +144,15 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
         </div>
         <div class="lat-window"></div>
         <div class="lat-key"><span>Generated subgroup</span><span>Contained subgroup</span></div>
-      </section></div>`;
-    root.querySelector('.lat-window').innerHTML=latticeDrawing(G,notation,geometry);
+      </section></div>${playing?'<section class="panel lesson-body" id="progress"></section>':''}`;
+    if(page==='triple')root.querySelector('.gallery-top nav').innerHTML='<a href="#Hex">'+Draw.shapeIcon(6)+' Hex</a><a href="#minimal/Hex">Find all minimal sets →</a>';
+    root.querySelector('.lat-window').innerHTML=latticeDrawing(G,notation,geometry,playing);
     root.querySelector('#axis-reference').innerHTML=Draw.stage(G,{gens,axes:true,current:0,notation},true);
+    if(playing){
+      stepping=false;
+      root.querySelectorAll('.sub-options [data-choice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.choice==='instant'));
+      challenge=startChallenge(ui,G,page,notation,()=>{undo=[];choose([],false)});
+    }
     connect();
     refresh();
   }
@@ -154,11 +165,12 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
     panel().querySelector('[data-clear]').disabled=!gens.length;
     panel().querySelector('[data-redundancy]').disabled=!gens.length;
     paint();
+    challenge?.update(gens);
   }
   function choose(next,record=true){
     if(record)undo.push(gens);
     gens=next;
-    window.history.replaceState(null,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
+    if(!challenge)window.history.replaceState(null,'','#subgroups/'+G.name+(gens.length?'/'+gens.join(','):''));
     refresh();
   }
   function lightLattice(subgroup){
@@ -166,7 +178,8 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
       const h=G.subgroups[+el.dataset.h];
       el.classList.toggle('within',G.contains(subgroup,h));
       el.classList.toggle('preview',subgroup!==H&&subgroup===h);
-      el.setAttribute('aria-pressed',h===H);
+      el.classList.toggle('generated-node',h===H);
+      if(!challenge)el.setAttribute('aria-pressed',h===H);
     }
     for(const el of root.querySelectorAll('[data-under]'))el.classList.toggle('within',G.contains(subgroup,G.subgroups[+el.dataset.under]));
   }
@@ -260,6 +273,7 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
       'Every selected move is needed. Removing any one makes the subgroup smaller.';
   }
   function latticeEvents(host,zoom){
+    if(challenge)return;
     const node=e=>e.target.closest('[data-h]');
     const pickNode=el=>{
       if(zoom)dialog.close();
@@ -287,12 +301,12 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
     });
     root.querySelector('#geometry').onchange=e=>{
       geometry=e.target.checked;
-      win.innerHTML=latticeDrawing(G,notation,geometry);
-      lightLattice(H);
+      win.innerHTML=latticeDrawing(G,notation,geometry,!!challenge);
+      lightLattice(H);challenge?.update(gens);
     };
   }
   root.addEventListener('click',e=>{
-    const target=e.target.closest('[data-axis-pick],[data-vertex]');
+    const target=e.target.closest('[data-axis-pick],#live-graph [data-vertex]');
     if(target&&panel()){
       const a=target.dataset.axisPick??target.dataset.vertex;
       panel().querySelector('[data-pick="'+a+'"]').click();
@@ -321,7 +335,7 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
     }else if(d.openGenerated!==undefined)openGenerators(G,gens);
     else if(d.aboutLattice!==undefined)modal('How to read the lattice',`<p>Each node is a subgroup. The number on the right is its <b>order</b>, the number of elements it contains.</p>
       <p>Follow lines upward to find larger subgroups that contain it. A line skips no intermediate subgroup. At the bottom is the identity alone. At the top is the whole group.</p>
-      <p>Gold marks the subgroup generated by your choices. Green shows the smaller subgroups it contains. Select any node to try a set of generators for it.</p>`);
+      <p>Gold marks the subgroup generated by your choices. Green shows the smaller subgroups it contains. ${challenge?'Your target has a dashed outline.':'Select any node to try a set of generators for it.'}</p>`);
     else if(d.how!==undefined)modal('How generation works',`<p>The selected moves are your <b>generators</b>. You can use them as often as you like, in any order. All the moves you can make this way form a <b>subgroup</b>.</p>
       <p>Start at the identity. At each step, try one more generator from every move you just reached. When there is nothing new, you have found the whole subgroup.</p>
       <p>Gold on the lattice shows the final subgroup even as you work through the steps. Read products ${G.rtl?'right to left':'left to right'}.</p>`);
@@ -330,7 +344,7 @@ function createSubgroups({root,dialog,icon,modal,previewTable,openGenerators,sha
       modal('Cayley graph · '+G.name,'<div class="live-zoom">'+root.querySelector('#live-graph').innerHTML+'</div>','graph-zoom');
     }
     else if(d.zoomLattice!==undefined){
-      modal('Subgroup lattice · '+G.name,`<div class="lat-window">${root.querySelector('.lat-window').innerHTML}</div><p>Select a node to use its generators.</p>`,'lat-zoom');
+      modal('Subgroup lattice · '+G.name,`<div class="lat-window">${root.querySelector('.lat-window').innerHTML}</div><p>${challenge?'The dashed outline marks your target.':'Select a node to use its generators.'}</p>`,'lat-zoom');
       latticeEvents(dialog.querySelector('.lat-window'),true);
     }
   });

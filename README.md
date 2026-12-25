@@ -6,7 +6,13 @@ Open `index.html` in a browser. The app works locally without a server. For a fi
 
 ## Getting started
 
-Choose a shape or open one of the three activities under **Explore**. The original example links still work. Use Home to return to the directory. Each choice has its own link, such as [Tri](https://visual-algebra.github.io/ngon-symmetries/#Tri) or [Does order matter?](https://visual-algebra.github.io/ngon-symmetries/#order).
+The home page gives students three starting points.
+
+- **Choose a group** opens the polygon, switchboard, graph and table for one group.
+- **Explore** opens galleries and tools for experimenting with moves, subgroups, words and relations.
+- **Challenges** gives a specific goal, checks answers and records progress in this browser.
+
+The original example links still work. Use Home to return to the directory. Each choice has its own link, such as [Tri](https://visual-algebra.github.io/ngon-symmetries/#Tri) or [Does order matter?](https://visual-algebra.github.io/ngon-symmetries/#order).
 
 Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a move to the current configuration. The gold outline shows the result. Click a dashed axis for a single reflection, or click the curved arrow for a counterclockwise rotation.
 
@@ -21,13 +27,15 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 
 ## Cayley graph gallery
 
+[See all seven graphs](https://visual-algebra.github.io/ngon-symmetries/#graphs) with either of the two standard generating pairs. [Choose a subgroup of Hex](https://visual-algebra.github.io/ngon-symmetries/#graphs/Hex/subgroup) to compare its minimal generating sets. **Show subgroup alone** keeps just the component containing the identity.
+
 [Compare graphs of Sq](https://visual-algebra.github.io/ngon-symmetries/#graphs/Sq) or choose **Explore** from any shape. Point to a vertex or select it to track the same element across the gallery. Select a graph heading or the space between its vertices for a larger view. Take the generators to **Explore subgroup** or **Open in explorer**.
 
 - **Featured** starts with a few contrasting choices. **Generating pairs** shows all pairs that reach the whole group. **All pairs** includes disconnected graphs. Pairs use two distinct nonidentity elements, in either order only once.
 - **Include singles** adds individual moves. **One of each kind** groups sets related by conjugation, applying the same symmetry to all their generators.
 - **Natural layouts** follow the chosen moves and separate components. **Fixed positions** keeps each element in place across all cards. **Generator words** uses letters from the key to give a shortest word for each reachable vertex.
 
-## Explore subgroups
+## Generating sets and subgroups
 
 [Try the hexagon](https://visual-algebra.github.io/ngon-symmetries/#subgroups/Hex/2,3,6). Can you remove any one of the three selected moves and still reach all twelve elements?
 
@@ -35,7 +43,9 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 - Gold marks the generated subgroup on the lattice. Green marks the smaller subgroups it contains. **Order** counts the elements in a subgroup. Point to a node to preview its members, or select it to load generators. **Geometry** adds the rotations and mirrors to each node.
 - Use **Can I remove a generator?** to check which choices you could drop individually. The URL records the selection for sharing. Open its graph, view the table arranged by that subgroup or try the moves in the explorer.
 
-## Cayley table gallery
+## Cayley tables and quotients
+
+[Compare all seven tables](https://visual-algebra.github.io/ngon-symmetries/#gallery). For a closer look at quotients, arrange a table by a subgroup. If each block has one coset color, enlarge the table and choose **Collapse blocks**. Each block becomes one entry in the quotient table.
 
 [Start with the square](https://visual-algebra.github.io/ngon-symmetries/#gallery/Sq) or choose **Explore** from any polygon. Compare the order-two tables for a half-turn and two mirrors. Turn off **Show entries** to see the color patterns on their own. Select a table to enlarge it, then use the arrow keys or point to a cell to check a product.
 
@@ -43,6 +53,26 @@ Choose Rect, Tri, Sq, Pent, Hex, Hept, or Oct. A switchboard button applies a mo
 - **Left cosets** group the rows and columns by gH. **Right cosets** use Hg. The question mark opens a worked example. These choices are independent of reading order.
 - **Subgroup blocks** gives each coset its own color. **Elements** gives each move a consistent color across all the tables. **Highlight solid-block tables** uses coset colors and marks the arrangements where every block is solid. Choose **Why?** for examples and the connection to normal subgroups.
 - **Open in explorer** transfers the subgroup, coset side and coloring. The gallery uses short rotation and reflection labels even when the explorer uses two reflections. Returning to the same shape keeps your path.
+
+## Words, paths, and relations
+
+[Compare two paths in Tri](https://visual-algebra.github.io/ngon-symmetries/#words/Tri). Play both words, find a loop back to home or look for a shortest word. Save equations with matching endpoints for use in **Group presentations**.
+
+## Group presentations
+
+[Start with the free group](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri). Choose r and f or s and t. In Rect, r is the half-turn, f and s are h, and t is v. Type a relation, toggle it, edit it or remove it. The editor accepts powers, inverses, parentheses and chains of equalities. It allows 16 relations and up to 96 letters per expanded side. A false relation shows two different configurations and leaves the presentation unchanged.
+
+Try the [Chapter 1 example](https://visual-algebra.github.io/ngon-symmetries/#presentations/Tri/example). With f² = 1 and rf = fr², switch off r³ = 1. Why are there still six vertices? Open the proof, then try rf = fr⁻¹ with the order relation still switched off. Follow the resulting infinite ladder.
+
+The graph and order describe the group given by the active relations. It can be larger than the selected symmetry group. **Minimal relations** means each rule is individually necessary with the given generators. A shorter presentation may exist.
+
+The app uses normal forms, bounded enumeration and infinite images. An inconclusive search displays a question mark for order or reports undecided relations. Infinite or large graphs show a neighborhood. A provisional graph marks only identifications proved so far and can still have vertices that need merging.
+
+## Challenges
+
+- [Find generators](https://visual-algebra.github.io/ngon-symmetries/#find) starts with a whole group. Higher levels ask for a specified subgroup or the fewest possible generators.
+- [Find a minimal set of size 3](https://visual-algebra.github.io/ngon-symmetries/#triple/Hex) starts on Hex, the only group in this collection with a minimal triple. Each of the three moves must be essential.
+- [Find all minimal generating sets](https://visual-algebra.github.io/ngon-symmetries/#minimal) collects Cayley graphs as you go. The order in which you pick the generators does not matter. A triple solved in Hex counts toward both challenges.
 
 ## Conventions
 
@@ -57,9 +87,12 @@ Rect is the Klein four-group. Its identity is e. The horizontal flip h swaps lef
 - `gallery.js` renders the table gallery, enlarged tables and worked examples.
 - `activities.js` provides the Explore menu and graph gallery. `atlas.js` builds the generator sets, layouts and edges.
 - `subgroups.js` handles the interactive lattice, generator choices and shortest words.
+- `catalog.js` compares all seven groups. `lessons.js` checks generator sets, quotient products and graph models. `practice.js` handles challenge feedback and saved collections.
+- `words.js` compares walks. `presentations.js` runs the editor, `relations.js` analyzes the rules and `neighborhood.js` draws local views.
 - `app.js` handles the controls, animations, path comparisons, and tables.
 - `node portable.cjs` rebuilds the standalone HTML after editing.
 - `node --test test/*.test.cjs` checks the algebra, geometry, generator sets, graph components and subgroup inclusions.
+- `node test/lessons.cjs` checks presentations, paths, galleries, quotients and saved challenges in Chrome using Playwright. Use `PUBLIC_URL` to run this suite against a published build.
 - `node test/activities.cjs` checks graph comparisons, subgroup generation, the lattice and navigation between activities in Chrome using Playwright.
 - `node test/gallery.cjs` checks family expansion, the colors of every block on both sides, zoom, and transfers to the explorer.
 - `node test/browser.cjs` checks both versions in Chrome using Playwright. Run the standalone build first. `node test/preview.cjs` captures sample layouts in the system temporary directory.

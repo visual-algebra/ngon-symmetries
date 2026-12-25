@@ -157,13 +157,14 @@ const Atlas=(()=>{
   function edges(G,L,gens){
     return gens.flatMap(g=>G.elements.filter(a=>G.inverse(g)!==g||a<G.mul(a,g)).map(a=>link(G,L,gens,a,g)));
   }
-  function svg(G,gens,{fixed,words,notation}){
+  function svg(G,gens,{fixed,words,notation,only=false}){
     const L=layout(G,gens,fixed),r=L.radius;
-    const links=edges(G,L,gens).map(({a,b,g,d,head})=>
+    const links=edges(G,L,gens).filter(e=>!only||L.routes.has(e.a)).map(({a,b,g,d,head})=>
       `<g stroke="${Draw.color(G,g)}" data-link="${a} ${b} ${g}"><path d="${d}" stroke-width="${gens.length>3?2.4:3.7}" fill="none"/>${head?`<polygon points="${head}" fill="${Draw.color(G,g)}"/>`:''}</g>`
     ).join('');
     const names=symbols(G,gens);
     const points=L.nodes.map(({x,y},a)=>{
+      if(only&&!L.routes.has(a))return '';
       const path=L.routes.get(a),base=G.word(a,notation);
       const letters=path?.map(g=>names[gens.indexOf(g)]);
       if(G.rtl)letters?.reverse();
@@ -175,7 +176,14 @@ const Atlas=(()=>{
         <title>${Draw.letters(base)}${path?words&&a?' = '+Draw.letters(label):'':' · Outside the home component'}</title>
         <circle r="${r}"/>${Draw.text(label,0,0,size)}</g>`;
     }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" class="atlas-drawing" aria-label="Cayley graph of ${G.name}">${links}${points}</svg>`;
+    let box=[0,0,W,H];
+    if(only&&!fixed&&L.components.length>1){
+      const part=[...L.routes.keys()].map(a=>L.nodes[a]),circle=part[0].circle;
+      const center=axis=>part.reduce((v,p)=>v+p[axis],0)/part.length;
+      const extent=circle?circle.r+r+12:Math.max(92,...part.map(p=>hypot(p.x-center('x'),p.y-center('y'))+r+10));
+      box=[center('x')-extent*W/H,center('y')-extent,2*extent*W/H,2*extent];
+    }
+    return `<svg viewBox="${box.join(' ')}" class="atlas-drawing" aria-label="Cayley graph of ${G.name}">${links}${points}</svg>`;
   }
   return {key,sets,symbols,layout,edges,svg};
 })();

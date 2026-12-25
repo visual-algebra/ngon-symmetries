@@ -12,6 +12,14 @@
   <script defer src="gallery.js"></script>
   <script defer src="atlas.js"></script>
   <script defer src="subgroups.js"></script>
+  <link rel="stylesheet" href="lessons.css">
+  <script defer src="lessons.js"></script>
+  <script defer src="relations.js"></script>
+  <script defer src="neighborhood.js"></script>
+  <script defer src="presentations.js"></script>
+  <script defer src="words.js"></script>
+  <script defer src="practice.js"></script>
+  <script defer src="catalog.js"></script>
   <script defer src="activities.js"></script>
   <script defer src="app.js"></script>
   <style>
@@ -84,7 +92,7 @@
         <a id="to-explorer" href="#Sq"><span data-icon="graph"></span>Explorer</a>
       </nav>
       <div class="tools" hidden>
-        <a id="home-link" href="#" aria-label="Home" title="Choose a shape"><span data-icon="home"></span>Home</a>
+        <a id="home-link" href="#" aria-label="Home" title="Choose a group"><span data-icon="home"></span>Home</a>
         <button id="explore" class="gallery-link" data-action="explore" aria-haspopup="dialog"><span data-icon="gallery"></span>Explore<span data-icon="chevron"></span></button>
         <button id="reading" data-action="readingOptions" aria-haspopup="dialog" title="How to read products"><span>Reading order</span><span data-icon="chevron"></span></button>
         <button id="visibility" data-action="togglePanel" aria-controls="extra" aria-expanded="true"><span data-icon="grid"></span>Hide table</button>
@@ -100,12 +108,15 @@
   <main class="wrap">
     <div id="landing" hidden>
       <section>
-        <h2>Choose a shape</h2>
-        <nav id="directory" aria-label="Choose a shape"></nav>
+        <h2>Choose a group</h2>
+        <nav id="directory" aria-label="Choose a group"></nav>
       </section>
       <section>
         <h2>Explore</h2>
         <nav id="home-activities" class="activity-menu" aria-label="Explore activities"></nav>
+      </section>
+      <section><h2>Challenges</h2>
+        <nav id="home-challenges" class="activity-menu" aria-label="Challenges"></nav>
       </section>
     </div>
     <div id="gallery" hidden></div>

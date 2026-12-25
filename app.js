@@ -62,7 +62,7 @@
     render();
   }
   function toolbar() {
-    $('#graph-gallery').href='#graphs/'+G.name;
+    $('#graph-gallery').href='#graphs';
     $('#table-gallery').href='#gallery/'+G.name;
     $('#shapes').innerHTML=shapes.map(g=>{
       const n=g.n;
@@ -598,12 +598,13 @@
     ).join('');
   }
   let currentShape=shapes[2];
-  const activities=createActivities({shapes,icon,modal,previewTable:(...args)=>gallery.preview(...args),openGenerators(shape,gens){
+  const activities=createActivities({shapes,icon,modal,previewTable:(...args)=>gallery.preview(...args),tableSVG:(...args)=>gallery.plain(...args),openGenerators(shape,gens){
     window.history.pushState({custom:gens,rtl:shape.rtl},'','#'+shape.name);
     route();
     if($('#view').getBoundingClientRect().top>innerHeight*.65)$('#view').scrollIntoView({block:'start'});
   }});
-  $('#home-activities').innerHTML=activities.choices(currentShape);
+  $('#home-activities').innerHTML=activities.choices(shapes[1],false,true);
+  $('#home-challenges').innerHTML=activities.choices(shapes[1],true,true);
   const gallery=createTableGallery({shapes,icon,modal,openTable(shape,selection){
     window.history.pushState({selection,rtl:shape.rtl},'','#'+shape.name);
     route();
@@ -619,10 +620,12 @@
     const wasActivity=!$('#activity').hidden||!$('#gallery').hidden;
     const wasTable=!$('#gallery').hidden;
     const [page,groupName,values]=id.split('/');
-    const activityShape=['graphs','subgroups','gallery'].includes(page)?
-      shapes.find(g=>g.name.toLowerCase()===(groupName||'sq')):null;
+    const titles={graphs:'Cayley graph gallery',gallery:'Cayley tables and quotients',subgroups:'Generating sets and subgroups',
+      words:'Words, paths, and relations',presentations:'Group presentations',find:'Find generators',triple:'Find a minimal set of size 3',minimal:'Find all minimal generating sets'};
+    const activityShape=page==='triple'?shapes.find(g=>g.n===6):Object.hasOwn(titles,page)?
+      shapes.find(g=>g.name.toLowerCase()===(groupName||(['words','presentations'].includes(page)?'tri':'sq'))):null;
     currentShape=activityShape||shape||shapes[2];
-    const table=activityShape&&page==='gallery';
+    const table=activityShape&&page==='gallery'&&!!groupName;
     const home=!(shape||activityShape);
     $('#gallery').hidden=!table;
     $('#gallery-nav').hidden=!activityShape;
@@ -634,16 +637,16 @@
     if(!table)$('#gallery').replaceChildren();
     $('#activity').replaceChildren();
     if(activityShape){
-      const title={gallery:'Cayley table gallery',graphs:'Cayley graph gallery',subgroups:'Explore subgroups'}[page];
-      document.title=activityShape.name+' · '+title+' · '+appTitle;
+      document.title=(groupName?activityShape.name+' · ':'')+titles[page]+' · '+appTitle;
       $('#to-explorer').href='#'+activityShape.name;
+      $('#to-explorer').hidden=!groupName;
       if(table){
         const selected=/^\d+$/.test(values)?activityShape.subgroups[+values]:null;
         gallery.show(activityShape,S,wasTable,selected);
       }else{
         const ids=values?.split(',').map(Number);
         const gens=values==='-'?[]:ids?.every(a=>Number.isInteger(a)&&a>0&&a<activityShape.size)?[...new Set(ids)]:null;
-        activities.show(page,activityShape,S,gens);
+        activities.show(page,activityShape,S,gens,values,!groupName);
       }
     }else{
       document.title=shape?(example?.title||shape.shape)+' · '+appTitle:appTitle;
