@@ -1193,6 +1193,8 @@ SOFTWARE.
 @media(max-width:765px){.tools .va-back{order:3}}
 @media(max-width:510px){.va-back span{display:none}.mast .tools .va-back{padding-inline:2px}}
 .mast{flex-wrap:wrap;height:auto;min-height:64px}
+#presentation [data-lab="zoom"]{background:var(--mint);color:var(--forest);white-space:nowrap;padding:6px 9px}
+#presentation .sub-head,#presentation .sub-head>div{flex-wrap:wrap}
 
 </style>
   <style>
@@ -3214,22 +3216,22 @@ if(typeof module!=='undefined')module.exports=Relations;
 <script>
 // The visible ball in a presentation graph. Equality of represented words
 // must be decidable here. Never substitute equality in the target.
-function presentationBall(M,names,rtl,walk,id){
+function presentationBall(M,names,rtl,walk,id,wide=false){
   const colors=names[0]==='s'?['#1742e5','#299308']:['#e21c17','#1742e5'];
   const dirs=[1,2,-1,-2],printed=w=>rtl?[...w].reverse():w;
   const equal=(a,b)=>M.equal?M.equal(printed(a),printed(b)):M.trivial([...printed(a),...Relations.inverse(printed(b))]);
   const tree=M.kind==='free'&&M.orders.every(x=>!x);
   const simpleTree=tree||M.kind==='free'&&M.orders.includes(0)&&M.orders.includes(2);
   const nodes=[{w:[],x:300,y:272,r:22,l:0}],links=[],missing=[];
-  const depth=tree?3:2;
+  const depth=(tree?3:2)+Number(wide);
   function lookup(w){return nodes.findIndex(v=>equal(w,v.w))}
   for(const p of nodes){
     if(p.l===depth)break;
     for(const g of dirs){
       const w=p.w.concat(g);
       if(lookup(w)>=0)continue;
-      const t=dirs.indexOf(g)*Math.PI/2,L=[154,65,31][p.l];
-      nodes.push({w,x:p.x+L*Math.cos(t),y:p.y-L*Math.sin(t),r:[20,15,4][p.l],l:p.l+1});
+      const t=dirs.indexOf(g)*Math.PI/2,L=[154,65,31,14][p.l];
+      nodes.push({w,x:p.x+L*Math.cos(t),y:p.y-L*Math.sin(t),r:[20,15,4,2.4][p.l],l:p.l+1});
     }
   }
   // A free product of cyclic groups is a tree of cycles. Display one
@@ -3263,6 +3265,16 @@ function presentationBall(M,names,rtl,walk,id){
     }
   }
   const cycles=cycle!==false&&cycle>=0;
+  // Continue the exposed rays one move further around the central cycle.
+  if(wide&&cycles){
+    for(const p of nodes.slice()){
+      const exits=dirs.filter(g=>(g>0||!equal([g,g],[]))&&lookup(p.w.concat(g))<0);
+      exits.forEach((g,k)=>{
+        const t=p.t+(k-(exits.length-1)/2)*1.35;
+        nodes.push({x:p.x+32*Math.cos(t),y:p.y+32*Math.sin(t),w:p.w.concat(g),r:4,l:3,t});
+      });
+    }
+  }
   for(const [i,p] of nodes.entries())for(const g of dirs){
     const j=lookup(p.w.concat(g));
     if(j<0){if(g>0||!equal([g,g],[]))missing.push({i,g});continue}
@@ -3279,13 +3291,13 @@ function presentationBall(M,names,rtl,walk,id){
       row.forEach((p,i)=>{
         const t=Math.PI-2*Math.PI*i/row.length;
         p.x=300+level*108*Math.cos(t);p.y=272-level*108*Math.sin(t);
-        p.r=level===1?23:20;
+        p.r=level===1?23:level===2?20:6;
       });
     }
   }
   function segment(p,q,c,arrow,dashed=false,bend=0){
     const len=Math.hypot(q.x-p.x,q.y-p.y),x=(q.x-p.x)/len,y=(q.y-p.y)/len;
-    const a=p.r+1,b=q.r+1,tip=dashed?4:p.l===3||q.l===3||q.r<12?6:9;
+    const a=p.r+1,b=q.r+1,tip=wide&&simpleTree&&(p.l===4||q.l===4||dashed)?3:dashed?4:p.l===3||q.l===3||q.r<12?6:9;
     const X=q.x-b*x,Y=q.y-b*y;
     const d=`M${p.x+a*x} ${p.y+a*y}Q${(p.x+q.x)/2-y*bend} ${(p.y+q.y)/2+x*bend} ${X} ${Y}`;
     const angle=Math.atan2(y,x)-Math.atan2(bend,len/2);
@@ -3305,7 +3317,7 @@ function presentationBall(M,names,rtl,walk,id){
   const tips=missing.map(({i,g})=>{
     const p=nodes[i],degree=missing.filter(m=>m.i===i),k=degree.findIndex(m=>m.g===g);
     const t=simpleTree?-dirs.indexOf(g)*Math.PI/2:(p.t??Math.atan2(p.y-272,p.x-300))+(k-(degree.length-1)/2)*.7;
-    const L=tree?17:simpleTree?40:cycles?Math.min(36,p.r+15):45,q={x:p.x+L*Math.cos(t),y:p.y+L*Math.sin(t),r:0};
+    const L=wide?(tree?9:18):tree?17:simpleTree?40:cycles?Math.min(36,p.r+15):45,q={x:p.x+L*Math.cos(t),y:p.y+L*Math.sin(t),r:0};
     return segment(g>0?p:q,g>0?q:p,colors[Math.abs(g)-1],!equal([g,g],[]),true);
   }).join('');
 
@@ -3319,10 +3331,10 @@ function presentationBall(M,names,rtl,walk,id){
     }):Relations.reduce(word);
     const label=here?id:Relations.format(normal,names);
     return `<g transform="translate(${x} ${y})"><title>${label}</title>
-      <circle r="${r}" fill="${here?'#fff1b2':!i?'#b5f1dc':l===3?'#8aa1a8':'#fff'}" stroke="${here?'#edb20f':!i?'#00776a':'#21404c'}" stroke-width="${here||!i?3:1.6}"/>
+      <circle r="${r}" fill="${here?'#fff1b2':!i?'#b5f1dc':l>=3?'#8aa1a8':'#fff'}" stroke="${here?'#edb20f':!i?'#00776a':'#21404c'}" stroke-width="${here||!i?3:1.6}"/>
       ${l<3&&r>=12?Draw.text(label,0,0,Math.min(22,3*r/label.length)):''}</g>`;
   }).join('');
-  return `<svg viewBox="0 0 600 544" class="word-ball" aria-label="Cayley graph near the current vertex">${edges}${tips}${points}</svg>`;
+  return `<svg viewBox="${wide?(simpleTree||cycles?'-48 -44 696 632':'-108 -98 816 740'):'0 0 600 544'}" class="word-ball" aria-label="Cayley graph near the current vertex">${edges}${tips}${points}</svg>`;
 }
 
 </script>
@@ -3338,6 +3350,7 @@ function showPresentations(ui,G,start,challenge=false){
   const names=['s','t'],drafts=[];
   const alternating=(len,j=0)=>Array.from({length:len},(_,i)=>names[(i+j)%2]).join('');
   const initialK=G.n===3?2:-1;
+  let wide=false;
   let mirrors=start==='st',k=initialK,walk=[],proof=0,model;
   const twoFlips=()=>mirrors||result.model.kind==='mirrors';
   const first=()=>twoFlips()?0:[0,0];
@@ -3384,7 +3397,7 @@ function showPresentations(ui,G,start,challenge=false){
         </div>
       </section>
       <section class="panel">
-        <div class="sub-head"><h3>Cayley graph</h3><div id="order-result"></div></div>
+        <div class="sub-head"><h3>Cayley graph</h3><div><span id="order-result"></span><button data-lab="zoom" hidden>Zoom out</button></div></div>
         <div id="pres-graph"></div>
         <div class="lesson-body walk-controls">
           <div class="lab-line" id="walk-buttons"></div>
@@ -3508,11 +3521,12 @@ function showPresentations(ui,G,start,challenge=false){
     const d=model.d,current=where(),points=new Map(),edges=[];
     const at=(key,x,y,label)=>points.set(String(key),{x,y,label,key:String(key)});
     const connect=(a,b,c,arrow=false,arc=0)=>edges.push([String(a),String(b),c,arrow,arc]);
+    const span=wide?6:3;
     const radius=!d?24:twoFlips()?Math.min(27,270/d):d<5?26:21;
     let more='';
     if(!d){
       const center=twoFlips()?current:current[0];
-      for(let i=center-3;i<=center+3;i++){
+      for(let i=center-span;i<=center+span;i++){
         const x=300+82*(i-center);
         if(twoFlips()){
           const len=Math.abs(i),sign=i<0?1:0;
@@ -3523,16 +3537,16 @@ function showPresentations(ui,G,start,challenge=false){
             label=G.rtl?part+'('+pair[1]+pair[0]+')'+sup(Math.floor(len/2)):'('+pair+')'+sup(Math.floor(len/2))+part;
           }
           at(i,x,207,label);
-          if(i<center+3)connect(i,i+1,i%2?(mirrors?green:blue):(mirrors?blue:red));
+          if(i<center+span)connect(i,i+1,i%2?(mirrors?green:blue):(mirrors?blue:red));
         }else{
           for(let j=0;j<2;j++){
             at([i,j],x,130+154*j,diagramWord(i,j));
-            if(Math.abs(i+(j?k:1)-center)<=3)connect([i,j],[i+(j?k:1),j],red,true);
+            if(Math.abs(i+(j?k:1)-center)<=span)connect([i,j],[i+(j?k:1),j],red,true);
           }
           connect([i,0],[i,1],blue);
         }
       }
-      for(const y of twoFlips()?[207]:[130,284])for(const x of [15,585])more+=`<text x="${x}" y="${y+5}" font-size="24">⋯</text>`;
+      for(const y of twoFlips()?[207]:[130,284])for(const x of [300-82*span-39,300+82*span+39])more+=`<text x="${x}" y="${y+5}" font-size="24">⋯</text>`;
     }else if(twoFlips()){
       for(let i=0;i<2*d;i++){
         const angle=G.rect&&d===2?Math.PI*(i/2-.75):(G.rtl?1:-1)*Math.PI*i/d;
@@ -3582,13 +3596,17 @@ function showPresentations(ui,G,start,challenge=false){
         ${Draw.text(label,0,0,Math.min(24,3.2*radius/label.length))}</g>`;
     }).join('');
     return `<svg viewBox="0 0 600 414" aria-label="${d?2*d+' vertices':'A window into the infinite graph'}" text-anchor="middle"><defs>
-      <marker id="pres-tip" markerWidth="12" markerHeight="11" refX="1" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5.5 0 11Z" fill="${red}"/></marker></defs>${links}${nodes}${more}</svg>`;
+      <marker id="pres-tip" markerWidth="12" markerHeight="11" refX="1" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5.5 0 11Z" fill="${red}"/></marker></defs><g transform="${!d&&wide?'translate(300 207) scale(.55) translate(-300 -207)':''}">${links}${nodes}${more}</g></svg>`;
   }
   function paint(){
     const M=result.model,ball=!standard&&!!M.trivial;
     const known=standard||ball;
-    find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id):
-      `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id)}</div>`;
+    const zoom=find('[data-lab="zoom"]');
+    zoom.hidden=M.size!==Infinity;
+    if(zoom.hidden)wide=false;
+    zoom.textContent=wide?'＋ Zoom in':'− Zoom out';
+    find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id,wide):
+      `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id,wide)}</div>`;
     if(!known)find('#order-result').textContent=M.size===Infinity?'Infinite · partial graph':'Order unknown';
     if(ball)find('#order-result').textContent=(M.size===Infinity?'Infinite':M.size+' vertices')+' · local view';
     const colors=mirrors?[blue,green]:[red,blue];
@@ -3618,6 +3636,7 @@ function showPresentations(ui,G,start,challenge=false){
     if(b.dataset.useRule){
       field.value=b.dataset.useRule;field.focus();return;
     }
+    if(action==='zoom'){wide=!wide;paint();return}
     if(choice){
       if(mirrors===(choice==='st'))return;
       drafts[+mirrors]={rows,prior,k,trace};

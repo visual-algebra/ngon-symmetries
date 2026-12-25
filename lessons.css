@@ -174,3 +174,5 @@
 @media(max-width:765px){.tools .va-back{order:3}}
 @media(max-width:510px){.va-back span{display:none}.mast .tools .va-back{padding-inline:2px}}
 .mast{flex-wrap:wrap;height:auto;min-height:64px}
+#presentation [data-lab="zoom"]{background:var(--mint);color:var(--forest);white-space:nowrap;padding:6px 9px}
+#presentation .sub-head,#presentation .sub-head>div{flex-wrap:wrap}

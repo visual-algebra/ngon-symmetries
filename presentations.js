@@ -9,6 +9,7 @@ function showPresentations(ui,G,start,challenge=false){
   const names=['s','t'],drafts=[];
   const alternating=(len,j=0)=>Array.from({length:len},(_,i)=>names[(i+j)%2]).join('');
   const initialK=G.n===3?2:-1;
+  let wide=false;
   let mirrors=start==='st',k=initialK,walk=[],proof=0,model;
   const twoFlips=()=>mirrors||result.model.kind==='mirrors';
   const first=()=>twoFlips()?0:[0,0];
@@ -55,7 +56,7 @@ function showPresentations(ui,G,start,challenge=false){
         </div>
       </section>
       <section class="panel">
-        <div class="sub-head"><h3>Cayley graph</h3><div id="order-result"></div></div>
+        <div class="sub-head"><h3>Cayley graph</h3><div><span id="order-result"></span><button data-lab="zoom" hidden>Zoom out</button></div></div>
         <div id="pres-graph"></div>
         <div class="lesson-body walk-controls">
           <div class="lab-line" id="walk-buttons"></div>
@@ -179,11 +180,12 @@ function showPresentations(ui,G,start,challenge=false){
     const d=model.d,current=where(),points=new Map(),edges=[];
     const at=(key,x,y,label)=>points.set(String(key),{x,y,label,key:String(key)});
     const connect=(a,b,c,arrow=false,arc=0)=>edges.push([String(a),String(b),c,arrow,arc]);
+    const span=wide?6:3;
     const radius=!d?24:twoFlips()?Math.min(27,270/d):d<5?26:21;
     let more='';
     if(!d){
       const center=twoFlips()?current:current[0];
-      for(let i=center-3;i<=center+3;i++){
+      for(let i=center-span;i<=center+span;i++){
         const x=300+82*(i-center);
         if(twoFlips()){
           const len=Math.abs(i),sign=i<0?1:0;
@@ -194,16 +196,16 @@ function showPresentations(ui,G,start,challenge=false){
             label=G.rtl?part+'('+pair[1]+pair[0]+')'+sup(Math.floor(len/2)):'('+pair+')'+sup(Math.floor(len/2))+part;
           }
           at(i,x,207,label);
-          if(i<center+3)connect(i,i+1,i%2?(mirrors?green:blue):(mirrors?blue:red));
+          if(i<center+span)connect(i,i+1,i%2?(mirrors?green:blue):(mirrors?blue:red));
         }else{
           for(let j=0;j<2;j++){
             at([i,j],x,130+154*j,diagramWord(i,j));
-            if(Math.abs(i+(j?k:1)-center)<=3)connect([i,j],[i+(j?k:1),j],red,true);
+            if(Math.abs(i+(j?k:1)-center)<=span)connect([i,j],[i+(j?k:1),j],red,true);
           }
           connect([i,0],[i,1],blue);
         }
       }
-      for(const y of twoFlips()?[207]:[130,284])for(const x of [15,585])more+=`<text x="${x}" y="${y+5}" font-size="24">⋯</text>`;
+      for(const y of twoFlips()?[207]:[130,284])for(const x of [300-82*span-39,300+82*span+39])more+=`<text x="${x}" y="${y+5}" font-size="24">⋯</text>`;
     }else if(twoFlips()){
       for(let i=0;i<2*d;i++){
         const angle=G.rect&&d===2?Math.PI*(i/2-.75):(G.rtl?1:-1)*Math.PI*i/d;
@@ -253,13 +255,17 @@ function showPresentations(ui,G,start,challenge=false){
         ${Draw.text(label,0,0,Math.min(24,3.2*radius/label.length))}</g>`;
     }).join('');
     return `<svg viewBox="0 0 600 414" aria-label="${d?2*d+' vertices':'A window into the infinite graph'}" text-anchor="middle"><defs>
-      <marker id="pres-tip" markerWidth="12" markerHeight="11" refX="1" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5.5 0 11Z" fill="${red}"/></marker></defs>${links}${nodes}${more}</svg>`;
+      <marker id="pres-tip" markerWidth="12" markerHeight="11" refX="1" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5.5 0 11Z" fill="${red}"/></marker></defs><g transform="${!d&&wide?'translate(300 207) scale(.55) translate(-300 -207)':''}">${links}${nodes}${more}</g></svg>`;
   }
   function paint(){
     const M=result.model,ball=!standard&&!!M.trivial;
     const known=standard||ball;
-    find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id):
-      `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id)}</div>`;
+    const zoom=find('[data-lab="zoom"]');
+    zoom.hidden=M.size!==Infinity;
+    if(zoom.hidden)wide=false;
+    zoom.textContent=wide?'＋ Zoom in':'− Zoom out';
+    find('#pres-graph').innerHTML=standard?graph():ball?presentationBall(M,alphabet(),G.rtl,walk,id,wide):
+      `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id,wide)}</div>`;
     if(!known)find('#order-result').textContent=M.size===Infinity?'Infinite · partial graph':'Order unknown';
     if(ball)find('#order-result').textContent=(M.size===Infinity?'Infinite':M.size+' vertices')+' · local view';
     const colors=mirrors?[blue,green]:[red,blue];
@@ -289,6 +295,7 @@ function showPresentations(ui,G,start,challenge=false){
     if(b.dataset.useRule){
       field.value=b.dataset.useRule;field.focus();return;
     }
+    if(action==='zoom'){wide=!wide;paint();return}
     if(choice){
       if(mirrors===(choice==='st'))return;
       drafts[+mirrors]={rows,prior,k,trace};
