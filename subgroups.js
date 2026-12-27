@@ -6,10 +6,16 @@ function latticeDrawing(G,notation,geometry,playing=false){
   const w=n===8?792:n>=6?750:600;
   const pitch=Math.max(geometry?168:142,476/(orders.length-1));
   const height=pitch*(orders.length-1)+112;
-  const rowY=row=>58+row*pitch;
+  // The triangle uses the six sites above ⟨r³⟩ in Dic₆.
+  const span=height-112;
+  const rowY=row=>58+(n===3?[0,1/3,4/7,1][row]*span:row*pitch);
   const points=[];
   function xPosition(h){
     const k=h.members.length,gen=h.gens[0];
+    if(n===3){
+      const column=k===3?0:k===2?8+5*(gen-n):6;
+      return .5+(column-9)*span/(18*w);
+    }
     if(k===1||k===G.size)return .5;
     if(G.rect)return [.19,.5,.81][gen-1];
     if(n%2)return k===n?.105:.24+.7*(gen-n)/(n-1);
@@ -38,7 +44,7 @@ function latticeDrawing(G,notation,geometry,playing=false){
     const offset=Math.min(1,Math.max(-1,(b.x-a.x)/(.44*w)));
     const start=[a.x+offset*25,a.y+border-2], end=[b.x-offset*17,b.y-border+2];
     const via=[];
-    if(n%2&&lo.members.length===1&&hi.members.length===n){
+    if(n!==3&&n%2&&lo.members.length===1&&hi.members.length===n){
       via.push([a.x,b.y-pitch/2]);
     }else if(n===6&&b.row-a.row>1){
       if(hi.gens.length===1&&lo.members.length===2){
