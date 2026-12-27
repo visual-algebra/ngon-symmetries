@@ -73,7 +73,7 @@ function showPresentations(ui,G,start,challenge=false){
         <div class="projection-tools">
           <label class="check"><input type="checkbox" id="paint-images">Color by symmetry in ${G.name}</label>
           <label class="check"><input type="checkbox" id="animate-merge" checked>Animate collapse</label>
-          <button data-lab="replay-merge" hidden>Replay</button>
+          <button data-lab="replay-merge" hidden>Replay</button>${AnimationExport.button}
         </div>
         <div id="projection-key" hidden>
           <div id="image-keys" aria-label="Highlight a symmetry"></div>
@@ -401,6 +401,7 @@ function showPresentations(ui,G,start,challenge=false){
       if(t<1)requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+    AnimationExport.watch('Symmetry · '+G.name,()=>AnimationExport.snapshot([figure.ownerSVGElement,...find('#pres-graph').querySelectorAll('svg:not(svg svg)')]),610);
   }
   function paint(step,previous){
     projection.reset();
@@ -425,6 +426,8 @@ function showPresentations(ui,G,start,challenge=false){
       `<div class="target-only"><b>Partial graph</b><p>Only proven identifications are shown. More vertices may merge.</p>${presentationBall({equal:Relations.partial(active())},alphabet(),G.rtl,[],id,wide)}</div>`;
     projection.decorate(M.size===G.size,false);
     if(motion?.play)motion.play(find('.word-ball'));
+    if(animate)AnimationExport.watch('Symmetry · '+G.name,()=>AnimationExport.snapshot(
+      [find('#presentation-figure')?.closest('svg'),...find('#pres-graph').querySelectorAll('svg:not(svg svg)')]),700);
     if(animate&&standard&&!model.d){
       const offset=twoFlips()?where()-previous:where()[0]-previous[0];
       const svg=find('#pres-graph svg');

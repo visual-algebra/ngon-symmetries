@@ -165,6 +165,7 @@ function createProjection(find,G,generators,start){
       animation=requestAnimationFrame(frame);
     }
     frame(start);
+    AnimationExport.watch('Collapse by relations · '+G.name,()=>AnimationExport.snapshot(plot.querySelectorAll('svg:not(svg svg)')),1540);
   }
   return {enabled,decorate,capture,transition,reset,stop,replay};
 }

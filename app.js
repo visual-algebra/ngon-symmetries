@@ -160,6 +160,7 @@
       `<div class="keys">${keys||'<span>Choose generators with Custom</span>'}</div>
       <span class="count ${count===G.size?'':'partial'}" title="Configurations reachable from home using the active generators"><strong>${count}</strong> of ${G.size} reachable</span>`;
   }
+  AnimationExport.bind($('.history .actions'));
   function showGraph(anim=false) {
     cancelAnimationFrame(morphFrame);
     const previous=anim && !reduced.matches?Array.from(canvas.querySelectorAll('.node'),el=>{
@@ -185,6 +186,7 @@
       if(t<1)morphFrame=requestAnimationFrame(frame);
     }
     frame(start);
+    AnimationExport.watch('Change generators · '+G.name,()=>AnimationExport.snapshot(canvas.querySelectorAll(':scope > svg')),630);
   }
   function arrange() {
     const bar=$('#arrange');
@@ -257,7 +259,7 @@
   function pulse(g,on) {
     document.querySelectorAll('[data-move="'+g+'"]').forEach(el=>el.classList.toggle('playing',on));
   }
-  function animate(g,id) {
+  function animate(g,id,continuing) {
     const figure=$('#figure'), radius=+figure.dataset.radius;
     const duration=reduced.matches?0:!g?240:g<G.n?Math.min(1250,400+145*(g-1)):575;
     const initial=S.current;
@@ -277,6 +279,8 @@
         resolve();
       }
       frame(start);
+      if(duration)AnimationExport.watch('Polygon motion · '+G.name,()=>AnimationExport.snapshot(
+        document.querySelectorAll('#stage > svg,#canvas > svg')),duration+130,continuing);
     });
   }
   async function play(items) {
@@ -284,12 +288,13 @@
     if(running)return;
     const id=version;
     running=true;
+    let continuing=false;
     while(queue.length) {
       const item=queue.shift();
       S.moves.push(item);
       history();
       for(const g of item.parts) {
-        await animate(g,id);
+        await animate(g,id,continuing);continuing=true;
         if(id!==version)return;
       }
       history();

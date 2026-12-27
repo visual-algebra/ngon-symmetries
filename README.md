@@ -4,6 +4,10 @@
 
 Open `index.html` in a browser. The app works locally without a server. For a file that can be shared on its own, use [Symmetries of an n-gon.html](dist/Symmetries%20of%20an%20n-gon.html). It includes the JavaScript, styles, and KaTeX fonts.
 
+## Saving an animation
+
+Play a motion, replay a path or collapse a relation, then choose **Export** to save the most recent animation. Choose **MP4 video** for full HD playback or **Animated GIF** for a continuous loop. MP4 appears when the browser can encode H.264. The browser creates the file locally, including in the standalone edition.
+
 ## Getting started
 
 The home page gives students three starting points.

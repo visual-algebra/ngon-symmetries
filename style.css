@@ -87,7 +87,7 @@ h3{font-size:15px;letter-spacing:-.15px;font-weight:635}
 .path-row svg{width:42px;flex-shrink:0}
 .path-row .formula{margin-left:auto}
 .verdict{text-align:center;font-size:13px;color:var(--green);font-weight:580;margin:5px 0 12px}
-.actions{gap:3px;margin:7px -6px 0;justify-content:space-between}
+.actions{gap:3px;margin:7px -6px 0;justify-content:space-between;flex-wrap:wrap}
 .actions button{font-size:13px;padding:7px 6px;gap:6px;color:#405865}
 .actions button:last-child{color:var(--green)}
 

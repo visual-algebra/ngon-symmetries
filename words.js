@@ -51,7 +51,7 @@ function showWords(ui,G,start){
           <div class="lab-line">
             ${mode==='compare'?'<button class="accent" data-play-word="both">Replay together</button>':''}
             ${mode==='simplify'?'<button data-word-action="short">Show shortest</button>':'<button data-word-action="save">Save relation</button>'}
-            <button data-word-action="stop" hidden>Stop</button>
+            <button data-word-action="stop" hidden>Stop</button>${AnimationExport.button}
           </div><div id="comparison" aria-live="polite"></div>
           <a class="to-lesson" href="#presentations/${G.name}/${pair}">Try a group presentation →</a>
         </section>
@@ -119,6 +119,8 @@ function showWords(ui,G,start){
       paint();
     },470);
     paint();
+    AnimationExport.watch('Words and paths · '+G.name,()=>AnimationExport.snapshot(
+      host.querySelectorAll('.word-panels svg:not(svg svg)')),470*max+150);
   }
   seed();render();
   // Delegate only on this activity. Replacing the contents on mode changes
