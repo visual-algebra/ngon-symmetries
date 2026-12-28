@@ -171,18 +171,18 @@
     canvas.innerHTML=Draw.graph(G,S,next);
     if(previous.length!==G.size) return;
     // Keep each numbered configuration intact while it changes rings.
-    // The new edges fade in only as their endpoints approach the new positions.
+    // Keep the fixed edges hidden until the numbered nodes reach their endpoints.
     const nodes=canvas.querySelectorAll('.node');
     const overlays=canvas.querySelectorAll('.links,.node-label');
     const start=performance.now();
     function frame(now) {
-      const t=Math.min(1,(now-start)/570);
-      const u=(1-Math.cos(t*Math.PI))/2;
+      const t=Math.max(0,Math.min(1,(now-start)/570));
+      const u=(1-Math.cos(Math.min(1,t/.8)*Math.PI))/2;
       nodes.forEach((el,i)=>{
         const p=previous[i],q=next.nodes[i],x=q.x*u+p.x*(1-u),y=q.y*u+p.y*(1-u);
         el.setAttribute('transform',`translate(${x} ${y}) scale(${u+(1-u)*p.r/q.r})`);
       });
-      overlays.forEach(el=>el.setAttribute('opacity',Math.max(0,4*u-3)));
+      overlays.forEach(el=>el.setAttribute('opacity',Math.max(0,5*t-4)));
       if(t<1)morphFrame=requestAnimationFrame(frame);
     }
     frame(start);

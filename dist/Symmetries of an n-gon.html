@@ -4069,8 +4069,8 @@ function createProjection(find,G,generators,start){
       if(!svg.isConnected||!plot.isConnected)return;
       const t=(now-start)/1450;
       if(t>=1){stop();return}
-      const movement=ease((t-.08)/.76);
-      plot.style.setProperty('--reveal',ease((t-.49)/.43));
+      const movement=ease((t-.08)/.70);
+      plot.style.setProperty('--reveal',ease((t-.78)/.17));
       edgeLayer.setAttribute('opacity',.85*(1-ease((t-.08)/.55)));
       for(const p of tracks){
         const {x,y,dest,dot,v}=p;
@@ -4081,7 +4081,7 @@ function createProjection(find,G,generators,start){
         const endRadius=dest?Math.min(9,dest.r*.6):0;
         const radius=v.r*scale*(1-movement)+endRadius*movement;
         dot.setAttribute('transform',`translate(${p.cx} ${p.cy}) scale(${radius/Math.max(.1,v.r)})`);
-        const fading=dest?ease((t-.78)/.18):ease(t/.35);
+        const fading=dest?ease((t-.81)/.17):ease(t/.35);
         dot.setAttribute('opacity',(1-fading)*(pin===null||pin===v.image?1:.12));
         if(p.text)p.text.setAttribute('opacity',1-ease((t-.12)/.45));
       }
@@ -5424,18 +5424,18 @@ function createActivities({shapes,icon,modal,previewTable,tableSVG,openGenerator
     canvas.innerHTML=Draw.graph(G,S,next);
     if(previous.length!==G.size) return;
     // Keep each numbered configuration intact while it changes rings.
-    // The new edges fade in only as their endpoints approach the new positions.
+    // Keep the fixed edges hidden until the numbered nodes reach their endpoints.
     const nodes=canvas.querySelectorAll('.node');
     const overlays=canvas.querySelectorAll('.links,.node-label');
     const start=performance.now();
     function frame(now) {
-      const t=Math.min(1,(now-start)/570);
-      const u=(1-Math.cos(t*Math.PI))/2;
+      const t=Math.max(0,Math.min(1,(now-start)/570));
+      const u=(1-Math.cos(Math.min(1,t/.8)*Math.PI))/2;
       nodes.forEach((el,i)=>{
         const p=previous[i],q=next.nodes[i],x=q.x*u+p.x*(1-u),y=q.y*u+p.y*(1-u);
         el.setAttribute('transform',`translate(${x} ${y}) scale(${u+(1-u)*p.r/q.r})`);
       });
-      overlays.forEach(el=>el.setAttribute('opacity',Math.max(0,4*u-3)));
+      overlays.forEach(el=>el.setAttribute('opacity',Math.max(0,5*t-4)));
       if(t<1)morphFrame=requestAnimationFrame(frame);
     }
     frame(start);

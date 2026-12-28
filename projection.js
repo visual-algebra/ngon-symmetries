@@ -140,8 +140,8 @@ function createProjection(find,G,generators,start){
       if(!svg.isConnected||!plot.isConnected)return;
       const t=(now-start)/1450;
       if(t>=1){stop();return}
-      const movement=ease((t-.08)/.76);
-      plot.style.setProperty('--reveal',ease((t-.49)/.43));
+      const movement=ease((t-.08)/.70);
+      plot.style.setProperty('--reveal',ease((t-.78)/.17));
       edgeLayer.setAttribute('opacity',.85*(1-ease((t-.08)/.55)));
       for(const p of tracks){
         const {x,y,dest,dot,v}=p;
@@ -152,7 +152,7 @@ function createProjection(find,G,generators,start){
         const endRadius=dest?Math.min(9,dest.r*.6):0;
         const radius=v.r*scale*(1-movement)+endRadius*movement;
         dot.setAttribute('transform',`translate(${p.cx} ${p.cy}) scale(${radius/Math.max(.1,v.r)})`);
-        const fading=dest?ease((t-.78)/.18):ease(t/.35);
+        const fading=dest?ease((t-.81)/.17):ease(t/.35);
         dot.setAttribute('opacity',(1-fading)*(pin===null||pin===v.image?1:.12));
         if(p.text)p.text.setAttribute('opacity',1-ease((t-.12)/.45));
       }
