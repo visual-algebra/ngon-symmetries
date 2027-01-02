@@ -87,7 +87,12 @@ const makeGroup=require('../algebra.js');
       assert.equal(await count('#lat-panel [data-h]'),G.subgroups.length);
       assert.equal(await count('#lat-panel [data-under]'),G.covers().length);
       assert.equal(await count('.reached'),1);
-      await click('#geometry');
+      for(const pictures of [false,true]){
+        if(pictures)await click('#geometry');
+        const paths=await p.locator('#lat-panel [data-under] path:not(.bridge)').evaluateAll(edges=>edges.map(e=>e.getAttribute('d')));
+        assert.equal(paths.length,G.covers().length);
+        for(const path of paths)assert.match(path,/^M[\d.]+ [\d.]+ L[\d.]+ [\d.]+$/,G.name+' straight inclusion');
+      }
       assert.equal(await count('#lat-panel .subgroup-icon'),G.subgroups.length);
       await click('#geometry');
     }
